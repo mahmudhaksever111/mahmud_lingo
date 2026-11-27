@@ -1,6 +1,27 @@
 import { lessons } from './lessons.js';
 
 const storageKey = 'mahmud-lingo-v1';
+const themeKey = 'mahmud-lingo-theme';
+const themePicker = document.querySelector('#theme');
+const systemTheme = window.matchMedia('(prefers-color-scheme: light)');
+
+function syncThemePicker() {
+  themePicker.value = document.documentElement.dataset.theme ?? (systemTheme.matches ? 'light' : 'dark');
+  document.querySelector('meta[name="theme-color"]').content = themePicker.value === 'light' ? '#f6f6f6' : '#141414';
+}
+
+themePicker.addEventListener('change', () => {
+  document.documentElement.dataset.theme = themePicker.value;
+  try {
+    localStorage.setItem(themeKey, themePicker.value);
+  } catch {
+    // Keep the theme active for the current page.
+  }
+  syncThemePicker();
+});
+systemTheme.addEventListener('change', syncThemePicker);
+syncThemePicker();
+
 const dailyGoal = 20;
 const lessonXp = 10;
 const main = document.querySelector('#main');

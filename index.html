@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#181a31">
+<meta name="theme-color" content="#141414">
+<script>
+  try {
+    const theme = localStorage.getItem('mahmud-lingo-theme');
+    if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+  } catch {}
+</script>
 <title>Mahmud Lingo · İngilizce öğren</title>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
@@ -17,6 +23,12 @@
       <button data-view="practice"><span aria-hidden="true">↻</span> Tekrar</button>
       <button data-view="stats"><span aria-hidden="true">▥</span> İlerlemem</button>
     </nav>
+    <label class="theme-picker" for="theme">Tema
+      <select id="theme">
+        <option value="light">Beyaz</option>
+        <option value="dark">Siyah</option>
+      </select>
+    </label>
   </aside>
   <main id="main" tabindex="-1"></main>
   <aside id="summary" class="summary" aria-label="Öğrenme özeti"></aside>
