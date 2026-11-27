@@ -7,7 +7,7 @@
 <script>
   try {
     const theme = localStorage.getItem('mahmud-lingo-theme');
-    if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+    if (theme) document.documentElement.dataset.theme = theme;
   } catch {}
 </script>
 <title>Mahmud Lingo · İngilizce öğren</title>
@@ -25,8 +25,13 @@
     </nav>
     <label class="theme-picker" for="theme">Tema
       <select id="theme">
+        <option value="">Cihaz ayarı</option>
         <option value="light">Beyaz</option>
         <option value="dark">Siyah</option>
+        <option value="ocean">Okyanus</option>
+        <option value="forest">Orman</option>
+        <option value="lavender">Lavanta</option>
+        <option value="sunset">Gün Batımı</option>
       </select>
     </label>
   </aside>

@@ -4,16 +4,23 @@ const storageKey = 'mahmud-lingo-v1';
 const themeKey = 'mahmud-lingo-theme';
 const themePicker = document.querySelector('#theme');
 const systemTheme = window.matchMedia('(prefers-color-scheme: light)');
+const root = document.documentElement;
+const themeColor = document.querySelector('meta[name="theme-color"]');
 
 function syncThemePicker() {
-  themePicker.value = document.documentElement.dataset.theme ?? (systemTheme.matches ? 'light' : 'dark');
-  document.querySelector('meta[name="theme-color"]').content = themePicker.value === 'light' ? '#f6f6f6' : '#141414';
+  themePicker.value = root.dataset.theme ?? '';
+  if (themePicker.selectedIndex < 0) themePicker.value = '';
+  if (themePicker.value) root.dataset.theme = themePicker.value;
+  else delete root.dataset.theme;
+  themeColor.content = getComputedStyle(root).getPropertyValue('--bg').trim();
 }
 
 themePicker.addEventListener('change', () => {
-  document.documentElement.dataset.theme = themePicker.value;
+  const theme = themePicker.value;
+  root.dataset.theme = theme;
   try {
-    localStorage.setItem(themeKey, themePicker.value);
+    if (theme) localStorage.setItem(themeKey, theme);
+    else localStorage.removeItem(themeKey);
   } catch {
     // Keep the theme active for the current page.
   }
