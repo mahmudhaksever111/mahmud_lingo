@@ -30,6 +30,8 @@ const dialog = document.querySelector('#lesson');
 const exercise = document.querySelector('#exercise');
 const progress = document.querySelector('#lesson-progress');
 const position = document.querySelector('#position');
+const feedbackSound = document.querySelector('#feedback-sound');
+let feedbackAudio;
 let view = 'learn';
 let session;
 let state = { completed: [], days: {} };
@@ -96,6 +98,34 @@ function normalize(value) {
   return value.trim().toLowerCase().replace(/[.!?,]+$/u, '').replace(/\s+/gu, ' ');
 }
 
+async function playFeedback(correct) {
+  if (!feedbackSound.checked || !window.AudioContext) return;
+  try {
+    feedbackAudio ??= new AudioContext();
+    if (feedbackAudio.state !== 'running') await feedbackAudio.resume();
+    if (!dialog.open || !feedbackSound.checked) return;
+
+    window.speechSynthesis?.cancel();
+    const start = feedbackAudio.currentTime;
+    const notes = correct ? [523.25, 659.25, 783.99] : [329.63, 220];
+    notes.forEach((frequency, index) => {
+      const time = start + index * 0.1;
+      const tone = feedbackAudio.createOscillator();
+      const volume = feedbackAudio.createGain();
+      tone.type = correct ? 'sine' : 'triangle';
+      tone.frequency.value = frequency;
+      volume.gain.setValueAtTime(0, time);
+      volume.gain.linearRampToValueAtTime(0.07, time + 0.02);
+      volume.gain.exponentialRampToValueAtTime(0.001, time + 0.19);
+      tone.connect(volume).connect(feedbackAudio.destination);
+      tone.start(time);
+      tone.stop(time + 0.2);
+    });
+  } catch {
+    // Visual feedback remains available when audio cannot play.
+  }
+}
+
 function showQuestion() {
   const question = session.questions[session.index];
   progress.max = session.questions.length;
@@ -109,7 +139,7 @@ function showQuestion() {
       ${question.choices ? `<fieldset><legend class="sr-only">Bir cevap seç</legend>
         ${question.choices.map(choice => `<label class="choice"><input type="radio" name="answer" value="${choice}" required> ${choice}</label>`).join('')}</fieldset>`
         : '<label class="sr-only" for="answer">Cevabın</label><input id="answer" name="answer" type="text" autocomplete="off" required placeholder="Cevabını yaz">'}
-      <p id="feedback" aria-live="polite"></p>
+      <p id="feedback" aria-live="polite" aria-atomic="true"><span class="feedback-icon" aria-hidden="true"></span><span class="feedback-text"></span></p>
       <button type="submit" class="primary">Kontrol et</button>
     </form>`;
 
@@ -131,7 +161,7 @@ function showQuestion() {
     }
     const answer = new FormData(form).get('answer');
     if (!answer?.trim()) {
-      exercise.querySelector('#feedback').textContent = 'Bir cevap yaz.';
+      exercise.querySelector('.feedback-text').textContent = 'Bir cevap yaz.';
       exercise.querySelector('#answer')?.focus();
       return;
     }
@@ -139,8 +169,10 @@ function showQuestion() {
     if (correct) session.correct++;
     checked = true;
     const feedback = exercise.querySelector('#feedback');
-    feedback.textContent = correct ? 'Doğru!' : `Doğru cevap: ${question.answer}`;
+    feedback.querySelector('.feedback-icon').textContent = correct ? '✓' : '×';
+    feedback.querySelector('.feedback-text').textContent = correct ? 'Doğru!' : `Yanlış. Doğru cevap: ${question.answer}`;
     feedback.className = correct ? 'correct' : 'incorrect';
+    void playFeedback(correct);
     for (const input of form.querySelectorAll('input')) input.disabled = true;
     const button = form.querySelector('button');
     button.textContent = 'Devam et';
