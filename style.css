@@ -85,7 +85,7 @@ nav button span{display:inline-block;width:29px;font-size:21px}
 nav button[aria-current],nav button:hover{background:var(--selected);border-color:var(--selected-line);color:var(--ink)}
 main,.summary{padding-top:37px}
 main{padding-bottom:36px}
-h1,h2,p{margin:0}
+h1,h2,h3,p{margin:0}
 .page-header{margin-bottom:23px}
 .page-header h1{font-size:clamp(29px,4vw,43px);line-height:1.15;letter-spacing:-.045em;margin-bottom:7px}
 .page-header p,.step p,.panel small,.course small{color:var(--muted)}
@@ -98,10 +98,11 @@ h1,h2,p{margin:0}
 .banner-art em{background:var(--art-mid);color:var(--art-dark);transform:rotate(13deg);top:69px;left:74px;font-style:normal}
 .banner-art i{position:absolute;color:var(--art-light);font-style:normal;right:0;top:9px}
 .banner-art i:last-child{left:20px;top:102px}
+.unit + .unit{margin-top:28px}
 .path{display:grid;gap:12px;margin-top:20px}
 .step,.panel,.course{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:16px}
 .step{display:grid;grid-template-columns:49px minmax(0,1fr) auto;gap:13px;align-items:center}
-.step h2,.panel h2{font-size:1.05rem}
+.step h2,.step h3,.panel h2{font-size:1.05rem}
 .step.current{border-color:var(--selected-line);background:var(--selected)}
 .node{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--subtle);font-size:23px}
 .current .node{background:var(--accent);color:var(--button-ink)}

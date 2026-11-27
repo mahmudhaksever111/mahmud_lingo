@@ -1,4 +1,4 @@
-import { lessons } from './lessons.js';
+import { lessons, units } from './lessons.js';
 
 const storageKey = 'mahmud-lingo-v1';
 const themeKey = 'mahmud-lingo-theme';
@@ -121,20 +121,30 @@ function render() {
   }
 
   const practice = view === 'practice';
+  const lessonHeading = practice ? 'h2' : 'h3';
+  const cards = lessons.map((lesson, index) => {
+    const completed = state.completed.includes(index);
+    if (practice && !completed) return '';
+    const locked = index > 0 && !state.completed.includes(index - 1);
+    return `<article class="step ${completed ? 'done' : locked ? 'locked' : 'current'}">
+      <div class="node" aria-hidden="true">${completed ? '✓' : lesson.icon}</div>
+      <div class="step-copy"><${lessonHeading}>${lesson.title}</${lessonHeading}><p>${lesson.description}</p></div>
+      <button data-lesson="${index}" ${locked ? 'disabled' : ''} aria-label="${lesson.title} · ${locked ? 'Kilitli' : completed ? 'Tekrar et' : 'Başla'}">${locked ? 'Kilitli' : completed ? 'Tekrar et' : 'Başla'}</button>
+    </article>`;
+  });
+  const path = practice
+    ? `<div class="path">${cards.join('') || '<p class="panel">İlk dersini tamamladığında burada tekrar edebilirsin.</p>'}</div>`
+    : units.map((unit, index) => `
+      <section class="unit" aria-labelledby="unit-${index}">
+        <header class="banner"><div><span>ÜNİTE ${index + 1}</span><h2 id="unit-${index}">${unit.title}</h2><p>${unit.description}</p></div>
+        ${index === 0 ? '<div class="banner-art" aria-hidden="true"><i>✧</i><b>Hi!</b><em>Aa</em><i>✦</i></div>' : ''}</header>
+        <div class="path">${cards.slice(unit.start, units[index + 1]?.start ?? cards.length).join('')}</div>
+      </section>`).join('');
+
   main.innerHTML = `
     <header class="page-header"><h1>${practice ? 'Tekrar' : 'Öğrenme yolu'}</h1>
     <p>${practice ? 'Tamamladığın dersleri yeniden çöz.' : 'İngilizceyi küçük adımlarla öğren.'}</p></header>
-    ${practice ? '' : `<section class="banner"><div><span>ÜNİTE 1</span><h2>İlk adımlar</h2><p>Günlük İngilizceye başla.</p></div><div class="banner-art" aria-hidden="true"><i>✧</i><b>Hi!</b><em>Aa</em><i>✦</i></div></section>`}
-    <div class="path">${lessons.map((lesson, index) => {
-      const completed = state.completed.includes(index);
-      if (practice && !completed) return '';
-      const locked = index > 0 && !state.completed.includes(index - 1);
-      return `<article class="step ${completed ? 'done' : locked ? 'locked' : 'current'}">
-        <div class="node" aria-hidden="true">${completed ? '✓' : lesson.icon}</div>
-        <div class="step-copy"><h2>${lesson.title}</h2><p>${lesson.description}</p></div>
-        <button data-lesson="${index}" ${locked ? 'disabled' : ''} aria-label="${lesson.title} · ${locked ? 'Kilitli' : completed ? 'Tekrar et' : 'Başla'}">${locked ? 'Kilitli' : completed ? 'Tekrar et' : 'Başla'}</button>
-      </article>`;
-    }).join('') || '<p class="panel">İlk dersini tamamladığında burada tekrar edebilirsin.</p>'}</div>`;
+    ${path}`;
 }
 
 function normalize(value) {
