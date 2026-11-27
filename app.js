@@ -9,10 +9,10 @@ const root = document.documentElement;
 const themeColor = document.querySelector('meta[name="theme-color"]');
 
 function syncThemePicker() {
-  const theme = root.dataset.theme ?? '';
+  const theme = root.dataset.theme ?? 'system';
   const selected = themeOptions.find(option => option.dataset.themeOption === theme) ?? themeOptions[0];
-  if (selected.dataset.themeOption) root.dataset.theme = selected.dataset.themeOption;
-  else delete root.dataset.theme;
+  if (selected.dataset.themeOption === 'system') delete root.dataset.theme;
+  else root.dataset.theme = selected.dataset.themeOption;
   for (const option of themeOptions) {
     option.setAttribute('aria-pressed', String(option === selected));
   }
@@ -25,8 +25,7 @@ themePicker.addEventListener('click', event => {
   const theme = option.dataset.themeOption;
   root.dataset.theme = theme;
   try {
-    if (theme) localStorage.setItem(themeKey, theme);
-    else localStorage.removeItem(themeKey);
+    localStorage.setItem(themeKey, theme);
   } catch {
     // Keep the theme active for the current page.
   }
@@ -44,6 +43,10 @@ const exercise = document.querySelector('#exercise');
 const progress = document.querySelector('#lesson-progress');
 const position = document.querySelector('#position');
 const feedbackSound = document.querySelector('#feedback-sound');
+const avatarDialog = document.querySelector('#avatar-dialog');
+const avatarOptions = document.querySelector('#avatar-options');
+const avatars = { fox: ['🦊', 'Tilki'], panda: ['🐼', 'Panda'], frog: ['🐸', 'Kurbağa'],
+  cat: ['🐱', 'Kedi'], koala: ['🐨', 'Koala'], rabbit: ['🐰', 'Tavşan'] };
 let feedbackAudio;
 let view = 'learn';
 let session;
@@ -54,6 +57,15 @@ try {
   if (Array.isArray(saved?.completed) && saved.days && typeof saved.days === 'object') state = saved;
 } catch {
   // Keep the current session usable when browser storage is unavailable.
+}
+
+function saveProgress() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(state));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function dayKey(date = new Date()) {
@@ -72,21 +84,39 @@ function streak() {
 }
 
 function render() {
-  const todayXp = state.days[dayKey()] ?? 0;
+  const today = new Date();
+  const todayXp = state.days[dayKey(today)] ?? 0;
+  const activeDays = Array.from({ length: 7 }, (_, offset) => {
+    const date = new Date(today);
+    date.setDate(date.getDate() - offset);
+    return Boolean(state.days[dayKey(date)]);
+  }).filter(Boolean).length;
+  const completed = state.completed.length;
+  const avatar = Object.hasOwn(avatars, state.avatar) ? state.avatar : 'fox';
+  const [avatarIcon, avatarName] = avatars[avatar];
   const totalXp = Object.values(state.days).reduce((sum, xp) => sum + xp, 0);
   summary.innerHTML = `
+    <button type="button" class="profile-card" data-edit-avatar aria-haspopup="dialog" aria-label="Avatarı değiştir · ${avatarName}">
+      <span class="avatar-icon" aria-hidden="true">${avatarIcon}</span><span><strong>Avatarım</strong><small>${avatarName} · Değiştir</small></span>
+    </button>
     <div class="course"><span aria-hidden="true">🇬🇧</span><div><strong>İngilizce</strong><small>Başlangıç · A1</small></div></div>
     <section class="panel"><span class="metric-icon" aria-hidden="true">⚡</span><h2>Günlük hedef</h2>
     <p><strong>${todayXp} / ${dailyGoal} XP</strong></p>
     <progress value="${todayXp}" max="${dailyGoal}" aria-label="Günlük XP hedefi"></progress>
     <small>${todayXp >= dailyGoal ? 'Bugünkü hedef tamamlandı!' : 'Her ders 10 XP kazandırır.'}</small></section>
+    <section class="panel"><h2>Kurs ilerlemesi</h2>
+    <p>${completed} / ${lessons.length} ders</p>
+    <progress value="${completed}" max="${lessons.length}" aria-label="Tamamlanan dersler"></progress></section>
     <section class="panel streak"><span class="metric-icon" aria-hidden="true">🔥</span><div><h2>${streak()} günlük seri</h2><small>Her gün bir dersle serini uzat.</small></div></section>`;
 
   if (view === 'stats') {
     main.innerHTML = `<header class="page-header"><h1>İlerlemem</h1><p>Öğrenme yolculuğunun özeti.</p></header>
       <div class="stat-grid"><div class="panel"><strong>${totalXp}</strong><span>Toplam XP</span></div>
-      <div class="panel"><strong>${state.completed.length} / ${lessons.length}</strong><span>Tamamlanan ders</span></div>
-      <div class="panel"><strong>${streak()}</strong><span>Günlük seri</span></div></div>`;
+      <div class="panel"><strong>${completed} / ${lessons.length}</strong><span>Tamamlanan ders</span>
+      <progress value="${completed}" max="${lessons.length}" aria-label="Tamamlanan dersler"></progress></div>
+      <div class="panel"><strong>${streak()}</strong><span>Günlük seri</span></div>
+      <div class="panel"><strong>${activeDays} / 7</strong><span>Son 7 günde ders çalışılan günler</span>
+      <progress value="${activeDays}" max="7" aria-label="Son 7 günde ders çalışılan günler"></progress></div></div>`;
     return;
   }
 
@@ -198,22 +228,44 @@ function finishLesson() {
   const { lesson, correct, questions } = session;
   if (!state.completed.includes(lesson)) state.completed.push(lesson);
   const today = dayKey();
-  state.days[today] = (state.days[today] ?? 0) + lessonXp;
-  let saved = true;
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(state));
-  } catch {
-    saved = false;
-  }
+  const previousXp = state.days[today] ?? 0;
+  state.days[today] = previousXp + lessonXp;
+  const reachedGoal = previousXp < dailyGoal && state.days[today] >= dailyGoal;
+  const saved = saveProgress();
   progress.value = progress.max;
-  exercise.innerHTML = `<p class="exercise-label">+${lessonXp} XP</p><h2 id="lesson-title" tabindex="-1">Ders tamamlandı!</h2>
+  exercise.innerHTML = `<div class="celebration">
+    <div class="confetti" aria-hidden="true">${'<i></i>'.repeat(12)}</div>
+    <div class="celebration-icon" aria-hidden="true">🎉</div>
+    <p class="exercise-label">+${lessonXp} XP</p><h2 id="lesson-title" tabindex="-1">Ders tamamlandı!</h2>
     <p>${questions.length} sorudan ${correct} tanesini doğru cevapladın.</p>
+    ${reachedGoal ? '<p class="goal-celebration">⚡ Günlük hedefe ulaştın!</p>' : ''}
     ${saved ? '' : '<p>Tarayıcı depolaması kullanılamıyor. İlerlemen bu oturum boyunca görünür.</p>'}
-    <button class="primary" type="button">Kapat</button>`;
+    <button class="primary" type="button">Kapat</button></div>`;
   exercise.querySelector('button').addEventListener('click', () => dialog.close());
   exercise.querySelector('h2').focus();
   render();
 }
+
+summary.addEventListener('click', event => {
+  if (!event.target.closest('[data-edit-avatar]')) return;
+  const chosen = Object.hasOwn(avatars, state.avatar) ? state.avatar : 'fox';
+  avatarOptions.innerHTML = Object.entries(avatars).map(([key, [icon, name]]) => `
+    <button type="button" data-avatar="${key}" aria-pressed="${key === chosen}">
+      <span aria-hidden="true">${icon}</span>${name}
+    </button>`).join('');
+  avatarDialog.showModal();
+  avatarOptions.querySelector('[aria-pressed="true"]').focus();
+});
+
+avatarOptions.addEventListener('click', event => {
+  const option = event.target.closest('[data-avatar]');
+  if (!option) return;
+  state.avatar = option.dataset.avatar;
+  saveProgress();
+  avatarDialog.close();
+  render();
+  summary.querySelector('[data-edit-avatar]').focus();
+});
 
 document.querySelector('nav').addEventListener('click', event => {
   const button = event.target.closest('[data-view]');
