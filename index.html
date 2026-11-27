@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#181a31">
+<title>Mahmud Lingo · İngilizce öğren</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <a class="brand" href="./"><span class="logo" aria-hidden="true">◈</span> mahmud<span>lingo</span></a>
+    <nav aria-label="Ana menü">
+      <button data-view="learn" aria-current="page"><span aria-hidden="true">▦</span> Öğren</button>
+      <button data-view="practice"><span aria-hidden="true">↻</span> Tekrar</button>
+      <button data-view="stats"><span aria-hidden="true">▥</span> İlerlemem</button>
+    </nav>
+  </aside>
+  <main id="main" tabindex="-1"></main>
+  <aside id="summary" class="summary" aria-label="Öğrenme özeti"></aside>
+</div>
+<dialog id="lesson" aria-labelledby="lesson-title">
+  <div class="lesson-header">
+    <button id="close" class="quiet" type="button" aria-label="Dersi kapat">×</button>
+    <progress id="lesson-progress" aria-label="Ders ilerlemesi"></progress>
+    <span id="position"></span>
+  </div>
+  <div id="exercise"></div>
+</dialog>
+</body>
+</html>
