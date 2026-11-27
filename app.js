@@ -3,20 +3,26 @@ import { lessons } from './lessons.js';
 const storageKey = 'mahmud-lingo-v1';
 const themeKey = 'mahmud-lingo-theme';
 const themePicker = document.querySelector('#theme');
+const themeOptions = [...themePicker.querySelectorAll('[data-theme-option]')];
 const systemTheme = window.matchMedia('(prefers-color-scheme: light)');
 const root = document.documentElement;
 const themeColor = document.querySelector('meta[name="theme-color"]');
 
 function syncThemePicker() {
-  themePicker.value = root.dataset.theme ?? '';
-  if (themePicker.selectedIndex < 0) themePicker.value = '';
-  if (themePicker.value) root.dataset.theme = themePicker.value;
+  const theme = root.dataset.theme ?? '';
+  const selected = themeOptions.find(option => option.dataset.themeOption === theme) ?? themeOptions[0];
+  if (selected.dataset.themeOption) root.dataset.theme = selected.dataset.themeOption;
   else delete root.dataset.theme;
+  for (const option of themeOptions) {
+    option.setAttribute('aria-pressed', String(option === selected));
+  }
   themeColor.content = getComputedStyle(root).getPropertyValue('--bg').trim();
 }
 
-themePicker.addEventListener('change', () => {
-  const theme = themePicker.value;
+themePicker.addEventListener('click', event => {
+  const option = event.target.closest('[data-theme-option]');
+  if (!option) return;
+  const theme = option.dataset.themeOption;
   root.dataset.theme = theme;
   try {
     if (theme) localStorage.setItem(themeKey, theme);

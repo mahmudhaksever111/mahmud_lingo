@@ -23,18 +23,19 @@
       <button data-view="practice"><span aria-hidden="true">↻</span> Tekrar</button>
       <button data-view="stats"><span aria-hidden="true">▥</span> İlerlemem</button>
     </nav>
-    <label class="theme-picker" for="theme">Tema
-      <select id="theme">
-        <option value="">Cihaz ayarı</option>
-        <option value="light">Beyaz</option>
-        <option value="dark">Siyah</option>
-        <option value="ocean">Okyanus</option>
-        <option value="forest">Orman</option>
-        <option value="lavender">Lavanta</option>
-        <option value="sunset">Gün Batımı</option>
-        <option value="rainbow">Gökkuşağı</option>
-      </select>
-    </label>
+    <section class="theme-picker" aria-labelledby="theme-heading">
+      <h2 id="theme-heading">Tema</h2>
+      <div id="theme" class="theme-options">
+        <button type="button" data-theme-option="" aria-pressed="true">Cihaz ayarı</button>
+        <button type="button" data-theme-option="light" aria-pressed="false">Beyaz</button>
+        <button type="button" data-theme-option="dark" aria-pressed="false">Siyah</button>
+        <button type="button" data-theme-option="ocean" aria-pressed="false">Okyanus</button>
+        <button type="button" data-theme-option="forest" aria-pressed="false">Orman</button>
+        <button type="button" data-theme-option="lavender" aria-pressed="false">Lavanta</button>
+        <button type="button" data-theme-option="sunset" aria-pressed="false">Gün Batımı</button>
+        <button type="button" data-theme-option="rainbow" aria-pressed="false">Gökkuşağı</button>
+      </div>
+    </section>
   </aside>
   <main id="main" tabindex="-1"></main>
   <aside id="summary" class="summary" aria-label="Öğrenme özeti"></aside>
