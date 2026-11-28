@@ -32,6 +32,7 @@ themePicker.addEventListener('click', event => {
     // Keep the theme active for the current page.
   }
   syncThemePicker();
+  updateShareUrl();
 });
 systemTheme.addEventListener('change', syncThemePicker);
 syncThemePicker();
@@ -57,12 +58,24 @@ const languageList = document.querySelector('#language-options');
 const languageStatus = document.querySelector('#language-status');
 const languages = languageOptions();
 const avatars = { fox: '🦊', panda: '🐼', frog: '🐸', cat: '🐱', koala: '🐨', rabbit: '🐰' };
-let locale = initialLanguage();
+let locale = initialLanguage(new URLSearchParams(window.location.search).get('lang'));
 let pendingLanguage;
 let feedbackAudio;
 let view = 'learn';
 let session;
 let state = loadProgress();
+
+function updateShareUrl() {
+  const url = new URL(window.location.href);
+  url.searchParams.set('lang', locale.code);
+  url.searchParams.set('theme', root.dataset.theme ?? 'system');
+  window.history.replaceState(window.history.state, '', url);
+  preserveShareUrlOnBrandLink();
+}
+
+function preserveShareUrlOnBrandLink() {
+  document.querySelector('#page-top').search = window.location.search;
+}
 
 function t(key, params) {
   return locale.t(key, params);
@@ -691,6 +704,7 @@ languageList.addEventListener('click', async event => {
     if (request.signal.aborted || !languageDialog.open) return;
     locale = selected;
     applyLanguage();
+    updateShareUrl();
     languageDialog.close();
   } catch {
     if (!request.signal.aborted) showLanguageStatus('languageUnavailable');
@@ -715,4 +729,5 @@ function refreshAtMidnight() {
 
 updateBackToTop();
 applyLanguage();
+preserveShareUrlOnBrandLink();
 refreshAtMidnight();

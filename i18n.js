@@ -130,7 +130,9 @@ function fromBundle(code) {
   return null;
 }
 
-export function initialLanguage() {
+export function initialLanguage(sharedCode) {
+  const shared = fromBundle(sharedCode);
+  if (shared) return shared;
   const preferred = fromBundle(read(preferenceKey));
   if (preferred) return preferred;
   for (const language of navigator.languages ?? [navigator.language]) {

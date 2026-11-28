@@ -5,11 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#092923">
 <script>
-  try {
-    const theme = localStorage.getItem('mahmud-lingo-theme');
-    if (theme === 'system') delete document.documentElement.dataset.theme;
-    else if (theme) document.documentElement.dataset.theme = theme;
-  } catch {}
+  const sharedTheme = new URLSearchParams(location.search).get('theme');
+  const themes = ['islamic', 'rainbow', 'light', 'dark', 'ocean', 'forest', 'lavender', 'sunset', 'system'];
+  let theme = sharedTheme;
+  if (!themes.includes(theme)) {
+    try {
+      theme = localStorage.getItem('mahmud-lingo-theme');
+    } catch {}
+  }
+  if (theme === 'system') delete document.documentElement.dataset.theme;
+  else if (themes.includes(theme)) document.documentElement.dataset.theme = theme;
 </script>
 <title>Mahmud Lingo · English through Islamic daily life</title>
 <link rel="stylesheet" href="style.css">
