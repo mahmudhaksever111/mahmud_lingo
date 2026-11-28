@@ -1,4 +1,6 @@
-export const lessons = [
+import { extraQuestions } from './extra-questions.js';
+
+const baseLessons = [
   {
     title: 'İlk kelimeler', description: 'Selamlaş ve kendini tanıt.', icon: '✦',
     questions: [
@@ -141,9 +143,14 @@ export const lessons = [
   },
 ];
 
+export const lessons = baseLessons.map((lesson, index) => ({
+  ...lesson,
+  questions: [...lesson.questions, ...extraQuestions(index)],
+}));
+
 export const units = [
-  { title: 'İlk adımlar', description: 'Günlük İngilizceye başla.', start: 0 },
-  { title: 'Kelimelerle tanış', description: 'Sayıları, renkleri, aileyi ve hayvanları öğren.', start: 4 },
-  { title: 'Ev, okul ve zaman', description: 'Çevreni anlat ve zamanı söyle.', start: 8 },
-  { title: 'Günlük konuşmalar', description: 'Hava, alışveriş, hobiler ve duygular hakkında konuş.', start: 12 },
+  { title: 'İlk adımlar', description: 'Günlük İngilizceye başla.', difficulty: 'Başlangıç', start: 0 },
+  { title: 'Kelimelerle tanış', description: 'Sayıları, renkleri, aileyi ve hayvanları öğren.', difficulty: 'Temel kelimeler', start: 4 },
+  { title: 'Ev, okul ve zaman', description: 'Çevreni anlat ve zamanı söyle.', difficulty: 'Cümle kurma', start: 8 },
+  { title: 'Günlük konuşmalar', description: 'Hava, alışveriş, hobiler ve duygular hakkında konuş.', difficulty: 'Günlük konuşma', start: 12 },
 ];

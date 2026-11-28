@@ -36,6 +36,7 @@ syncThemePicker();
 
 const dailyGoal = 20;
 const lessonXp = 10;
+const testThreshold = .75;
 const main = document.querySelector('#main');
 const summary = document.querySelector('#summary');
 const dialog = document.querySelector('#lesson');
@@ -50,13 +51,16 @@ const avatars = { fox: ['🦊', 'Tilki'], panda: ['🐼', 'Panda'], frog: ['🐸
 let feedbackAudio;
 let view = 'learn';
 let session;
-let state = { completed: [], days: {} };
+let state = loadProgress();
 
-try {
-  const saved = JSON.parse(localStorage.getItem(storageKey));
-  if (Array.isArray(saved?.completed) && saved.days && typeof saved.days === 'object') state = saved;
-} catch {
-  // Keep the current session usable when browser storage is unavailable.
+function loadProgress() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (Array.isArray(saved?.completed) && saved.days && typeof saved.days === 'object') return saved;
+  } catch {
+    // Keep the current session usable when browser storage is unavailable.
+  }
+  return { completed: [], days: {} };
 }
 
 function saveProgress() {
@@ -66,6 +70,22 @@ function saveProgress() {
   } catch {
     return false;
   }
+}
+
+function isLessonOpen(index) {
+  const unlocked = Number.isInteger(state.unlockedThrough) ? state.unlockedThrough : 0;
+  return index >= 0 && index < lessons.length &&
+    (index <= unlocked || state.completed.includes(index) || state.completed.includes(index - 1));
+}
+
+function testQuestions(unitIndex) {
+  const end = units[unitIndex + 1]?.start ?? lessons.length;
+  return lessons.slice(units[unitIndex].start, end)
+    .flatMap(({ questions }) => [
+      questions[8],
+      questions.find(question => !question.choices),
+      questions[14],
+    ]);
 }
 
 function dayKey(date = new Date()) {
@@ -99,7 +119,7 @@ function render() {
     <button type="button" class="profile-card" data-edit-avatar aria-haspopup="dialog" aria-label="Avatarı değiştir · ${avatarName}">
       <span class="avatar-icon" aria-hidden="true">${avatarIcon}</span><span><strong>Avatarım</strong><small>${avatarName} · Değiştir</small></span>
     </button>
-    <div class="course"><span aria-hidden="true">🇬🇧</span><div><strong>İngilizce</strong><small>Başlangıç · A1</small></div></div>
+    <div class="course"><span aria-hidden="true">🇬🇧</span><div><strong>İngilizce</strong><small>Temel İngilizce</small></div></div>
     <section class="panel"><span class="metric-icon" aria-hidden="true">⚡</span><h2>Günlük hedef</h2>
     <p><strong>${todayXp} / ${dailyGoal} XP</strong></p>
     <progress value="${todayXp}" max="${dailyGoal}" aria-label="Günlük XP hedefi"></progress>
@@ -120,26 +140,42 @@ function render() {
     return;
   }
 
+  if (view === 'tests') {
+    main.innerHTML = `<header class="page-header"><h1>Ünite testleri</h1>
+      <p>Bir sonraki üniteye atlamak için testi geç. En az %75 doğru cevap gerekiyor.</p></header>
+      <div class="path">${units.map((unit, index) => {
+        const passed = state.passedTests?.includes(index);
+        return `<article class="step ${passed ? 'done' : ''}">
+          <div class="node" aria-hidden="true">${passed ? '✓' : '✎'}</div>
+          <div class="step-copy"><h2>${unit.title}</h2><p>${testQuestions(index).length} soru · ${unit.difficulty}${passed ? ' · Geçildi' : ''}</p></div>
+          <button type="button" data-test="${index}" aria-label="${unit.title} testi">${passed ? 'Tekrar et' : 'Testi çöz'}</button>
+        </article>`;
+      }).join('')}</div>`;
+    return;
+  }
+
   const practice = view === 'practice';
   const lessonHeading = practice ? 'h2' : 'h3';
   const cards = lessons.map((lesson, index) => {
     const completed = state.completed.includes(index);
-    if (practice && !completed) return '';
-    const locked = index > 0 && !state.completed.includes(index - 1);
-    return `<article class="step ${completed ? 'done' : locked ? 'locked' : 'current'}">
+    if (practice ? !completed : !isLessonOpen(index)) return '';
+    return `<article class="step ${completed ? 'done' : 'current'}">
       <div class="node" aria-hidden="true">${completed ? '✓' : lesson.icon}</div>
       <div class="step-copy"><${lessonHeading}>${lesson.title}</${lessonHeading}><p>${lesson.description}</p></div>
-      <button data-lesson="${index}" ${locked ? 'disabled' : ''} aria-label="${lesson.title} · ${locked ? 'Kilitli' : completed ? 'Tekrar et' : 'Başla'}">${locked ? 'Kilitli' : completed ? 'Tekrar et' : 'Başla'}</button>
+      <button data-lesson="${index}" aria-label="${lesson.title} · ${completed ? 'Tekrar et' : 'Başla'}">${completed ? 'Tekrar et' : 'Başla'}</button>
     </article>`;
   });
   const path = practice
     ? `<div class="path">${cards.join('') || '<p class="panel">İlk dersini tamamladığında burada tekrar edebilirsin.</p>'}</div>`
-    : units.map((unit, index) => `
-      <section class="unit" aria-labelledby="unit-${index}">
-        <header class="banner"><div><span>ÜNİTE ${index + 1}</span><h2 id="unit-${index}">${unit.title}</h2><p>${unit.description}</p></div>
+    : units.map((unit, index) => {
+      const unitCards = cards.slice(unit.start, units[index + 1]?.start ?? cards.length).join('');
+      if (!unitCards) return '';
+      return `<section class="unit" aria-labelledby="unit-${index}">
+        <header class="banner"><div><span>ÜNİTE ${index + 1} · ${unit.difficulty}</span><h2 id="unit-${index}">${unit.title}</h2><p>${unit.description}</p></div>
         ${index === 0 ? '<div class="banner-art" aria-hidden="true"><i>✧</i><b>Hi!</b><em>Aa</em><i>✦</i></div>' : ''}</header>
-        <div class="path">${cards.slice(unit.start, units[index + 1]?.start ?? cards.length).join('')}</div>
-      </section>`).join('');
+        <div class="path">${unitCards}</div>
+      </section>`;
+    }).join('');
 
   main.innerHTML = `
     <header class="page-header"><h1>${practice ? 'Tekrar' : 'Öğrenme yolu'}</h1>
@@ -185,15 +221,15 @@ function showQuestion() {
   progress.value = session.index;
   position.textContent = `${session.index + 1} / ${session.questions.length}`;
   exercise.innerHTML = `
-    <p class="exercise-label">${lessons[session.lesson].title}</p>
+    <p class="exercise-label">${session.title}</p>
     <h2 id="lesson-title" tabindex="-1">${question.prompt}</h2>
-    ${question.audio && 'speechSynthesis' in window ? '<button class="audio" id="listen" type="button">🔊 İngilizce dinle</button>' : ''}
+    ${question.audio && 'speechSynthesis' in window ? '<button class="audio" id="listen" type="button">🔊 Dinle</button>' : ''}
     <form>
       ${question.choices ? `<fieldset><legend class="sr-only">Bir cevap seç</legend>
         ${question.choices.map(choice => `<label class="choice"><input type="radio" name="answer" value="${choice}" required> ${choice}</label>`).join('')}</fieldset>`
         : '<label class="sr-only" for="answer">Cevabın</label><input id="answer" name="answer" type="text" autocomplete="off" required placeholder="Cevabını yaz">'}
       <p id="feedback" aria-live="polite" aria-atomic="true"><span class="feedback-icon" aria-hidden="true"></span><span class="feedback-text"></span></p>
-      <button type="submit" class="primary">Kontrol et</button>
+      <button type="submit" class="primary">${session.unit == null ? 'Kontrol et' : 'Cevabı gönder'}</button>
     </form>`;
 
   exercise.querySelector('#listen')?.addEventListener('click', () => {
@@ -208,7 +244,7 @@ function showQuestion() {
     event.preventDefault();
     if (checked) {
       session.index++;
-      if (session.index === session.questions.length) finishLesson();
+      if (session.index === session.questions.length) finishSession();
       else showQuestion();
       return;
     }
@@ -220,6 +256,13 @@ function showQuestion() {
     }
     const correct = normalize(answer) === normalize(question.answer);
     if (correct) session.correct++;
+    if (session.unit != null) {
+      if (!correct) session.mistakes.push(question);
+      session.index++;
+      if (session.index === session.questions.length) finishSession();
+      else showQuestion();
+      return;
+    }
     checked = true;
     const feedback = exercise.querySelector('#feedback');
     feedback.querySelector('.feedback-icon').textContent = correct ? '✓' : '×';
@@ -234,6 +277,39 @@ function showQuestion() {
   exercise.querySelector('h2').focus();
 }
 
+function finishSession() {
+  position.textContent = `${session.questions.length} / ${session.questions.length}`;
+  progress.value = progress.max;
+  if (session.unit == null) finishLesson();
+  else finishTest();
+}
+
+function finishTest() {
+  const { unit, correct, questions, mistakes } = session;
+  const required = Math.ceil(questions.length * testThreshold);
+  const passed = correct >= required;
+  const next = units[unit + 1];
+  let saved = true;
+  if (passed) {
+    state.passedTests = [...new Set([...(state.passedTests ?? []), unit])];
+    if (next) state.unlockedThrough = Math.max(state.unlockedThrough ?? 0, next.start);
+    saved = saveProgress();
+  }
+
+  exercise.innerHTML = `<div class="celebration">
+    ${passed ? '<div class="confetti" aria-hidden="true">' + '<i></i>'.repeat(12) + '</div>' : ''}
+    <h2 id="lesson-title" tabindex="-1">${passed ? 'Testi geçtin!' : 'Biraz daha pratik yap'}</h2>
+    <p>${questions.length} soruda ${correct} doğru · Geçme sınırı ${required} doğru</p>
+    ${passed && next ? `<p class="goal-celebration">${next.title} ünitesi açıldı!</p>` : ''}
+    ${!saved ? '<p>Test sonucu bu oturum boyunca görünür.</p>' : ''}
+    ${mistakes.length ? `<details class="test-review"><summary>Yanlış cevapları incele</summary><ul>${mistakes.map(question => `<li>${question.prompt} <strong>${question.answer}</strong></li>`).join('')}</ul></details>` : ''}
+    <div class="result-actions"><button class="quiet avatar-close" type="button" data-finish-close>Kapat</button>
+    ${passed && next ? `<button class="primary" type="button" data-next-lesson="${next.start}">Yeni üniteye başla</button>` : ''}</div>
+  </div>`;
+  render();
+  exercise.querySelector('h2').focus();
+}
+
 function finishLesson() {
   const { lesson, correct, questions } = session;
   if (!state.completed.includes(lesson)) state.completed.push(lesson);
@@ -242,7 +318,7 @@ function finishLesson() {
   state.days[today] = previousXp + lessonXp;
   const reachedGoal = previousXp < dailyGoal && state.days[today] >= dailyGoal;
   const saved = saveProgress();
-  progress.value = progress.max;
+  const next = view === 'learn' && isLessonOpen(lesson + 1) ? lesson + 1 : null;
   exercise.innerHTML = `<div class="celebration">
     <div class="confetti" aria-hidden="true">${'<i></i>'.repeat(12)}</div>
     <div class="celebration-icon" aria-hidden="true">🎉</div>
@@ -250,8 +326,8 @@ function finishLesson() {
     <p>${questions.length} sorudan ${correct} tanesini doğru cevapladın.</p>
     ${reachedGoal ? '<p class="goal-celebration">⚡ Günlük hedefe ulaştın!</p>' : ''}
     ${saved ? '' : '<p>Tarayıcı depolaması kullanılamıyor. İlerlemen bu oturum boyunca görünür.</p>'}
-    <button class="primary" type="button">Kapat</button></div>`;
-  exercise.querySelector('button').addEventListener('click', () => dialog.close());
+    <div class="result-actions"><button class="quiet avatar-close" type="button" data-finish-close>Kapat</button>
+    ${next != null ? `<button class="primary" type="button" data-next-lesson="${next}">Sonraki derse başla</button>` : ''}</div></div>`;
   exercise.querySelector('h2').focus();
   render();
 }
@@ -277,30 +353,59 @@ avatarOptions.addEventListener('click', event => {
   summary.querySelector('[data-edit-avatar]').focus();
 });
 
+function setView(nextView) {
+  view = nextView;
+  for (const item of document.querySelectorAll('[data-view]')) {
+    if (item.dataset.view === view) item.setAttribute('aria-current', 'page');
+    else item.removeAttribute('aria-current');
+  }
+  render();
+}
+
 document.querySelector('nav').addEventListener('click', event => {
   const button = event.target.closest('[data-view]');
   if (!button) return;
-  view = button.dataset.view;
-  for (const item of document.querySelectorAll('[data-view]')) item.removeAttribute('aria-current');
-  button.setAttribute('aria-current', 'page');
-  render();
+  setView(button.dataset.view);
   main.focus();
 });
 
-main.addEventListener('click', event => {
-  const button = event.target.closest('[data-lesson]');
-  if (!button || button.disabled) return;
-  const lesson = Number(button.dataset.lesson);
-  session = { lesson, questions: lessons[lesson].questions, index: 0, correct: 0 };
+function startSession(options) {
+  session = { ...options, index: 0, correct: 0, mistakes: [] };
   showQuestion();
-  dialog.showModal();
+  if (!dialog.open) dialog.showModal();
   exercise.querySelector('h2').focus();
+}
+
+function startLesson(lesson) {
+  if (!isLessonOpen(lesson)) return;
+  startSession({ lesson, title: lessons[lesson].title, questions: lessons[lesson].questions });
+}
+
+main.addEventListener('click', event => {
+  const lessonButton = event.target.closest('[data-lesson]');
+  if (lessonButton) {
+    startLesson(Number(lessonButton.dataset.lesson));
+    return;
+  }
+  const testButton = event.target.closest('[data-test]');
+  if (!testButton) return;
+  const unit = Number(testButton.dataset.test);
+  startSession({ unit, title: `${units[unit].title} · Ünite testi`, questions: testQuestions(unit) });
+});
+
+exercise.addEventListener('click', event => {
+  if (event.target.closest('[data-finish-close]')) dialog.close();
+  const next = event.target.closest('[data-next-lesson]');
+  if (!next) return;
+  if (view !== 'learn') setView('learn');
+  startLesson(Number(next.dataset.nextLesson));
 });
 
 document.querySelector('#close').addEventListener('click', () => dialog.close());
 dialog.addEventListener('close', () => {
   window.speechSynthesis?.cancel();
-  const trigger = main.querySelector(`[data-lesson="${session.lesson}"]`);
+  const selector = session.unit == null ? `[data-lesson="${session.lesson}"]` : `[data-test="${session.unit}"]`;
+  const trigger = main.querySelector(selector);
   (trigger ?? main).focus();
 });
 render();

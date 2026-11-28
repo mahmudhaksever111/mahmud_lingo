@@ -1,6 +1,6 @@
 # Mahmud Lingo
 
-Türkçe arayüzlü, başlangıç seviyesinde bir İngilizce öğrenme uygulaması. Dört ünitede 16 ders, çoktan seçmeli ve yazılı alıştırmalar, tarayıcı destekliyorsa sesli okuma, tekrar, XP, günlük hedef ve öğrenme serisi içerir. İlerleme tarayıcıda saklanır.
+Türkçe arayüzlü, başlangıç seviyesinde bir İngilizce öğrenme uygulaması. Dört ünitede 16 ders (her derste 15 alıştırma), seviye atlamak için ünite testleri, çoktan seçmeli ve yazılı alıştırmalar, tarayıcı destekliyorsa sesli okuma, tekrar, XP, günlük hedef ve öğrenme serisi içerir. İlerleme tarayıcıda saklanır.
 
 ## Yerel geliştirme
 
