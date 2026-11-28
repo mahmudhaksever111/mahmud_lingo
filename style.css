@@ -177,7 +177,7 @@ input{accent-color:var(--accent)}
 .primary{margin-top:10px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:1050px){.layout{grid-template-columns:180px minmax(0,1fr);gap:22px}.sidebar{grid-row:span 2}.summary{grid-column:2;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));padding:0 0 24px}main{padding-bottom:0}}
-@media(max-width:630px){.layout{display:block;padding:0 15px}.sidebar{border:0;padding:15px 0}.brand{margin:0 0 12px}nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}nav button{padding:6px 4px;text-align:center;font-size:.875rem}nav button span[aria-hidden]{width:auto;margin-right:2px;font-size:16px}main{padding:12px 0 20px}.banner{padding:16px}.banner-art{right:7px;transform:scale(.67);transform-origin:right center}.step{padding:10px;gap:9px;grid-template-columns:37px minmax(0,1fr) auto}.node{width:35px;height:35px;font-size:19px}.step button{padding:7px 8px;font-size:.875rem}}
+@media(max-width:630px){.layout{display:block;padding:0 15px}.sidebar{border:0;padding:15px 0}.brand{margin:0 0 12px}nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}nav button{padding:6px 4px;text-align:center;font-size:.875rem}nav button span[aria-hidden]{width:auto;margin-right:2px;font-size:16px}main{padding:12px 0 20px}.banner{padding:16px}.banner-art{right:7px;transform:scale(.67);transform-origin:right center}.step{padding:10px;gap:9px;grid-template-columns:37px minmax(0,1fr) auto}.node{width:35px;height:35px;font-size:19px}.step button{padding:7px 8px;font-size:.875rem}}
 @media(max-width:350px){.banner-art{display:none}}
 
 .theme-picker{margin-top:24px}
@@ -336,6 +336,10 @@ body{padding-bottom:72px}
   --art-light:#f0d48a;--art-mid:#c4e8d8;--art-dark:#153729;--banner-shadow:#082b23;
 }
 [data-theme-option="islamic"]{--swatch:linear-gradient(135deg,#176450 54%,#e1b95f 54%)}
+:root[data-theme="islamic"] .brand .logo{
+  display:grid;place-items:center;width:38px;height:38px;padding:0;border-radius:0;
+  clip-path:polygon(29% 0,71% 0,71% 29%,100% 29%,100% 71%,71% 71%,71% 100%,29% 100%,29% 71%,0 71%,0 29%,29% 29%);
+}
 :root[data-theme="islamic"] .banner{
   background:
     linear-gradient(45deg,transparent 48%,#f0d48a19 48% 52%,transparent 52%),
@@ -349,3 +353,16 @@ body{padding-bottom:72px}
   clip-path:polygon(29% 0,50% 20%,71% 0,71% 29%,100% 29%,80% 50%,100% 71%,71% 71%,71% 100%,50% 80%,29% 100%,29% 71%,0 71%,20% 50%,0 29%,29% 29%);
   pointer-events:none;
 }
+
+.mission-wallet{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.mission-wallet strong,.mission-wallet .panel>span{display:block}
+.mission-wallet strong{color:var(--accent);font-size:1.2rem}
+.mission-wallet .panel>span,.mission-progress{color:var(--muted)}
+.mission-list{display:grid;gap:12px;list-style:none;margin:18px 0 0;padding:0}
+.mission-heading{display:flex;gap:8px;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.mission-heading>span{font-size:.875rem;font-weight:750}
+.mission-active{border-color:var(--selected-line)}
+.mission-done{background:var(--selected)}
+.mission-locked .mission-heading>span,.mission-locked .mission-reward{color:var(--muted)}
+.mission-reward{margin-top:6px;font-weight:700}
+.mission-earned{margin-top:14px;padding:12px;border:1px solid var(--selected-line);border-radius:12px;background:var(--selected);font-weight:750}

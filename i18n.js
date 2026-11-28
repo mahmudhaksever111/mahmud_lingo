@@ -1,6 +1,8 @@
 import { lessons, units } from './lessons.js';
 import { englishGlosses, englishCourseText } from './course-en.js';
 import { courseLocales } from './course-locales.js';
+import { islamicContextLocales } from './islamic-context.js';
+import { islamicLessonLocales } from './islamic-lessons.js';
 import { uiLocales } from './ui-locales.js';
 
 // Language pairs offered by the browser Translator API.
@@ -13,7 +15,7 @@ const nativeNames = new Map();
 const languageName = new Intl.DisplayNames(['en'], { type: 'language' });
 const bundled = ['en', 'tr', ...Object.keys(courseLocales).filter(code => Object.hasOwn(uiLocales, code))];
 const available = new Set([...browserLanguages, ...bundled]);
-const englishCourse = { ...englishGlosses, ...englishCourseText };
+const englishCourse = { ...englishGlosses, ...englishCourseText, ...islamicContextLocales.en, ...islamicLessonLocales.en };
 
 export function languageOptions() {
   return [...available].map(code => {
@@ -117,7 +119,9 @@ function localized(code, ui, course = {}) {
 function fromBundle(code) {
   if (code === 'tr') return localized(code, uiLocales.tr);
   if (code === 'en') return localized(code, uiLocales.en, englishCourse);
-  if (bundled.includes(code)) return localized(code, uiLocales[code], courseLocales[code]);
+  if (bundled.includes(code)) {
+    return localized(code, uiLocales[code], { ...courseLocales[code], ...islamicContextLocales[code], ...islamicLessonLocales[code] });
+  }
   const cache = readCache(code);
   if (cache?.ui && cache.course) return localized(code, cache.ui, cache.course);
   return null;
@@ -174,23 +178,36 @@ async function translateStrings(translator, sources, signal) {
 export async function chooseLanguage(code, signal) {
   if (!available.has(code)) throw new Error('Unknown language');
   let language = fromBundle(code);
-  if (!language) {
-    if (!globalThis.Translator) throw new Error('Browser translation unavailable');
-    // Start creating the translator during the click so browser user activation is preserved.
-    const translator = await globalThis.Translator.create({ sourceLanguage: 'tr', targetLanguage: code, signal });
-    try {
-      const uiEntries = Object.entries(uiLocales.tr);
-      const sources = [...new Set([...uiEntries.map(([, value]) => value), ...courseStrings()])];
-      const course = await translateStrings(translator, sources, signal);
-      const ui = Object.fromEntries(uiEntries.map(([key, source]) => [key, course[source]]));
-      signal?.throwIfAborted();
-      write(cachePrefix + code, JSON.stringify({ ui, course }));
-      language = localized(code, ui, course);
-    } finally {
-      translator.destroy();
+  if (!bundled.includes(code) && globalThis.Translator) {
+    const cached = readCache(code);
+    const uiEntries = Object.entries(uiLocales.tr).filter(([key]) => !Object.hasOwn(cached?.ui ?? {}, key));
+    const courseEntries = courseStrings().filter(source => !Object.hasOwn(cached?.course ?? {}, source));
+    if (uiEntries.length || courseEntries.length) {
+      try {
+        language = await translateLanguage(code, cached, uiEntries, courseEntries, signal);
+      } catch (error) {
+        if (!language || signal?.aborted) throw error;
+      }
     }
   }
+  if (!language) throw new Error('Browser translation unavailable');
   signal?.throwIfAborted();
   write(preferenceKey, code);
   return language;
+}
+
+async function translateLanguage(code, cached, uiEntries, courseEntries, signal) {
+  // Start creating the translator during the click so browser user activation is preserved.
+  const translator = await globalThis.Translator.create({ sourceLanguage: 'tr', targetLanguage: code, signal });
+  try {
+    const sources = [...new Set([...uiEntries.map(([, value]) => value), ...courseEntries])];
+    const translated = await translateStrings(translator, sources, signal);
+    const course = { ...cached?.course, ...translated };
+    const ui = { ...cached?.ui, ...Object.fromEntries(uiEntries.map(([key, source]) => [key, translated[source]])) };
+    signal?.throwIfAborted();
+    write(cachePrefix + code, JSON.stringify({ ui, course }));
+    return localized(code, ui, course);
+  } finally {
+    translator.destroy();
+  }
 }

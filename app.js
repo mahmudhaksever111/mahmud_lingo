@@ -1,5 +1,6 @@
 import { lessons, units } from './lessons.js';
 import { chooseLanguage, initialLanguage, languageOptions } from './i18n.js';
+import { countCompletedLessons, missionRewardGems, missionRewardXp, missionTargets, settleMissionRewards, spendPotion } from './missions.js';
 
 const storageKey = 'mahmud-lingo-v1';
 const themeKey = 'mahmud-lingo-theme';
@@ -143,9 +144,9 @@ function testQuestions(unitIndex) {
   const end = units[unitIndex + 1]?.start ?? lessons.length;
   return lessons.slice(units[unitIndex].start, end)
     .flatMap(({ questions }) => [
-      questions[8],
+      questions[4],
       questions.find(question => !question.choices),
-      questions[14],
+      questions[8],
     ]);
 }
 
@@ -162,6 +163,37 @@ function streak() {
     date.setDate(date.getDate() - 1);
   }
   return count;
+}
+
+function renderMissions() {
+  const completed = countCompletedLessons(state);
+  const rewarded = state.rewardedMissions ?? 0;
+  const balance = state.gems ?? 0;
+  const potions = state.potions ?? 0;
+  main.innerHTML = `
+    <header class="page-header"><h1>${tr('missions')}</h1></header>
+    <div class="mission-wallet">
+      <div class="panel"><strong><span aria-hidden="true">💎</span> ${html(balance)}</strong><span>${tr('gems')}</span></div>
+      <div class="panel"><strong><span aria-hidden="true">🧪</span> ${tr('potionInventory', { count: potions })}</strong>
+        <span>${tr('potionHint')}</span></div>
+    </div>
+    <ol class="mission-list">${missionTargets.map((target, index) => {
+      const title = t('missionTitle', { number: index + 1 });
+      const done = index < rewarded;
+      const locked = index > rewarded;
+      const progress = locked ? 0 : Math.min(completed, target);
+      return `<li class="panel mission-card ${locked ? 'mission-locked' : done ? 'mission-done' : 'mission-active'}">
+        <div class="mission-heading"><h2>${html(title)}</h2>
+          ${locked ? `<span><span aria-hidden="true">🔒</span> ${tr('locked')}</span>` :
+            done ? `<span><span aria-hidden="true">✓</span> ${tr('missionComplete')}</span>` : ''}
+        </div>
+        <p>${tr('missionGoal', { target })}</p>
+        <progress value="${progress}" max="${target}" aria-label="${html(title)}"></progress>
+        <p class="mission-progress">${tr('missionProgress', { completed: progress, target })}</p>
+        <p class="mission-reward">${tr('missionReward', { xp: missionRewardXp, gems: missionRewardGems })}</p>
+        ${!locked && !done && progress === target ? `<p class="mission-progress">${tr('missionPending')}</p>` : ''}
+      </li>`;
+    }).join('')}</ol>`;
 }
 
 function render() {
@@ -191,6 +223,11 @@ function render() {
     <p>${tr('lessonCount', { completed, total: lessons.length })}</p>
     <progress value="${completed}" max="${lessons.length}" aria-label="${tr('completedLessons')}"></progress></section>
     <section class="panel streak"><span class="metric-icon" aria-hidden="true">🔥</span><div><h2>${tr('streakDays', { count: streakCount })}</h2><small>${tr('streakHint')}</small></div></section>`;
+
+  if (view === 'missions') {
+    renderMissions();
+    return;
+  }
 
   if (view === 'stats') {
     main.innerHTML = `<header class="page-header"><h1>${tr('stats')}</h1><p>${tr('progressSummary')}</p></header>
@@ -369,12 +406,15 @@ function finishTest() {
 function finishLesson() {
   const { lesson, correct, questions } = session;
   const accuracyXp = correct * xpPerCorrectAnswer;
-  const lessonXp = completionXp + accuracyXp;
+  const boosted = spendPotion(state);
+  const lessonXp = (completionXp + accuracyXp) * (boosted ? 2 : 1);
   const accuracy = Math.round(correct * 100 / questions.length);
   if (!state.completed.includes(lesson)) state.completed.push(lesson);
+  const missionsFinished = settleMissionRewards(state);
+  const rewardXp = missionsFinished * missionRewardXp;
   const today = dayKey();
   const previousXp = state.days[today] ?? 0;
-  state.days[today] = previousXp + lessonXp;
+  state.days[today] = previousXp + lessonXp + rewardXp;
   const reachedGoal = previousXp < dailyGoal && state.days[today] >= dailyGoal;
   const saved = saveProgress();
   const nextLessons = view === 'learn' ? lessons.slice(lesson + 1, lesson + 1 + nextLessonCount)
@@ -387,6 +427,11 @@ function finishLesson() {
     <p class="exercise-label">+${lessonXp} XP</p><h2 id="lesson-title" tabindex="-1">${tr('lessonComplete')}</h2>
     <p>${tr('accuracy', { correct, total: questions.length, percent: accuracy })}</p>
     <p class="xp-breakdown">${tr('xpBreakdown', { completion: completionXp, bonus: accuracyXp })}</p>
+    ${boosted ? `<p class="goal-celebration">🧪 ${tr('potionUsed')}</p>` : ''}
+    ${missionsFinished ? `<div class="mission-earned">
+      <p>💎 ${tr('missionRewardEarned', { xp: rewardXp, gems: missionsFinished * missionRewardGems, potions: missionsFinished })}</p>
+      ${state.rewardedMissions < missionTargets.length ? `<p>${tr('missionUnlockNotice')}</p>` : ''}
+    </div>` : ''}
     ${reachedGoal ? `<p class="goal-celebration">⚡ ${tr('goalReached')}</p>` : ''}
     ${saved ? '' : `<p>${tr('progressUnsaved')}</p>`}
     ${nextLessons.length ? `<h3 class="next-lessons-title">${tr('nextLessons')}</h3>

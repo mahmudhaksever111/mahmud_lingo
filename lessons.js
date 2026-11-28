@@ -1,4 +1,6 @@
 import { extraQuestions } from './extra-questions.js';
+import { islamicContextQuestions, islamicUnitDescriptions } from './islamic-context.js';
+import { islamicLessons, islamicUnit } from './islamic-lessons.js';
 
 const baseLessons = [
   {
@@ -146,15 +148,19 @@ const baseLessons = [
 // Difficulty follows the language used in each lesson, independently of its saved position.
 const difficultyByLesson = [3, 4, 7, 8, 1, 2, 5, 6, 9, 11, 10, 12, 13, 14, 15, 16];
 
-export const lessons = baseLessons.map((lesson, index) => ({
-  ...lesson,
-  difficulty: difficultyByLesson[index],
-  questions: [...lesson.questions, ...extraQuestions(index)],
-}));
+export const lessons = [
+  ...baseLessons.map((lesson, index) => {
+    const questions = [...lesson.questions, ...extraQuestions(index)];
+    questions[4] = islamicContextQuestions[index];
+    return { ...lesson, difficulty: difficultyByLesson[index], questions };
+  }),
+  ...islamicLessons,
+];
 
 export const units = [
-  { title: 'İlk adımlar', description: 'Günlük İngilizceye başla.', difficulty: 'Başlangıç', start: 0 },
-  { title: 'Kelimelerle tanış', description: 'Sayıları, renkleri, aileyi ve hayvanları öğren.', difficulty: 'Temel kelimeler', start: 4 },
-  { title: 'Ev, okul ve zaman', description: 'Çevreni anlat ve zamanı söyle.', difficulty: 'Cümle kurma', start: 8 },
-  { title: 'Günlük konuşmalar', description: 'Hava, alışveriş, hobiler ve duygular hakkında konuş.', difficulty: 'Günlük konuşma', start: 12 },
+  { title: 'İlk adımlar', description: islamicUnitDescriptions[0], difficulty: 'Başlangıç', start: 0 },
+  { title: 'Kelimelerle tanış', description: islamicUnitDescriptions[1], difficulty: 'Temel kelimeler', start: 4 },
+  { title: 'Ev, okul ve zaman', description: islamicUnitDescriptions[2], difficulty: 'Cümle kurma', start: 8 },
+  { title: 'Günlük konuşmalar', description: islamicUnitDescriptions[3], difficulty: 'Günlük konuşma', start: 12 },
+  islamicUnit,
 ];
