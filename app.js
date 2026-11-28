@@ -106,6 +106,16 @@ function streak() {
   return count;
 }
 
+function renderUnitTest(unit, index, heading = 'h2') {
+  const passed = state.passedTests?.includes(index);
+  return `<article class="step unit-test ${passed ? 'done' : ''}">
+    <div class="node" aria-hidden="true">${passed ? '✓' : '✎'}</div>
+    <div class="step-copy"><${heading}>${unit.title} testi</${heading}>
+      <p>${testQuestions(index).length} soru · ${unit.difficulty}${passed ? ' · Geçildi' : ''}</p></div>
+    <button type="button" data-test="${index}" aria-label="${unit.title} testi · ${passed ? 'Tekrar et' : 'Testi çöz'}">${passed ? 'Tekrar et' : 'Testi çöz'}</button>
+  </article>`;
+}
+
 function render() {
   const today = new Date();
   const todayXp = state.days[dayKey(today)] ?? 0;
@@ -146,14 +156,7 @@ function render() {
   if (view === 'tests') {
     main.innerHTML = `<header class="page-header"><h1>Ünite testleri</h1>
       <p>Bir sonraki üniteye atlamak için testi geç. En az %75 doğru cevap gerekiyor.</p></header>
-      <div class="path">${units.map((unit, index) => {
-        const passed = state.passedTests?.includes(index);
-        return `<article class="step ${passed ? 'done' : ''}">
-          <div class="node" aria-hidden="true">${passed ? '✓' : '✎'}</div>
-          <div class="step-copy"><h2>${unit.title}</h2><p>${testQuestions(index).length} soru · ${unit.difficulty}${passed ? ' · Geçildi' : ''}</p></div>
-          <button type="button" data-test="${index}" aria-label="${unit.title} testi">${passed ? 'Tekrar et' : 'Testi çöz'}</button>
-        </article>`;
-      }).join('')}</div>`;
+      <div class="path">${units.map((unit, index) => renderUnitTest(unit, index)).join('')}</div>`;
     return;
   }
 
@@ -176,11 +179,10 @@ function render() {
     ? `<div class="path">${cards.join('') || '<p class="panel">İlk dersini tamamladığında burada tekrar edebilirsin.</p>'}</div>`
     : units.map((unit, index) => {
       const unitCards = cards.slice(unit.start, units[index + 1]?.start ?? cards.length).join('');
-      if (!unitCards) return '';
       return `<section class="unit" aria-labelledby="unit-${index}">
         <header class="banner"><div><span>ÜNİTE ${index + 1} · ${unit.difficulty}</span><h2 id="unit-${index}">${unit.title}</h2><p>${unit.description}</p></div>
         ${index === 0 ? '<div class="banner-art" aria-hidden="true"><i>✧</i><b>Hi!</b><em>Aa</em><i>✦</i></div>' : ''}</header>
-        <div class="path">${unitCards}</div>
+        <div class="path">${renderUnitTest(unit, index, 'h3')}${unitCards}</div>
       </section>`;
     }).join('');
 
