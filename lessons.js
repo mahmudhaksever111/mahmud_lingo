@@ -145,6 +145,26 @@ const baseLessons = [
   },
 ];
 
+// Revisit Islamic vocabulary in the everyday lessons where learners can use it.
+const islamicReview = [
+  { prompt: '“Cami” İngilizcede nasıl söylenir?', choices: ['Courtyard', 'Mosque', 'Prayer room'], answer: 'Mosque' },
+  islamicLessons[1].questions[9], // Offering dates
+  islamicLessons[0].questions[11], // Asking where the prayer room is
+  islamicLessons[0].questions[1], // Prayer
+  { prompt: '“Minare” İngilizcede nasıl söylenir?', choices: ['Entrance', 'Courtyard', 'Minaret'], answer: 'Minaret' },
+  { prompt: '“Seccade” İngilizcede nasıl söylenir?', choices: ['Prayer mat', 'Food parcel', 'Prayer room'], answer: 'Prayer mat' },
+  islamicLessons[3].questions[9], // Visiting relatives at Eid
+  islamicLessons[2].questions[7], // Helping neighbours
+  islamicLessons[0].questions[9], // Putting shoes on the shelf
+  islamicLessons[3].questions[12], // Making Eid cards
+  islamicLessons[0].questions[12], // Going to the mosque on Fridays
+  islamicLessons[1].questions[4], // Dawn
+  islamicLessons[1].questions[11], // Sunset
+  islamicLessons[2].questions[3], // Food parcels
+  islamicLessons[2].questions[2], // Volunteering
+  islamicLessons[2].questions[14], // Making someone smile
+];
+
 // Difficulty follows the language used in each lesson, independently of its saved position.
 const difficultyByLesson = [3, 4, 7, 8, 1, 2, 5, 6, 9, 11, 10, 12, 13, 14, 15, 16];
 
@@ -152,6 +172,10 @@ export const lessons = [
   ...baseLessons.map((lesson, index) => {
     const questions = [...lesson.questions, ...extraQuestions(index)];
     questions[4] = islamicContextQuestions[index];
+    questions[6] = islamicReview[index];
+    if (index === 6) {
+      questions[5] = { prompt: '“Erkek kardeş” İngilizcede nasıl söylenir?', choices: ['Sister', 'Brother', 'Cousin'], answer: 'Brother' };
+    }
     return { ...lesson, difficulty: difficultyByLesson[index], questions };
   }),
   ...islamicLessons,

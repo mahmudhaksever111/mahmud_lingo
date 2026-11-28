@@ -261,6 +261,7 @@ Mavi	Azul	Bleu	Blau	أزرق
 Yeşil bir çanta	Un bolso verde	Un sac vert	Eine grüne Tasche	حقيبة خضراء
 Kırmızı bir çanta	Un bolso rojo	Un sac rouge	Eine rote Tasche	حقيبة حمراء
 Kırmızı bir şapka	Un sombrero rojo	Un chapeau rouge	Ein roter Hut	قبعة حمراء
+Erkek kardeş	Hermano	Frère	Bruder	أخ
 Kız kardeş	Hermana	Sœur	Schwester	أخت
 Teyze	Tía	Tante	Tante	خالة
 Babam	Mi padre	Mon père	Mein Vater	أبي

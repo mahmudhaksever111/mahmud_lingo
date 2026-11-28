@@ -108,6 +108,7 @@ export const englishGlosses = {
 
   // Family and pets
   'Anne': 'a female parent',
+  'Erkek kardeş': 'a male sibling',
   'Kız kardeş': 'a female sibling',
   'Teyze': 'your mother’s sister',
   'Babam': 'the male parent in my family',

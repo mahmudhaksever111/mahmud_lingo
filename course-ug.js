@@ -258,6 +258,7 @@ Mavi	كۆك
 Yeşil bir çanta	يېشىل سومكا
 Kırmızı bir çanta	قىزىل سومكا
 Kırmızı bir şapka	قىزىل قالپاق
+Erkek kardeş	ئاكا ياكى ئىنى
 Kız kardeş	ئاچا ياكى سىڭىل
 Teyze	خالا
 Babam	دادام
