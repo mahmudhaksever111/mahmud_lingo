@@ -75,10 +75,16 @@ function saveProgress() {
 }
 
 function isLessonOpen(index) {
-  const testUnlock = Number.isInteger(state.unlockedThrough) ? state.unlockedThrough : 0;
-  const lessonUnlock = Math.max(0, ...state.completed.map(lesson => lesson + lessonsToUnlock));
-  return Number.isInteger(index) && index >= 0 && index < lessons.length &&
-    index <= Math.max(testUnlock, lessonUnlock);
+  if (!Number.isInteger(index) || index < 0 || index >= lessons.length) return false;
+  const unitIndex = units.findLastIndex(unit => unit.start <= index);
+  const { start } = units[unitIndex];
+  const end = units[unitIndex + 1]?.start ?? lessons.length;
+  const completedInUnit = state.completed.filter(lesson => lesson >= start && lesson < end);
+  if (completedInUnit.length) return index <= Math.max(...completedInUnit) + lessonsToUnlock;
+  if (index !== start) return false;
+  if (unitIndex === 0 || state.passedTests?.includes(unitIndex - 1) || state.unlockedThrough === start) return true;
+  const previousStart = units[unitIndex - 1].start;
+  return lessons.slice(previousStart, start).every((_, offset) => state.completed.includes(previousStart + offset));
 }
 
 function testQuestions(unitIndex) {
@@ -317,6 +323,7 @@ function finishLesson() {
   const saved = saveProgress();
   const nextLessons = view === 'learn' ? lessons.slice(lesson + 1, lesson + 1 + lessonsToUnlock)
     .map((next, offset) => ({ ...next, index: lesson + 1 + offset }))
+    .filter(next => isLessonOpen(next.index))
     .sort((first, second) => first.difficulty - second.difficulty) : [];
   exercise.innerHTML = `<div class="celebration">
     <div class="confetti" aria-hidden="true">${'<i></i>'.repeat(12)}</div>
@@ -329,7 +336,7 @@ function finishLesson() {
     ${nextLessons.length ? `<h3 class="next-lessons-title">Sonraki dersler</h3>
     <div class="next-lessons">${nextLessons.map(next => `
       <button type="button" data-next-lesson="${next.index}">
-        <strong>${next.title}</strong><span>Zorluk ${next.difficulty}</span>
+        <strong>${next.title}</strong><span>${state.completed.includes(next.index) ? 'Tekrar et · ' : ''}Zorluk ${next.difficulty}</span>
       </button>`).join('')}</div>` : ''}
     <div class="result-actions"><button class="quiet avatar-close" type="button" data-finish-close>Kapat</button></div></div>`;
   exercise.querySelector('h2').focus();
