@@ -55,7 +55,7 @@ const languageDialog = document.querySelector('#language-dialog');
 const languageSearch = document.querySelector('#language-search');
 const languageList = document.querySelector('#language-options');
 const languageStatus = document.querySelector('#language-status');
-const languages = languageOptions().sort((a, b) => Number(b.bundled) - Number(a.bundled));
+const languages = languageOptions();
 const avatars = { fox: '🦊', panda: '🐼', frog: '🐸', cat: '🐱', koala: '🐨', rabbit: '🐰' };
 let locale = initialLanguage();
 let pendingLanguage;

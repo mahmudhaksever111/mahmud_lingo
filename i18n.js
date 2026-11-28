@@ -22,7 +22,7 @@ export function languageOptions() {
   return [...available].map(code => {
     if (!nativeNames.has(code)) nativeNames.set(code, new Intl.DisplayNames([code], { type: 'language' }).of(code));
     return { code, name: nativeNames.get(code), englishName: languageName.of(code), bundled: bundled.includes(code) };
-  }).sort((a, b) => a.englishName.localeCompare(b.englishName));
+  }).sort((a, b) => a.englishName.localeCompare(b.englishName, 'en'));
 }
 
 function read(key) {
