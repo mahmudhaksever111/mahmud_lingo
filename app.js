@@ -37,7 +37,7 @@ syncThemePicker();
 const dailyGoal = 150;
 const completionXp = 25;
 const xpPerCorrectAnswer = 5;
-const lessonsToUnlock = 4;
+const nextLessonCount = 4;
 const testThreshold = .75;
 const main = document.querySelector('#main');
 const summary = document.querySelector('#summary');
@@ -76,12 +76,13 @@ function saveProgress() {
 
 function isLessonOpen(index) {
   if (!Number.isInteger(index) || index < 0 || index >= lessons.length) return false;
+  if (state.completed.includes(index)) return true;
   const unitIndex = units.findLastIndex(unit => unit.start <= index);
   const { start } = units[unitIndex];
+  if (index !== start) return state.completed.includes(index - 1);
+
   const end = units[unitIndex + 1]?.start ?? lessons.length;
-  const completedInUnit = state.completed.filter(lesson => lesson >= start && lesson < end);
-  if (completedInUnit.length) return index <= Math.max(...completedInUnit) + lessonsToUnlock;
-  if (index !== start) return false;
+  if (state.completed.some(lesson => lesson >= start && lesson < end)) return true;
   if (unitIndex === 0 || state.passedTests?.includes(unitIndex - 1) || state.unlockedThrough === start) return true;
   const previousStart = units[unitIndex - 1].start;
   return lessons.slice(previousStart, start).every((_, offset) => state.completed.includes(previousStart + offset));
@@ -321,7 +322,7 @@ function finishLesson() {
   state.days[today] = previousXp + lessonXp;
   const reachedGoal = previousXp < dailyGoal && state.days[today] >= dailyGoal;
   const saved = saveProgress();
-  const nextLessons = view === 'learn' ? lessons.slice(lesson + 1, lesson + 1 + lessonsToUnlock)
+  const nextLessons = view === 'learn' ? lessons.slice(lesson + 1, lesson + 1 + nextLessonCount)
     .map((next, offset) => ({ ...next, index: lesson + 1 + offset }))
     .filter(next => isLessonOpen(next.index))
     .sort((first, second) => first.difficulty - second.difficulty) : [];
