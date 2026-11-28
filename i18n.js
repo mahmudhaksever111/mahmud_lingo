@@ -131,15 +131,13 @@ function fromBundle(code) {
 }
 
 export function initialLanguage(sharedCode) {
-  const shared = fromBundle(sharedCode);
-  if (shared) return shared;
-  const preferred = fromBundle(read(preferenceKey));
-  if (preferred) return preferred;
+  const preferred = fromBundle(sharedCode) ?? fromBundle(read(preferenceKey));
+  if (preferred) return { locale: preferred, needsSelection: false };
   for (const language of navigator.languages ?? [navigator.language]) {
     const match = fromBundle(language) ?? fromBundle(language?.split('-')[0]);
-    if (match) return match;
+    if (match) return { locale: match, needsSelection: true };
   }
-  return fromBundle('en');
+  return { locale: fromBundle('en'), needsSelection: true };
 }
 
 function preserveTokens(source, result) {

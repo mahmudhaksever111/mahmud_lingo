@@ -58,7 +58,8 @@ const languageList = document.querySelector('#language-options');
 const languageStatus = document.querySelector('#language-status');
 const languages = languageOptions();
 const avatars = { fox: '🦊', panda: '🐼', frog: '🐸', cat: '🐱', koala: '🐨', rabbit: '🐰' };
-let locale = initialLanguage(new URLSearchParams(window.location.search).get('lang'));
+const initial = initialLanguage(new URLSearchParams(window.location.search).get('lang'));
+let locale = initial.locale;
 let pendingLanguage;
 let feedbackAudio;
 let view = 'learn';
@@ -675,11 +676,15 @@ function showLanguageStatus(key) {
   languageStatus.textContent = key ? t(key) : '';
 }
 
-languageButton.addEventListener('click', () => {
+function openLanguageDialog() {
   languageSearch.value = '';
   showLanguageStatus();
   renderLanguages();
   languageDialog.showModal();
+}
+
+languageButton.addEventListener('click', () => {
+  openLanguageDialog();
   languageSearch.focus();
 });
 languageSearch.addEventListener('input', renderLanguages);
@@ -730,4 +735,5 @@ function refreshAtMidnight() {
 updateBackToTop();
 applyLanguage();
 preserveShareUrlOnBrandLink();
+if (initial.needsSelection) openLanguageDialog();
 refreshAtMidnight();
