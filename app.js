@@ -216,7 +216,7 @@ function render() {
     </button>
     <div class="course"><span aria-hidden="true">🇬🇧</span><div><strong>${tr('english')}</strong><small>${tr('basicEnglish')}</small></div></div>
     <section class="panel"><span class="metric-icon" aria-hidden="true">⚡</span><h2>${tr('dailyGoal')}</h2>
-    <p><strong>${todayXp} / ${dailyGoal} XP</strong></p>
+    <p><strong>${todayXp} / ${dailyGoal} ${tr('points')}</strong></p>
     <progress value="${todayXp}" max="${dailyGoal}" aria-label="${tr('dailyXpGoal')}"></progress>
     <small>${todayXp >= dailyGoal ? tr('goalComplete') : tr('xpRule', { completion: completionXp, perAnswer: xpPerCorrectAnswer })}</small></section>
     <section class="panel"><h2>${tr('courseProgress')}</h2>
@@ -424,7 +424,7 @@ function finishLesson() {
   exercise.innerHTML = `<div class="celebration">
     <div class="confetti" aria-hidden="true">${'<i></i>'.repeat(12)}</div>
     <div class="celebration-icon" aria-hidden="true">🎉</div>
-    <p class="exercise-label">+${lessonXp} XP</p><h2 id="lesson-title" tabindex="-1">${tr('lessonComplete')}</h2>
+    <p class="exercise-label">+${lessonXp} ${tr('points')}</p><h2 id="lesson-title" tabindex="-1">${tr('lessonComplete')}</h2>
     <p>${tr('accuracy', { correct, total: questions.length, percent: accuracy })}</p>
     <p class="xp-breakdown">${tr('xpBreakdown', { completion: completionXp, bonus: accuracyXp })}</p>
     ${boosted ? `<p class="goal-celebration">🧪 ${tr('potionUsed')}</p>` : ''}

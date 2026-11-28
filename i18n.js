@@ -97,7 +97,8 @@ function localized(code, ui, course = {}) {
     code,
     dir: ['ar', 'he', 'ug'].includes(code) ? 'rtl' : 'ltr',
     t(key, params = {}) {
-      return (ui[key] ?? uiLocales.en[key] ?? key).replace(tokenPattern, (token, name) => params[name] ?? token);
+      const message = (ui[key] ?? uiLocales.en[key] ?? key).replace(/\bXP\b/g, ui.points ?? uiLocales.en.points);
+      return message.replace(tokenPattern, (token, name) => params[name] ?? token);
     },
     courseText(value) {
       if (code === 'tr' || languageNeutral(value)) return value;

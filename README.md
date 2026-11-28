@@ -1,8 +1,8 @@
 # Mahmud Lingo
 
-İslami yaşam ve değerler üzerinden İngilizce öğreten bir uygulama. Beş ünitede 20 ders (her derste 15 alıştırma), seviye atlamak için ünite testleri, çoktan seçmeli ve yazılı alıştırmalar, tarayıcı destekliyorsa sesli okuma, tekrar, XP, günlük hedef ve öğrenme serisi içerir. İlerleme tarayıcıda saklanır.
+İslami yaşam ve değerler üzerinden İngilizce öğreten bir uygulama. Beş ünitede 20 ders (her derste 15 alıştırma), seviye atlamak için ünite testleri, çoktan seçmeli ve yazılı alıştırmalar, tarayıcı destekliyorsa sesli okuma, tekrar, puan, günlük hedef ve öğrenme serisi içerir. İlerleme tarayıcıda saklanır.
 
-Görevler, sırasıyla 1, 3 ve 6 farklı ders tamamlandığında ödül verir. Her ödülde 30 XP, 10 uygulama içi mücevher ve bir sonraki tamamlanan dersin XP’sini ikiye katlayan bir iksir bulunur.
+Görevler, sırasıyla 1, 3 ve 6 farklı ders tamamlandığında ödül verir. Her ödülde 30 puan, 10 uygulama içi mücevher ve bir sonraki tamamlanan dersin puanını ikiye katlayan bir iksir bulunur.
 
 ## Arayüz dili
 
