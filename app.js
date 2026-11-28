@@ -36,6 +36,7 @@ syncThemePicker();
 
 const dailyGoal = 20;
 const lessonXp = 10;
+const lessonsToUnlock = 4;
 const testThreshold = .75;
 const main = document.querySelector('#main');
 const summary = document.querySelector('#summary');
@@ -73,9 +74,10 @@ function saveProgress() {
 }
 
 function isLessonOpen(index) {
-  const unlocked = Number.isInteger(state.unlockedThrough) ? state.unlockedThrough : 0;
-  return index >= 0 && index < lessons.length &&
-    (index <= unlocked || state.completed.includes(index) || state.completed.includes(index - 1));
+  const testUnlock = Number.isInteger(state.unlockedThrough) ? state.unlockedThrough : 0;
+  const lessonUnlock = Math.max(0, ...state.completed.map(lesson => lesson + lessonsToUnlock));
+  return Number.isInteger(index) && index >= 0 && index < lessons.length &&
+    index <= Math.max(testUnlock, lessonUnlock);
 }
 
 function testQuestions(unitIndex) {
@@ -161,7 +163,7 @@ function render() {
     if (practice ? !completed : !isLessonOpen(index)) return '';
     return `<article class="step ${completed ? 'done' : 'current'}">
       <div class="node" aria-hidden="true">${completed ? '✓' : lesson.icon}</div>
-      <div class="step-copy"><${lessonHeading}>${lesson.title}</${lessonHeading}><p>${lesson.description}</p></div>
+      <div class="step-copy"><${lessonHeading}>${lesson.title}</${lessonHeading}><p>${lesson.description}</p><small>Zorluk ${lesson.difficulty}</small></div>
       <button data-lesson="${index}" aria-label="${lesson.title} · ${completed ? 'Tekrar et' : 'Başla'}">${completed ? 'Tekrar et' : 'Başla'}</button>
     </article>`;
   });
@@ -318,7 +320,9 @@ function finishLesson() {
   state.days[today] = previousXp + lessonXp;
   const reachedGoal = previousXp < dailyGoal && state.days[today] >= dailyGoal;
   const saved = saveProgress();
-  const next = view === 'learn' && isLessonOpen(lesson + 1) ? lesson + 1 : null;
+  const nextLessons = view === 'learn' ? lessons.slice(lesson + 1, lesson + 1 + lessonsToUnlock)
+    .map((next, offset) => ({ ...next, index: lesson + 1 + offset }))
+    .sort((first, second) => first.difficulty - second.difficulty) : [];
   exercise.innerHTML = `<div class="celebration">
     <div class="confetti" aria-hidden="true">${'<i></i>'.repeat(12)}</div>
     <div class="celebration-icon" aria-hidden="true">🎉</div>
@@ -326,8 +330,12 @@ function finishLesson() {
     <p>${questions.length} sorudan ${correct} tanesini doğru cevapladın.</p>
     ${reachedGoal ? '<p class="goal-celebration">⚡ Günlük hedefe ulaştın!</p>' : ''}
     ${saved ? '' : '<p>Tarayıcı depolaması kullanılamıyor. İlerlemen bu oturum boyunca görünür.</p>'}
-    <div class="result-actions"><button class="quiet avatar-close" type="button" data-finish-close>Kapat</button>
-    ${next != null ? `<button class="primary" type="button" data-next-lesson="${next}">Sonraki derse başla</button>` : ''}</div></div>`;
+    ${nextLessons.length ? `<h3 class="next-lessons-title">Sonraki dersler</h3>
+    <div class="next-lessons">${nextLessons.map(next => `
+      <button type="button" data-next-lesson="${next.index}">
+        <strong>${next.title}</strong><span>Zorluk ${next.difficulty}</span>
+      </button>`).join('')}</div>` : ''}
+    <div class="result-actions"><button class="quiet avatar-close" type="button" data-finish-close>Kapat</button></div></div>`;
   exercise.querySelector('h2').focus();
   render();
 }

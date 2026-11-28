@@ -143,8 +143,12 @@ const baseLessons = [
   },
 ];
 
+// Difficulty follows the language used in each lesson, independently of its saved position.
+const difficultyByLesson = [3, 4, 7, 8, 1, 2, 5, 6, 9, 11, 10, 12, 13, 14, 15, 16];
+
 export const lessons = baseLessons.map((lesson, index) => ({
   ...lesson,
+  difficulty: difficultyByLesson[index],
   questions: [...lesson.questions, ...extraQuestions(index)],
 }));
 

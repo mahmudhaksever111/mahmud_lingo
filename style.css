@@ -242,3 +242,14 @@ input{accent-color:var(--accent)}
 .result-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
 .test-review{text-align:left;margin:12px 0}
 .test-review li{margin:7px 0}
+
+.step-copy small{display:block;margin-top:3px;color:var(--muted);font-size:.875rem}
+.next-lessons-title{margin-top:12px;font-size:1rem}
+.next-lessons{display:grid;gap:6px;margin:8px auto 0;max-width:340px}
+.next-lessons button{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  min-height:44px;padding:6px 10px;border:1px solid var(--selected-line);
+  border-radius:9px;background:var(--selected);color:var(--ink);text-align:left;
+}
+.next-lessons button:hover{background:var(--card)}
+.next-lessons button span{flex:none;font-size:.875rem;color:var(--muted)}
