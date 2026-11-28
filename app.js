@@ -552,8 +552,9 @@ function searchKey(value) {
 
 function renderLanguages() {
   const query = searchKey(languageSearch.value);
+  const localizedNames = new Intl.DisplayNames([locale.code], { type: 'language' });
   const matches = languages.filter(({ code, name, englishName }) =>
-    [code, name, englishName].some(value => searchKey(value).includes(query)));
+    [code, name, englishName, localizedNames.of(code)].some(value => searchKey(value).includes(query)));
   languageList.innerHTML = matches.map(({ code, name, englishName, bundled }) => `
     <li><button type="button" data-language="${code}" aria-pressed="${code === locale.code}">
       <span><bdi lang="${code}">${html(name)}</bdi>

@@ -5,13 +5,14 @@ import { islamicContextLocales } from './islamic-context.js';
 import { islamicLessonLocales } from './islamic-lessons.js';
 import { uiLocales } from './ui-locales.js';
 
-// Language pairs offered by the browser Translator API.
-const browserLanguages = 'ar bg bn cs da de el en es fi fr he hi hr hu id it ja kn ko lt mr nl no pl pt ro ru sk sl sv ta te th tr uk vi zh zh-Hant'.split(' ');
+// Browser translation options offered in the language menu.
+const browserLanguages = 'ar bg bn cs da de el en es fi fr he hi hr hu id it ja kn ko lt mr nl no pl pt ro ru sk sl sv ta te th tr uk vi'.split(' ');
 const preferenceKey = 'mahmud-lingo-language';
 const cachePrefix = 'mahmud-lingo-translations-v1-';
 const quotePattern = /“([^”]+)”/u;
 const tokenPattern = /\{([a-zA-Z]+)\}/gu;
-const nativeNames = new Map();
+// Keep the Uyghur autonym available when the browser lacks Uyghur display names.
+const nativeNames = new Map([['ug', 'ئۇيغۇرچە']]);
 const languageName = new Intl.DisplayNames(['en'], { type: 'language' });
 const bundled = ['en', 'tr', ...Object.keys(courseLocales).filter(code => Object.hasOwn(uiLocales, code))];
 const available = new Set([...browserLanguages, ...bundled]);
@@ -94,7 +95,7 @@ function courseStrings() {
 function localized(code, ui, course = {}) {
   return {
     code,
-    dir: ['ar', 'he', 'fa', 'ur'].includes(code) ? 'rtl' : 'ltr',
+    dir: ['ar', 'he', 'ug'].includes(code) ? 'rtl' : 'ltr',
     t(key, params = {}) {
       return (ui[key] ?? uiLocales.en[key] ?? key).replace(tokenPattern, (token, name) => params[name] ?? token);
     },
@@ -117,6 +118,7 @@ function localized(code, ui, course = {}) {
 }
 
 function fromBundle(code) {
+  if (!available.has(code)) return null;
   if (code === 'tr') return localized(code, uiLocales.tr);
   if (code === 'en') return localized(code, uiLocales.en, englishCourse);
   if (bundled.includes(code)) {

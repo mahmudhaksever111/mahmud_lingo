@@ -6,7 +6,7 @@ Görevler, sırasıyla 1, 3 ve 6 farklı ders tamamlandığında ödül verir. H
 
 ## Arayüz dili
 
-**Interface language** menüsünden İngilizce, Türkçe, İspanyolca, Fransızca, Almanca ve Arapça seçilebilir. Bu altı dil uygulamayla birlikte gelir. Diğer seçenekler tarayıcının yerleşik Translator API desteğine ve ilgili dil paketine bağlıdır. İlk seçimde tarayıcı bir dil paketi indirebilir. Başarılı çeviriler ve seçilen dil tarayıcıda saklanır. Arayüz dili değiştiğinde aynı İngilizce kursu ve ders ilerlemesi kullanılır.
+**Interface language** menüsünden İngilizce, Türkçe, İspanyolca, Fransızca, Almanca, Arapça ve Uygurca seçilebilir. Bu yedi dil uygulamayla birlikte gelir. Diğer seçenekler tarayıcının yerleşik Translator API desteğine ve ilgili dil paketine bağlıdır. İlk seçimde tarayıcı bir dil paketi indirebilir. Başarılı çeviriler ve seçilen dil tarayıcıda saklanır. Arayüz dili değiştiğinde aynı İngilizce kursu ve ders ilerlemesi kullanılır.
 
 ## Yerel geliştirme
 

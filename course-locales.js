@@ -1,3 +1,5 @@
+import { uyghurCourse } from './course-ug.js';
+
 // Turkish course fragments followed by their Spanish, French, German and Arabic translations.
 // English text that the learner is practising stays in the lesson source.
 const fragments = `Günaydın	Buenos días	Bonjour	Guten Morgen	صباح الخير
@@ -340,7 +342,7 @@ Hazır mısın?	¿Estás listo?	Es-tu prêt ?	Bist du bereit?	هل أنت مست
 Aç mısın?	¿Tienes hambre?	As-tu faim ?	Hast du Hunger?	هل أنت جائع؟
 Heyecanlıyım.	Estoy emocionado.	J’ai hâte.	Ich bin aufgeregt.	أنا متحمّس.`;
 
-export const courseLocales = { es: {}, fr: {}, de: {}, ar: {} };
+export const courseLocales = { es: {}, fr: {}, de: {}, ar: {}, ug: uyghurCourse };
 for (const row of fragments.split('\n')) {
   const [source, spanish, french, german, arabic] = row.split('\t');
   courseLocales.es[source] = spanish;
