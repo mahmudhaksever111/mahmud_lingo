@@ -34,8 +34,9 @@ themePicker.addEventListener('click', event => {
 systemTheme.addEventListener('change', syncThemePicker);
 syncThemePicker();
 
-const dailyGoal = 20;
-const lessonXp = 10;
+const dailyGoal = 150;
+const completionXp = 25;
+const xpPerCorrectAnswer = 5;
 const lessonsToUnlock = 4;
 const testThreshold = .75;
 const main = document.querySelector('#main');
@@ -125,7 +126,7 @@ function render() {
     <section class="panel"><span class="metric-icon" aria-hidden="true">⚡</span><h2>Günlük hedef</h2>
     <p><strong>${todayXp} / ${dailyGoal} XP</strong></p>
     <progress value="${todayXp}" max="${dailyGoal}" aria-label="Günlük XP hedefi"></progress>
-    <small>${todayXp >= dailyGoal ? 'Bugünkü hedef tamamlandı!' : 'Her ders 10 XP kazandırır.'}</small></section>
+    <small>${todayXp >= dailyGoal ? 'Bugünkü hedef tamamlandı!' : `Ders bitirme ${completionXp} XP · Her doğru cevap +${xpPerCorrectAnswer} XP`}</small></section>
     <section class="panel"><h2>Kurs ilerlemesi</h2>
     <p>${completed} / ${lessons.length} ders</p>
     <progress value="${completed}" max="${lessons.length}" aria-label="Tamamlanan dersler"></progress></section>
@@ -222,6 +223,7 @@ async function playFeedback(correct) {
 }
 
 function showQuestion() {
+  dialog.scrollTop = 0;
   const question = session.questions[session.index];
   progress.max = session.questions.length;
   progress.value = session.index;
@@ -284,6 +286,7 @@ function showQuestion() {
 }
 
 function finishSession() {
+  dialog.scrollTop = 0;
   position.textContent = `${session.questions.length} / ${session.questions.length}`;
   progress.value = progress.max;
   if (session.unit == null) finishLesson();
@@ -318,6 +321,9 @@ function finishTest() {
 
 function finishLesson() {
   const { lesson, correct, questions } = session;
+  const accuracyXp = correct * xpPerCorrectAnswer;
+  const lessonXp = completionXp + accuracyXp;
+  const accuracy = Math.round(correct * 100 / questions.length);
   if (!state.completed.includes(lesson)) state.completed.push(lesson);
   const today = dayKey();
   const previousXp = state.days[today] ?? 0;
@@ -331,7 +337,8 @@ function finishLesson() {
     <div class="confetti" aria-hidden="true">${'<i></i>'.repeat(12)}</div>
     <div class="celebration-icon" aria-hidden="true">🎉</div>
     <p class="exercise-label">+${lessonXp} XP</p><h2 id="lesson-title" tabindex="-1">Ders tamamlandı!</h2>
-    <p>${questions.length} sorudan ${correct} tanesini doğru cevapladın.</p>
+    <p>${correct} / ${questions.length} doğru · %${accuracy} başarı</p>
+    <p class="xp-breakdown">${completionXp} XP ders bitirme + ${accuracyXp} XP doğru cevap</p>
     ${reachedGoal ? '<p class="goal-celebration">⚡ Günlük hedefe ulaştın!</p>' : ''}
     ${saved ? '' : '<p>Tarayıcı depolaması kullanılamıyor. İlerlemen bu oturum boyunca görünür.</p>'}
     ${nextLessons.length ? `<h3 class="next-lessons-title">Sonraki dersler</h3>

@@ -43,13 +43,15 @@
   <aside id="summary" class="summary" aria-label="Öğrenme özeti"></aside>
 </div>
 <dialog id="lesson" aria-labelledby="lesson-title">
-  <div class="lesson-header">
-    <button id="close" class="quiet" type="button" aria-label="Dersi kapat">×</button>
-    <progress id="lesson-progress" aria-label="Alıştırma ilerlemesi"></progress>
-    <span id="position"></span>
+  <div class="lesson-shell">
+    <div class="lesson-header">
+      <button id="close" class="quiet" type="button" aria-label="Dersi kapat">×</button>
+      <progress id="lesson-progress" aria-label="Alıştırma ilerlemesi"></progress>
+      <span id="position"></span>
+    </div>
+    <label class="feedback-sound"><input id="feedback-sound" type="checkbox" checked> Cevap sesi</label>
+    <div id="exercise"></div>
   </div>
-  <label class="feedback-sound"><input id="feedback-sound" type="checkbox" checked> Cevap sesi</label>
-  <div id="exercise"></div>
 </dialog>
 <dialog id="avatar-dialog" aria-labelledby="avatar-heading">
   <h2 id="avatar-heading">Avatarını seç</h2>
