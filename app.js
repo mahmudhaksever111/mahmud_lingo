@@ -154,12 +154,38 @@ function dayKey(date = new Date()) {
   return date.toLocaleDateString('sv-SE');
 }
 
+const freezePrice = 100;
+
+function protectStreak() {
+  const date = new Date();
+  date.setDate(date.getDate() - 1);
+  const yesterday = dayKey(date);
+  if (state.freezeCheckedThrough === yesterday) return;
+  const lastStudy = Object.keys(state.days).filter(day => day <= yesterday && state.days[day]).sort().at(-1);
+  if (lastStudy && state.freezes > 0) {
+    const day = new Date(`${lastStudy}T12:00:00`);
+    day.setDate(day.getDate() + 1);
+    state.frozenDays ??= {};
+    while (dayKey(day) <= yesterday && state.freezes > 0) {
+      const key = dayKey(day);
+      if (!state.frozenDays[key]) {
+        if (key <= (state.freezeCheckedThrough ?? '')) break;
+        state.frozenDays[key] = true;
+        state.freezes--;
+      }
+      day.setDate(day.getDate() + 1);
+    }
+  }
+  state.freezeCheckedThrough = yesterday;
+  saveProgress();
+}
+
 function streak() {
   const date = new Date();
   if (!state.days[dayKey(date)]) date.setDate(date.getDate() - 1);
   let count = 0;
-  while (state.days[dayKey(date)]) {
-    count++;
+  while (state.days[dayKey(date)] || state.frozenDays?.[dayKey(date)]) {
+    if (state.days[dayKey(date)]) count++;
     date.setDate(date.getDate() - 1);
   }
   return count;
@@ -195,7 +221,14 @@ function renderMissions() {
         ${!locked && !done && progress === target ? `<p class="mission-progress">${tr('missionPending')}</p>` : ''}
       </li>`;
     }).join('')}</ol>`;
-  main.innerHTML = heading + (rewarded >= missionTargets.length
+  const shop = `<section class="panel freeze-shop" aria-labelledby="shop-heading">
+    <h2 id="shop-heading">${tr('shop')}</h2>
+    <h3>❄️ ${tr('streakFreeze')}</h3>
+    <p>${tr('freezeHint')}</p>
+    <p>${tr('freezeOwned', { count: state.freezes ?? 0 })}</p>
+    <button class="primary" type="button" data-buy-freeze ${balance < freezePrice ? 'disabled' : ''}>${tr('buyFreeze', { cost: freezePrice })}</button>
+  </section>`;
+  main.innerHTML = heading + shop + (rewarded >= missionTargets.length
     ? `${renderDailyMissions()}<details class="mission-history"><summary>${tr('starterMissions')}</summary>${initialMissions}</details>`
     : initialMissions);
 }
@@ -230,6 +263,7 @@ function renderDailyMissions() {
 }
 
 function render() {
+  protectStreak();
   const today = new Date();
   const todayXp = state.days[dayKey(today)] ?? 0;
   const activeDays = Array.from({ length: 7 }, (_, offset) => {
@@ -437,6 +471,7 @@ function finishTest() {
 }
 
 function finishLesson() {
+  protectStreak();
   const { lesson, correct, questions } = session;
   const accuracyXp = correct * xpPerCorrectAnswer;
   const boosted = spendPotion(state);
@@ -541,6 +576,17 @@ function startLesson(lesson) {
 }
 
 main.addEventListener('click', event => {
+  if (event.target.closest('[data-buy-freeze]')) {
+    if ((state.gems ?? 0) < freezePrice) return;
+    protectStreak();
+    state.gems -= freezePrice;
+    state.freezes = (state.freezes ?? 0) + 1;
+    saveProgress();
+    render();
+    const button = main.querySelector('[data-buy-freeze]:enabled');
+    (button ?? main).focus();
+    return;
+  }
   const lessonButton = event.target.closest('[data-lesson]');
   if (lessonButton) {
     startLesson(Number(lessonButton.dataset.lesson));
@@ -662,7 +708,7 @@ function refreshAtMidnight() {
   const midnight = new Date();
   midnight.setHours(24, 0, 0, 0);
   setTimeout(() => {
-    if (view === 'missions') render();
+    render();
     refreshAtMidnight();
   }, midnight.getTime() - Date.now());
 }

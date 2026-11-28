@@ -384,3 +384,7 @@ body{padding-bottom:72px}
 .daily-missions,.mission-history{margin-top:20px}
 .daily-missions .mission-list{margin-top:10px}
 .mission-history summary{cursor:pointer;color:var(--muted);font-weight:750}
+
+.freeze-shop{margin-top:16px}
+.freeze-shop h3{margin:6px 0}
+.freeze-shop .primary:disabled{opacity:.65;cursor:default}
