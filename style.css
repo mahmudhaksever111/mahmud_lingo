@@ -253,3 +253,16 @@ input{accent-color:var(--accent)}
 }
 .next-lessons button:hover{background:var(--card)}
 .next-lessons button span{flex:none;font-size:.875rem;color:var(--muted)}
+
+.page-shortcuts{
+  position:fixed;z-index:2;display:flex;gap:8px;
+  right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));
+}
+.page-shortcuts button{
+  min-height:44px;padding:8px 14px;border:1px solid var(--selected-line);border-radius:12px;
+  background:var(--card);color:var(--ink);font-weight:750;box-shadow:0 3px 12px #0003;
+}
+.page-shortcuts button:hover{background:var(--selected)}
+.page-shortcuts #go-to-lesson{background:var(--accent);color:var(--button-ink)}
+#main{scroll-margin-bottom:72px}
+body{padding-bottom:72px}

@@ -160,11 +160,15 @@ function render() {
   const lessonHeading = practice ? 'h2' : 'h3';
   const cards = lessons.map((lesson, index) => {
     const completed = state.completed.includes(index);
-    if (practice ? !completed : !isLessonOpen(index)) return '';
-    return `<article class="step ${completed ? 'done' : 'current'}">
+    const open = isLessonOpen(index);
+    const jumpUnit = units.findIndex(unit => unit.start === index);
+    if (practice ? !completed : !open && jumpUnit <= 0) return '';
+    return `<article class="step ${completed ? 'done' : open ? 'current' : 'locked'}">
       <div class="node" aria-hidden="true">${completed ? '✓' : lesson.icon}</div>
       <div class="step-copy"><${lessonHeading}>${lesson.title}</${lessonHeading}><p>${lesson.description}</p><small>Zorluk ${lesson.difficulty}</small></div>
-      <button data-lesson="${index}" aria-label="${lesson.title} · ${completed ? 'Tekrar et' : 'Başla'}">${completed ? 'Tekrar et' : 'Başla'}</button>
+      ${open
+        ? `<button type="button" data-lesson="${index}" aria-label="${lesson.title} · ${completed ? 'Tekrar et' : 'Başla'}">${completed ? 'Tekrar et' : 'Başla'}</button>`
+        : `<button type="button" data-jump-unit="${jumpUnit}" aria-label="Buraya atla · ${lesson.title}">Buraya atla</button>`}
     </article>`;
   });
   const path = practice
@@ -395,10 +399,11 @@ main.addEventListener('click', event => {
     startLesson(Number(lessonButton.dataset.lesson));
     return;
   }
-  const testButton = event.target.closest('[data-test]');
+  const testButton = event.target.closest('[data-test], [data-jump-unit]');
   if (!testButton) return;
-  const unit = Number(testButton.dataset.test);
-  startSession({ unit, title: `${units[unit].title} · Ünite testi`, questions: testQuestions(unit) });
+  const jumpUnit = testButton.dataset.jumpUnit;
+  const unit = jumpUnit == null ? Number(testButton.dataset.test) : Number(jumpUnit) - 1;
+  startSession({ unit, jumpUnit, title: `${units[unit].title} · Ünite testi`, questions: testQuestions(unit) });
 });
 
 exercise.addEventListener('click', event => {
@@ -412,8 +417,33 @@ exercise.addEventListener('click', event => {
 document.querySelector('#close').addEventListener('click', () => dialog.close());
 dialog.addEventListener('close', () => {
   window.speechSynthesis?.cancel();
-  const selector = session.unit == null ? `[data-lesson="${session.lesson}"]` : `[data-test="${session.unit}"]`;
+  const selector = session.jumpUnit != null
+    ? `[data-jump-unit="${session.jumpUnit}"], [data-lesson="${units[session.jumpUnit].start}"]`
+    : session.unit == null ? `[data-lesson="${session.lesson}"]` : `[data-test="${session.unit}"]`;
   const trigger = main.querySelector(selector);
   (trigger ?? main).focus();
 });
+
+const backToTop = document.querySelector('#back-to-top');
+const pageTop = document.querySelector('#page-top');
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+function updateBackToTop() {
+  backToTop.hidden = window.scrollY < 320;
+}
+
+window.addEventListener('scroll', updateBackToTop, { passive: true });
+backToTop.addEventListener('click', () => {
+  pageTop.focus({ preventScroll: true });
+  window.scrollTo({ top: 0, behavior: motionPreference.matches ? 'instant' : 'smooth' });
+});
+document.querySelector('#go-to-lesson').addEventListener('click', () => {
+  if (view !== 'learn') setView('learn');
+  const next = lessons.findIndex((_, index) => isLessonOpen(index) && !state.completed.includes(index));
+  const target = main.querySelector(`[data-lesson="${next < 0 ? lessons.length - 1 : next}"]`);
+  if (!target) return;
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: 'center', behavior: motionPreference.matches ? 'instant' : 'smooth' });
+});
+updateBackToTop();
 render();

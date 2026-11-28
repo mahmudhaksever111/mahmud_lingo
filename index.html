@@ -18,7 +18,7 @@
 <body>
 <div class="layout">
   <aside class="sidebar">
-    <a class="brand" href="./"><span class="logo" aria-hidden="true">◈</span> mahmud<span>lingo</span></a>
+    <a id="page-top" class="brand" href="./"><span class="logo" aria-hidden="true">◈</span> mahmud<span>lingo</span></a>
     <nav aria-label="Ana menü">
       <button data-view="learn" aria-current="page"><span aria-hidden="true">▦</span> Öğren</button>
       <button data-view="practice"><span aria-hidden="true">↻</span> Tekrar</button>
@@ -56,5 +56,9 @@
   <div id="avatar-options" class="avatar-options"></div>
   <form method="dialog"><button class="quiet avatar-close">Kapat</button></form>
 </dialog>
+<div class="page-shortcuts" role="group" aria-label="Sayfa kısayolları">
+  <button id="back-to-top" type="button" hidden>En üste çık</button>
+  <button id="go-to-lesson" type="button">Dersime git</button>
+</div>
 </body>
 </html>
