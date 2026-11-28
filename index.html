@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr" data-theme="rainbow">
+<html lang="en" data-theme="rainbow">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,7 +11,7 @@
     else if (theme) document.documentElement.dataset.theme = theme;
   } catch {}
 </script>
-<title>Mahmud Lingo · İngilizce öğren</title>
+<title>Mahmud Lingo · Learn English</title>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head>
@@ -19,47 +19,63 @@
 <div class="layout">
   <aside class="sidebar">
     <a id="page-top" class="brand" href="./"><span class="logo" aria-hidden="true">◈</span> mahmud<span>lingo</span></a>
-    <nav aria-label="Ana menü">
-      <button data-view="learn" aria-current="page"><span aria-hidden="true">▦</span> Öğren</button>
-      <button data-view="practice"><span aria-hidden="true">↻</span> Tekrar</button>
-      <button data-view="stats"><span aria-hidden="true">▥</span> İlerlemem</button>
+    <nav aria-label="Main menu" data-i18n-label="mainMenu">
+      <button data-view="learn" aria-current="page"><span aria-hidden="true">▦</span> <span data-i18n="learn">Learn</span></button>
+      <button data-view="practice"><span aria-hidden="true">↻</span> <span data-i18n="practice">Practice</span></button>
+      <button data-view="stats"><span aria-hidden="true">▥</span> <span data-i18n="stats">My progress</span></button>
     </nav>
+    <button id="interface-language" class="language-trigger" type="button" aria-haspopup="dialog">
+      <span lang="en" dir="ltr">Interface language</span>
+      <bdi id="current-language"></bdi>
+    </button>
     <section class="theme-picker" aria-labelledby="theme-heading">
-      <h2 id="theme-heading">Tema</h2>
+      <h2 id="theme-heading" data-i18n="theme">Theme</h2>
       <div id="theme" class="theme-options">
-        <button type="button" data-theme-option="rainbow" aria-pressed="true">Gökkuşağı</button>
-        <button type="button" data-theme-option="light" aria-pressed="false">Beyaz</button>
-        <button type="button" data-theme-option="dark" aria-pressed="false">Siyah</button>
-        <button type="button" data-theme-option="ocean" aria-pressed="false">Okyanus</button>
-        <button type="button" data-theme-option="forest" aria-pressed="false">Orman</button>
-        <button type="button" data-theme-option="lavender" aria-pressed="false">Lavanta</button>
-        <button type="button" data-theme-option="sunset" aria-pressed="false">Gün Batımı</button>
-        <button type="button" data-theme-option="system" aria-pressed="false">Cihaz ayarı</button>
+        <button type="button" data-theme-option="rainbow" aria-pressed="true" data-i18n="rainbow">Rainbow</button>
+        <button type="button" data-theme-option="islamic" aria-pressed="false" data-i18n="islamic">Islamic art</button>
+        <button type="button" data-theme-option="light" aria-pressed="false" data-i18n="light">White</button>
+        <button type="button" data-theme-option="dark" aria-pressed="false" data-i18n="dark">Black</button>
+        <button type="button" data-theme-option="ocean" aria-pressed="false" data-i18n="ocean">Ocean</button>
+        <button type="button" data-theme-option="forest" aria-pressed="false" data-i18n="forest">Forest</button>
+        <button type="button" data-theme-option="lavender" aria-pressed="false" data-i18n="lavender">Lavender</button>
+        <button type="button" data-theme-option="sunset" aria-pressed="false" data-i18n="sunset">Sunset</button>
+        <button type="button" data-theme-option="system" aria-pressed="false" data-i18n="system">Device theme</button>
       </div>
     </section>
   </aside>
   <main id="main" tabindex="-1"></main>
-  <aside id="summary" class="summary" aria-label="Öğrenme özeti"></aside>
+  <aside id="summary" class="summary" aria-label="Learning summary" data-i18n-label="learningSummary"></aside>
 </div>
 <dialog id="lesson" aria-labelledby="lesson-title">
   <div class="lesson-shell">
     <div class="lesson-header">
-      <button id="close" class="quiet" type="button" aria-label="Dersi kapat">×</button>
-      <progress id="lesson-progress" aria-label="Alıştırma ilerlemesi"></progress>
+      <button id="close" class="quiet" type="button" aria-label="Close lesson" data-i18n-label="closeLesson">×</button>
+      <progress id="lesson-progress" aria-label="Exercise progress" data-i18n-label="exerciseProgress"></progress>
       <span id="position"></span>
     </div>
-    <label class="feedback-sound"><input id="feedback-sound" type="checkbox" checked> Cevap sesi</label>
+    <label class="feedback-sound"><input id="feedback-sound" type="checkbox" checked> <span data-i18n="answerSound">Answer sounds</span></label>
     <div id="exercise"></div>
   </div>
 </dialog>
 <dialog id="avatar-dialog" aria-labelledby="avatar-heading">
-  <h2 id="avatar-heading">Avatarını seç</h2>
+  <h2 id="avatar-heading" data-i18n="chooseAvatar">Choose your avatar</h2>
   <div id="avatar-options" class="avatar-options"></div>
-  <form method="dialog"><button class="quiet avatar-close">Kapat</button></form>
+  <form method="dialog"><button class="quiet avatar-close" data-i18n="close">Close</button></form>
 </dialog>
-<div class="page-shortcuts" role="group" aria-label="Sayfa kısayolları">
-  <button id="back-to-top" type="button" hidden>En üste çık</button>
-  <button id="go-to-lesson" type="button">Dersime git</button>
+<dialog id="language-dialog" aria-labelledby="language-title">
+  <div class="language-header">
+    <h2 id="language-title" data-i18n="languageTitle">Interface language</h2>
+    <form method="dialog"><button class="quiet" type="submit" aria-label="Close" data-i18n-label="close">×</button></form>
+  </div>
+  <p class="language-hint" data-i18n="languageHint">Choose the language you know. The course teaches English.</p>
+  <label for="language-search" class="sr-only" data-i18n="languageSearch">Search languages</label>
+  <input type="search" id="language-search" placeholder="Search languages" data-i18n-placeholder="languageSearch" autocomplete="off">
+  <p id="language-status" class="language-status" role="status" hidden></p>
+  <ul id="language-options" class="language-options"></ul>
+</dialog>
+<div class="page-shortcuts" role="group" aria-label="Page shortcuts" data-i18n-label="shortcuts">
+  <button id="back-to-top" type="button" hidden data-i18n="backToTop">Back to top</button>
+  <button id="go-to-lesson" type="button" data-i18n="goToLesson">Go to my lesson</button>
 </div>
 </body>
 </html>

@@ -1,4 +1,5 @@
 import { lessons, units } from './lessons.js';
+import { chooseLanguage, initialLanguage, languageOptions } from './i18n.js';
 
 const storageKey = 'mahmud-lingo-v1';
 const themeKey = 'mahmud-lingo-theme';
@@ -48,12 +49,62 @@ const position = document.querySelector('#position');
 const feedbackSound = document.querySelector('#feedback-sound');
 const avatarDialog = document.querySelector('#avatar-dialog');
 const avatarOptions = document.querySelector('#avatar-options');
-const avatars = { fox: ['🦊', 'Tilki'], panda: ['🐼', 'Panda'], frog: ['🐸', 'Kurbağa'],
-  cat: ['🐱', 'Kedi'], koala: ['🐨', 'Koala'], rabbit: ['🐰', 'Tavşan'] };
+const languageButton = document.querySelector('#interface-language');
+const languageDialog = document.querySelector('#language-dialog');
+const languageSearch = document.querySelector('#language-search');
+const languageList = document.querySelector('#language-options');
+const languageStatus = document.querySelector('#language-status');
+const languages = languageOptions().sort((a, b) => Number(b.bundled) - Number(a.bundled));
+const avatars = { fox: '🦊', panda: '🐼', frog: '🐸', cat: '🐱', koala: '🐨', rabbit: '🐰' };
+let locale = initialLanguage();
+let pendingLanguage;
 let feedbackAudio;
 let view = 'learn';
 let session;
 let state = loadProgress();
+
+function t(key, params) {
+  return locale.t(key, params);
+}
+
+function html(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[character]);
+}
+
+function tr(key, params) {
+  return html(t(key, params));
+}
+
+function courseText(value) {
+  return html(locale.courseText(value));
+}
+
+function questionPrompt(question) {
+  const { shell, quote, quoteLang } = locale.question(question);
+  const text = html(quote);
+  return html(shell).replace('{text}', () => `<bdi lang="${quoteLang}">${locale.code === 'tr' ? `“${text}”` : text}</bdi>`);
+}
+
+function applyLanguage() {
+  root.lang = locale.code;
+  root.dir = locale.dir;
+  document.title = t('pageTitle');
+  for (const element of document.querySelectorAll('[data-i18n]')) {
+    element.textContent = t(element.dataset.i18n);
+  }
+  for (const element of document.querySelectorAll('[data-i18n-label]')) {
+    element.setAttribute('aria-label', t(element.dataset.i18nLabel));
+  }
+  for (const element of document.querySelectorAll('[data-i18n-placeholder]')) {
+    element.placeholder = t(element.dataset.i18nPlaceholder);
+  }
+  const current = document.querySelector('#current-language');
+  current.lang = locale.code;
+  current.textContent = languages.find(language => language.code === locale.code)?.name ?? locale.code;
+  render();
+}
 
 function loadProgress() {
   try {
@@ -123,30 +174,32 @@ function render() {
   }).filter(Boolean).length;
   const completed = state.completed.length;
   const avatar = Object.hasOwn(avatars, state.avatar) ? state.avatar : 'fox';
-  const [avatarIcon, avatarName] = avatars[avatar];
+  const avatarIcon = avatars[avatar];
+  const avatarName = tr(avatar);
+  const streakCount = streak();
   const totalXp = Object.values(state.days).reduce((sum, xp) => sum + xp, 0);
   summary.innerHTML = `
-    <button type="button" class="profile-card" data-edit-avatar aria-haspopup="dialog" aria-label="Avatarı değiştir · ${avatarName}">
-      <span class="avatar-icon" aria-hidden="true">${avatarIcon}</span><span><strong>Avatarım</strong><small>${avatarName} · Değiştir</small></span>
+    <button type="button" class="profile-card" data-edit-avatar aria-haspopup="dialog" aria-label="${tr('changeAvatar')} · ${avatarName}">
+      <span class="avatar-icon" aria-hidden="true">${avatarIcon}</span><span><strong>${tr('avatar')}</strong><small>${avatarName} · ${tr('change')}</small></span>
     </button>
-    <div class="course"><span aria-hidden="true">🇬🇧</span><div><strong>İngilizce</strong><small>Temel İngilizce</small></div></div>
-    <section class="panel"><span class="metric-icon" aria-hidden="true">⚡</span><h2>Günlük hedef</h2>
+    <div class="course"><span aria-hidden="true">🇬🇧</span><div><strong>${tr('english')}</strong><small>${tr('basicEnglish')}</small></div></div>
+    <section class="panel"><span class="metric-icon" aria-hidden="true">⚡</span><h2>${tr('dailyGoal')}</h2>
     <p><strong>${todayXp} / ${dailyGoal} XP</strong></p>
-    <progress value="${todayXp}" max="${dailyGoal}" aria-label="Günlük XP hedefi"></progress>
-    <small>${todayXp >= dailyGoal ? 'Bugünkü hedef tamamlandı!' : `Ders bitirme ${completionXp} XP · Her doğru cevap +${xpPerCorrectAnswer} XP`}</small></section>
-    <section class="panel"><h2>Kurs ilerlemesi</h2>
-    <p>${completed} / ${lessons.length} ders</p>
-    <progress value="${completed}" max="${lessons.length}" aria-label="Tamamlanan dersler"></progress></section>
-    <section class="panel streak"><span class="metric-icon" aria-hidden="true">🔥</span><div><h2>${streak()} günlük seri</h2><small>Her gün bir dersle serini uzat.</small></div></section>`;
+    <progress value="${todayXp}" max="${dailyGoal}" aria-label="${tr('dailyXpGoal')}"></progress>
+    <small>${todayXp >= dailyGoal ? tr('goalComplete') : tr('xpRule', { completion: completionXp, perAnswer: xpPerCorrectAnswer })}</small></section>
+    <section class="panel"><h2>${tr('courseProgress')}</h2>
+    <p>${tr('lessonCount', { completed, total: lessons.length })}</p>
+    <progress value="${completed}" max="${lessons.length}" aria-label="${tr('completedLessons')}"></progress></section>
+    <section class="panel streak"><span class="metric-icon" aria-hidden="true">🔥</span><div><h2>${tr('streakDays', { count: streakCount })}</h2><small>${tr('streakHint')}</small></div></section>`;
 
   if (view === 'stats') {
-    main.innerHTML = `<header class="page-header"><h1>İlerlemem</h1><p>Öğrenme yolculuğunun özeti.</p></header>
-      <div class="stat-grid"><div class="panel"><strong>${totalXp}</strong><span>Toplam XP</span></div>
-      <div class="panel"><strong>${completed} / ${lessons.length}</strong><span>Tamamlanan ders</span>
-      <progress value="${completed}" max="${lessons.length}" aria-label="Tamamlanan dersler"></progress></div>
-      <div class="panel"><strong>${streak()}</strong><span>Günlük seri</span></div>
-      <div class="panel"><strong>${activeDays} / 7</strong><span>Son 7 günde ders çalışılan günler</span>
-      <progress value="${activeDays}" max="7" aria-label="Son 7 günde ders çalışılan günler"></progress></div></div>`;
+    main.innerHTML = `<header class="page-header"><h1>${tr('stats')}</h1><p>${tr('progressSummary')}</p></header>
+      <div class="stat-grid"><div class="panel"><strong>${totalXp}</strong><span>${tr('totalXp')}</span></div>
+      <div class="panel"><strong>${completed} / ${lessons.length}</strong><span>${tr('completedLessons')}</span>
+      <progress value="${completed}" max="${lessons.length}" aria-label="${tr('completedLessons')}"></progress></div>
+      <div class="panel"><strong>${streakCount}</strong><span>${tr('streak')}</span></div>
+      <div class="panel"><strong>${activeDays} / 7</strong><span>${tr('lastSevenDays')}</span>
+      <progress value="${activeDays}" max="7" aria-label="${tr('lastSevenDays')}"></progress></div></div>`;
     return;
   }
 
@@ -158,27 +211,27 @@ function render() {
     if (practice && !completed) return '';
     return `<article class="step ${completed ? 'done' : open ? 'current' : 'locked'}">
       <div class="node" aria-hidden="true">${completed ? '✓' : lesson.icon}</div>
-      <div class="step-copy"><${lessonHeading}>${lesson.title}</${lessonHeading}><p>${lesson.description}</p><small>Zorluk ${lesson.difficulty}</small></div>
+      <div class="step-copy"><${lessonHeading}>${courseText(lesson.title)}</${lessonHeading}><p>${courseText(lesson.description)}</p><small>${tr('difficulty', { level: lesson.difficulty })}</small></div>
       ${open
-        ? `<button type="button" data-lesson="${index}" aria-label="${lesson.title} · ${completed ? 'Tekrar et' : 'Başla'}">${completed ? 'Tekrar et' : 'Başla'}</button>`
-        : '<span class="lesson-lock" role="img" aria-label="Kilitli">🔒</span>'}
+        ? `<button type="button" data-lesson="${index}" aria-label="${courseText(lesson.title)} · ${tr(completed ? 'repeat' : 'start')}">${tr(completed ? 'repeat' : 'start')}</button>`
+        : `<span class="lesson-lock" role="img" aria-label="${tr('locked')}">🔒</span>`}
     </article>`;
   });
   const path = practice
-    ? `<div class="path">${cards.join('') || '<p class="panel">İlk dersini tamamladığında burada tekrar edebilirsin.</p>'}</div>`
+    ? `<div class="path">${cards.join('') || `<p class="panel">${tr('emptyPractice')}</p>`}</div>`
     : units.map((unit, index) => {
       const unitCards = cards.slice(unit.start, units[index + 1]?.start ?? cards.length).join('');
       return `<section class="unit" aria-labelledby="unit-${index}">
-        <header class="banner"><div><span>ÜNİTE ${index + 1} · ${unit.difficulty}</span><h2 id="unit-${index}">${unit.title}</h2><p>${unit.description}</p></div>
-        ${!isLessonOpen(unit.start) ? `<button type="button" class="unit-jump" data-jump-unit="${index}" aria-label="Buraya atla · ${unit.title}">Buraya atla</button>` : ''}
+        <header class="banner"><div><span>${tr('unit', { number: index + 1 })} · ${courseText(unit.difficulty)}</span><h2 id="unit-${index}">${courseText(unit.title)}</h2><p>${courseText(unit.description)}</p></div>
+        ${!isLessonOpen(unit.start) ? `<button type="button" class="unit-jump" data-jump-unit="${index}" aria-label="${tr('jumpHere')} · ${courseText(unit.title)}">${tr('jumpHere')}</button>` : ''}
         ${index === 0 ? '<div class="banner-art" aria-hidden="true"><i>✧</i><b>Hi!</b><em>Aa</em><i>✦</i></div>' : ''}</header>
         <div class="path">${unitCards}</div>
       </section>`;
     }).join('');
 
   main.innerHTML = `
-    <header class="page-header"><h1>${practice ? 'Tekrar' : 'Öğrenme yolu'}</h1>
-    <p>${practice ? 'Tamamladığın dersleri yeniden çöz.' : 'İngilizceyi küçük adımlarla öğren.'}</p></header>
+    <header class="page-header"><h1>${tr(practice ? 'practice' : 'learnTitle')}</h1>
+    <p>${tr(practice ? 'practiceHint' : 'learnHint')}</p></header>
     ${path}`;
 }
 
@@ -217,19 +270,20 @@ async function playFeedback(correct) {
 function showQuestion() {
   dialog.scrollTop = 0;
   const question = session.questions[session.index];
+  const localizedQuestion = locale.question(question);
   progress.max = session.questions.length;
   progress.value = session.index;
   position.textContent = `${session.index + 1} / ${session.questions.length}`;
   exercise.innerHTML = `
-    <p class="exercise-label">${session.title}</p>
-    <h2 id="lesson-title" tabindex="-1">${question.prompt}</h2>
-    ${question.audio && 'speechSynthesis' in window ? '<button class="audio" id="listen" type="button">🔊 Dinle</button>' : ''}
+    <p class="exercise-label">${html(session.title)}</p>
+    <h2 id="lesson-title" tabindex="-1">${questionPrompt(question)}</h2>
+    ${question.audio && 'speechSynthesis' in window ? `<button class="audio" id="listen" type="button">🔊 ${tr('listen')}</button>` : ''}
     <form>
-      ${question.choices ? `<fieldset><legend class="sr-only">Bir cevap seç</legend>
-        ${question.choices.map(choice => `<label class="choice"><input type="radio" name="answer" value="${choice}" required> ${choice}</label>`).join('')}</fieldset>`
-        : '<label class="sr-only" for="answer">Cevabın</label><input id="answer" name="answer" type="text" autocomplete="off" required placeholder="Cevabını yaz">'}
+      ${localizedQuestion.choices ? `<fieldset><legend class="sr-only">${tr('chooseAnswer')}</legend>
+        ${localizedQuestion.choices.map((choice, index) => `<label class="choice"><input type="radio" name="answer" value="${index}" required> <bdi lang="${localizedQuestion.answerLang}">${html(choice)}</bdi></label>`).join('')}</fieldset>`
+        : `<label class="sr-only" for="answer">${tr('yourAnswer')}</label><input id="answer" name="answer" type="text" dir="auto" autocomplete="off" required placeholder="${tr('typeAnswer')}">`}
       <p id="feedback" aria-live="polite" aria-atomic="true"><span class="feedback-icon" aria-hidden="true"></span><span class="feedback-text"></span></p>
-      <button type="submit" class="primary">${session.unit == null ? 'Kontrol et' : 'Cevabı gönder'}</button>
+      <button type="submit" class="primary">${tr(session.unit == null ? 'check' : 'submitAnswer')}</button>
     </form>`;
 
   exercise.querySelector('#listen')?.addEventListener('click', () => {
@@ -250,11 +304,12 @@ function showQuestion() {
     }
     const answer = new FormData(form).get('answer');
     if (!answer?.trim()) {
-      exercise.querySelector('.feedback-text').textContent = 'Bir cevap yaz.';
+      exercise.querySelector('.feedback-text').textContent = t('missingAnswer');
       exercise.querySelector('#answer')?.focus();
       return;
     }
-    const correct = normalize(answer) === normalize(question.answer);
+    const chosen = question.choices ? question.choices[Number(answer)] : answer;
+    const correct = normalize(chosen ?? '') === normalize(question.answer);
     if (correct) session.correct++;
     if (session.unit != null) {
       if (!correct) session.mistakes.push(question);
@@ -266,12 +321,12 @@ function showQuestion() {
     checked = true;
     const feedback = exercise.querySelector('#feedback');
     feedback.querySelector('.feedback-icon').textContent = correct ? '✓' : '×';
-    feedback.querySelector('.feedback-text').textContent = correct ? 'Doğru!' : `Yanlış. Doğru cevap: ${question.answer}`;
+    feedback.querySelector('.feedback-text').textContent = correct ? t('correct') : t('incorrect', { answer: `⁨${localizedQuestion.answer}⁩` });
     feedback.className = correct ? 'correct' : 'incorrect';
     void playFeedback(correct);
     for (const input of form.querySelectorAll('input')) input.disabled = true;
     const button = form.querySelector('button');
-    button.textContent = 'Devam et';
+    button.textContent = t('continue');
     button.focus();
   });
   exercise.querySelector('h2').focus();
@@ -299,13 +354,13 @@ function finishTest() {
 
   exercise.innerHTML = `<div class="celebration">
     ${passed ? '<div class="confetti" aria-hidden="true">' + '<i></i>'.repeat(12) + '</div>' : ''}
-    <h2 id="lesson-title" tabindex="-1">${passed ? 'Testi geçtin!' : 'Biraz daha pratik yap'}</h2>
-    <p>${questions.length} soruda ${correct} doğru · Geçme sınırı ${required} doğru</p>
-    ${passed && next ? `<p class="goal-celebration">${next.title} ünitesi açıldı!</p>` : ''}
-    ${!saved ? '<p>Test sonucu bu oturum boyunca görünür.</p>' : ''}
-    ${mistakes.length ? `<details class="test-review"><summary>Yanlış cevapları incele</summary><ul>${mistakes.map(question => `<li>${question.prompt} <strong>${question.answer}</strong></li>`).join('')}</ul></details>` : ''}
-    <div class="result-actions"><button class="quiet avatar-close" type="button" data-finish-close>Kapat</button>
-    ${passed && next ? `<button class="primary" type="button" data-next-lesson="${next.start}">Yeni üniteye başla</button>` : ''}</div>
+    <h2 id="lesson-title" tabindex="-1">${tr(passed ? 'testPassed' : 'testFailed')}</h2>
+    <p>${tr('testScore', { total: questions.length, correct, required })}</p>
+    ${passed && next ? `<p class="goal-celebration">${tr('unitUnlocked', { unit: locale.courseText(next.title) })}</p>` : ''}
+    ${!saved ? `<p>${tr('testUnsaved')}</p>` : ''}
+    ${mistakes.length ? `<details class="test-review"><summary>${tr('reviewMistakes')}</summary><ul>${mistakes.map(question => `<li>${questionPrompt(question)} <bdi lang="${locale.question(question).answerLang}"><strong>${html(locale.question(question).answer)}</strong></bdi></li>`).join('')}</ul></details>` : ''}
+    <div class="result-actions"><button class="quiet avatar-close" type="button" data-finish-close>${tr('close')}</button>
+    ${passed && next ? `<button class="primary" type="button" data-next-lesson="${next.start}">${tr('startNewUnit')}</button>` : ''}</div>
   </div>`;
   render();
   exercise.querySelector('h2').focus();
@@ -329,17 +384,17 @@ function finishLesson() {
   exercise.innerHTML = `<div class="celebration">
     <div class="confetti" aria-hidden="true">${'<i></i>'.repeat(12)}</div>
     <div class="celebration-icon" aria-hidden="true">🎉</div>
-    <p class="exercise-label">+${lessonXp} XP</p><h2 id="lesson-title" tabindex="-1">Ders tamamlandı!</h2>
-    <p>${correct} / ${questions.length} doğru · %${accuracy} başarı</p>
-    <p class="xp-breakdown">${completionXp} XP ders bitirme + ${accuracyXp} XP doğru cevap</p>
-    ${reachedGoal ? '<p class="goal-celebration">⚡ Günlük hedefe ulaştın!</p>' : ''}
-    ${saved ? '' : '<p>Tarayıcı depolaması kullanılamıyor. İlerlemen bu oturum boyunca görünür.</p>'}
-    ${nextLessons.length ? `<h3 class="next-lessons-title">Sonraki dersler</h3>
+    <p class="exercise-label">+${lessonXp} XP</p><h2 id="lesson-title" tabindex="-1">${tr('lessonComplete')}</h2>
+    <p>${tr('accuracy', { correct, total: questions.length, percent: accuracy })}</p>
+    <p class="xp-breakdown">${tr('xpBreakdown', { completion: completionXp, bonus: accuracyXp })}</p>
+    ${reachedGoal ? `<p class="goal-celebration">⚡ ${tr('goalReached')}</p>` : ''}
+    ${saved ? '' : `<p>${tr('progressUnsaved')}</p>`}
+    ${nextLessons.length ? `<h3 class="next-lessons-title">${tr('nextLessons')}</h3>
     <div class="next-lessons">${nextLessons.map(next => `
       <button type="button" data-next-lesson="${next.index}">
-        <strong>${next.title}</strong><span>${state.completed.includes(next.index) ? 'Tekrar et · ' : ''}Zorluk ${next.difficulty}</span>
+        <strong>${courseText(next.title)}</strong><span>${state.completed.includes(next.index) ? `${tr('repeat')} · ` : ''}${tr('difficulty', { level: next.difficulty })}</span>
       </button>`).join('')}</div>` : ''}
-    <div class="result-actions"><button class="quiet avatar-close" type="button" data-finish-close>Kapat</button></div></div>`;
+    <div class="result-actions"><button class="quiet avatar-close" type="button" data-finish-close>${tr('close')}</button></div></div>`;
   exercise.querySelector('h2').focus();
   render();
 }
@@ -347,9 +402,9 @@ function finishLesson() {
 summary.addEventListener('click', event => {
   if (!event.target.closest('[data-edit-avatar]')) return;
   const chosen = Object.hasOwn(avatars, state.avatar) ? state.avatar : 'fox';
-  avatarOptions.innerHTML = Object.entries(avatars).map(([key, [icon, name]]) => `
+  avatarOptions.innerHTML = Object.entries(avatars).map(([key, icon]) => `
     <button type="button" data-avatar="${key}" aria-pressed="${key === chosen}">
-      <span aria-hidden="true">${icon}</span>${name}
+      <span aria-hidden="true">${icon}</span>${tr(key)}
     </button>`).join('');
   avatarDialog.showModal();
   avatarOptions.querySelector('[aria-pressed="true"]').focus();
@@ -390,7 +445,7 @@ function startSession(options) {
 
 function startLesson(lesson) {
   if (!isLessonOpen(lesson)) return;
-  startSession({ lesson, title: lessons[lesson].title, questions: lessons[lesson].questions });
+  startSession({ lesson, title: locale.courseText(lessons[lesson].title), questions: lessons[lesson].questions });
 }
 
 main.addEventListener('click', event => {
@@ -403,7 +458,7 @@ main.addEventListener('click', event => {
   if (!jumpButton) return;
   const jumpUnit = Number(jumpButton.dataset.jumpUnit);
   const unit = jumpUnit - 1;
-  startSession({ unit, jumpUnit, title: `${units[unit].title} · Ünite testi`, questions: testQuestions(unit) });
+  startSession({ unit, jumpUnit, title: `${locale.courseText(units[unit].title)} · ${t('unitTest')}`, questions: testQuestions(unit) });
 });
 
 exercise.addEventListener('click', event => {
@@ -445,5 +500,70 @@ document.querySelector('#go-to-lesson').addEventListener('click', () => {
   target.focus({ preventScroll: true });
   target.scrollIntoView({ block: 'center', behavior: motionPreference.matches ? 'instant' : 'smooth' });
 });
+
+function searchKey(value) {
+  return value.trim().toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '');
+}
+
+function renderLanguages() {
+  const query = searchKey(languageSearch.value);
+  const matches = languages.filter(({ code, name, englishName }) =>
+    [code, name, englishName].some(value => searchKey(value).includes(query)));
+  languageList.innerHTML = matches.map(({ code, name, englishName, bundled }) => `
+    <li><button type="button" data-language="${code}" aria-pressed="${code === locale.code}">
+      <span><bdi lang="${code}">${html(name)}</bdi>
+      ${name !== englishName ? `<small lang="en">${html(englishName)}</small>` : ''}</span>
+      ${code === locale.code ? `<small>${tr('languageCurrent')}</small>` :
+        bundled ? '' : `<small>${tr('languageBrowser')}</small>`}
+    </button></li>`).join('') || `<li class="language-empty">${tr('languageEmpty')}</li>`;
+}
+
+function showLanguageStatus(key) {
+  languageStatus.hidden = !key;
+  languageStatus.textContent = key ? t(key) : '';
+}
+
+languageButton.addEventListener('click', () => {
+  languageSearch.value = '';
+  showLanguageStatus();
+  renderLanguages();
+  languageDialog.showModal();
+  languageSearch.focus();
+});
+languageSearch.addEventListener('input', renderLanguages);
+languageDialog.addEventListener('close', () => {
+  pendingLanguage?.abort();
+  pendingLanguage = undefined;
+  languageSearch.disabled = false;
+  languageList.inert = false;
+  languageButton.focus();
+});
+languageList.addEventListener('click', async event => {
+  const option = event.target.closest('[data-language]');
+  if (!option || pendingLanguage) return;
+  const request = new AbortController();
+  pendingLanguage = request;
+  languageSearch.disabled = true;
+  languageList.inert = true;
+  showLanguageStatus('languageLoading');
+
+  try {
+    const selected = await chooseLanguage(option.dataset.language, request.signal);
+    if (request.signal.aborted || !languageDialog.open) return;
+    locale = selected;
+    applyLanguage();
+    languageDialog.close();
+  } catch {
+    if (!request.signal.aborted) showLanguageStatus('languageUnavailable');
+  } finally {
+    if (pendingLanguage === request) {
+      pendingLanguage = undefined;
+      languageSearch.disabled = false;
+      languageList.inert = false;
+      if (languageDialog.open) option.focus();
+    }
+  }
+});
+
 updateBackToTop();
-render();
+applyLanguage();
