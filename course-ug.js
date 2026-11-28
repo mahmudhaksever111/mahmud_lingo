@@ -411,7 +411,7 @@ Ayakkabılarımı rafa koyarım.	ئاياغلىرىمنى تەكچىگە قوي�
 Lütfen alçak sesle konuş.	ئۆتۈنەي، پەس ئاۋازدا سۆزلەڭ.
 Namaz odası nerede?	نامازخانە نەدە؟
 Cuma günleri camiye gideriz.	جۈمە كۈنلىرى مەسچىتكە بارىمىز.
-Burası sessiz bir yer.	بۇ يەر جىمجىت جاي.
+Namaz	ناماز
 Kapı avluya açılıyor.	ئىشىك ھويلىغا ئېچىلىدۇ.
 Minare girişin yanında.	مۇنار كىرىش ئېغىزىنىڭ يېنىدا.
 Ramazan	رامىزان

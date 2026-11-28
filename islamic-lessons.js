@@ -1,6 +1,7 @@
 // English target, Turkish clue, English paraphrase, Spanish, French, German, and Arabic.
 const lessonWords = [
   `Mosque	Cami	a place where Muslims gather to worship	Mezquita	Mosquée	Moschee	مسجد
+Prayer	Namaz	words or actions used to worship or speak to God	Oración	Prière	Gebet	صلاة
 Prayer mat	Seccade	a small rug someone may kneel on when praying	Alfombrilla de oración	Tapis de prière	Gebetsteppich	سجادة صلاة
 Prayer time	Namaz vakti	the hour set aside for worship	Hora de la oración	Heure de la prière	Gebetszeit	وقت الصلاة
 Call to prayer	Ezan	the announcement that it is time to worship	Llamada a la oración	Appel à la prière	Gebetsruf	أذان
@@ -12,7 +13,6 @@ I put my shoes on the shelf.	Ayakkabılarımı rafa koyarım.	I leave my footwea
 Please speak quietly.	Lütfen alçak sesle konuş.	Ask someone politely to lower their voice.	Por favor, habla en voz baja.	S’il te plaît, parle à voix basse.	Bitte sprich leise.	تحدث بصوت خافت من فضلك.
 Where is the prayer room?	Namaz odası nerede?	Ask for directions to the indoor space for worship.	¿Dónde está la sala de oración?	Où est la salle de prière ?	Wo ist der Gebetsraum?	أين غرفة الصلاة؟
 We visit the mosque on Fridays.	Cuma günleri camiye gideriz.	We go to the place of worship every Friday.	Vamos a la mezquita los viernes.	Nous allons à la mosquée le vendredi.	Freitags gehen wir in die Moschee.	نذهب إلى المسجد أيام الجمعة.
-This is a quiet place.	Burası sessiz bir yer.	There is very little noise here.	Este es un lugar tranquilo.	C’est un endroit calme.	Hier ist es ruhig.	هذا مكان هادئ.
 The door leads to the courtyard.	Kapı avluya açılıyor.	You can reach the open area by going through this doorway.	La puerta da al patio.	La porte donne sur la cour.	Die Tür führt in den Innenhof.	يؤدي الباب إلى الفناء.
 The minaret is next to the entrance.	Minare girişin yanında.	The tall tower stands beside the way in.	El minarete está al lado de la entrada.	Le minaret se trouve à côté de l’entrée.	Das Minarett steht neben dem Eingang.	تقع المئذنة بجانب المدخل.`,
   `Ramadan	Ramazan	the Islamic month when many Muslims fast	Ramadán	Ramadan	Ramadan	رمضان
