@@ -380,3 +380,7 @@ body{padding-bottom:72px}
   :root:lang(ug) .step:has(button){grid-template-columns:37px minmax(0,1fr)}
   :root:lang(ug) .step button{grid-column:2;justify-self:start}
 }
+
+.daily-missions,.mission-history{margin-top:20px}
+.daily-missions .mission-list{margin-top:10px}
+.mission-history summary{cursor:pointer;color:var(--muted);font-weight:750}

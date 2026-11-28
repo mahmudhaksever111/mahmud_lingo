@@ -170,14 +170,15 @@ function renderMissions() {
   const rewarded = state.rewardedMissions ?? 0;
   const balance = state.gems ?? 0;
   const potions = state.potions ?? 0;
-  main.innerHTML = `
+  const heading = `
     <header class="page-header"><h1>${tr('missions')}</h1></header>
     <div class="mission-wallet">
       <div class="panel"><strong><span aria-hidden="true">💎</span> ${html(balance)}</strong><span>${tr('gems')}</span></div>
       <div class="panel"><strong><span aria-hidden="true">🧪</span> ${tr('potionInventory', { count: potions })}</strong>
         <span>${tr('potionHint')}</span></div>
     </div>
-    <ol class="mission-list">${missionTargets.map((target, index) => {
+`;
+  const initialMissions = `<ol class="mission-list">${missionTargets.map((target, index) => {
       const title = t('missionTitle', { number: index + 1 });
       const done = index < rewarded;
       const locked = index > rewarded;
@@ -194,6 +195,33 @@ function renderMissions() {
         ${!locked && !done && progress === target ? `<p class="mission-progress">${tr('missionPending')}</p>` : ''}
       </li>`;
     }).join('')}</ol>`;
+  main.innerHTML = heading + (rewarded >= missionTargets.length
+    ? `${renderDailyMissions()}<details class="mission-history"><summary>${tr('starterMissions')}</summary>${initialMissions}</details>`
+    : initialMissions);
+}
+
+function renderDailyMissions() {
+  const today = dayKey();
+  const points = state.days[today] ?? 0;
+  const correct = state.dailyAnswers?.day === today ? state.dailyAnswers.correct : 0;
+  const goals = [
+    ['dailyMissionPoints', 50, points],
+    ['dailyMissionStreak', 1, Number(points > 0)],
+    ['dailyMissionCorrect', 10, correct],
+  ];
+  return `<section class="daily-missions" aria-labelledby="daily-missions-title">
+    <h2 id="daily-missions-title">${tr('dailyMissions')}</h2>
+    <ol class="mission-list">${goals.map(([key, target, count]) => {
+      const progress = Math.min(target, count);
+      const done = progress === target;
+      const title = tr(key, { target });
+      return `<li class="panel mission-card ${done ? 'mission-done' : 'mission-active'}">
+        <div class="mission-heading"><h2>${title}</h2>${done ? `<span>✓ ${tr('missionComplete')}</span>` : ''}</div>
+        <progress value="${progress}" max="${target}" aria-label="${title}"></progress>
+        <p class="mission-progress">${progress} / ${target}</p>
+      </li>`;
+    }).join('')}</ol>
+  </section>`;
 }
 
 function render() {
@@ -415,6 +443,8 @@ function finishLesson() {
   const today = dayKey();
   const previousXp = state.days[today] ?? 0;
   state.days[today] = previousXp + lessonXp + rewardXp;
+  const previousCorrect = state.dailyAnswers?.day === today ? state.dailyAnswers.correct : 0;
+  state.dailyAnswers = { day: today, correct: previousCorrect + correct };
   const reachedGoal = previousXp < dailyGoal && state.days[today] >= dailyGoal;
   const saved = saveProgress();
   const nextLessons = view === 'learn' ? lessons.slice(lesson + 1, lesson + 1 + nextLessonCount)
@@ -611,5 +641,15 @@ languageList.addEventListener('click', async event => {
   }
 });
 
+function refreshAtMidnight() {
+  const midnight = new Date();
+  midnight.setHours(24, 0, 0, 0);
+  setTimeout(() => {
+    if (view === 'missions') render();
+    refreshAtMidnight();
+  }, midnight.getTime() - Date.now());
+}
+
 updateBackToTop();
 applyLanguage();
+refreshAtMidnight();
