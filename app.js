@@ -106,16 +106,6 @@ function streak() {
   return count;
 }
 
-function renderUnitTest(unit, index, heading = 'h2') {
-  const passed = state.passedTests?.includes(index);
-  return `<article class="step unit-test ${passed ? 'done' : ''}">
-    <div class="node" aria-hidden="true">${passed ? '✓' : '✎'}</div>
-    <div class="step-copy"><${heading}>${unit.title} testi</${heading}>
-      <p>${testQuestions(index).length} soru · ${unit.difficulty}${passed ? ' · Geçildi' : ''}</p></div>
-    <button type="button" data-test="${index}" aria-label="${unit.title} testi · ${passed ? 'Tekrar et' : 'Testi çöz'}">${passed ? 'Tekrar et' : 'Testi çöz'}</button>
-  </article>`;
-}
-
 function render() {
   const today = new Date();
   const todayXp = state.days[dayKey(today)] ?? 0;
@@ -153,26 +143,18 @@ function render() {
     return;
   }
 
-  if (view === 'tests') {
-    main.innerHTML = `<header class="page-header"><h1>Ünite testleri</h1>
-      <p>Bir sonraki üniteye atlamak için testi geç. En az %75 doğru cevap gerekiyor.</p></header>
-      <div class="path">${units.map((unit, index) => renderUnitTest(unit, index)).join('')}</div>`;
-    return;
-  }
-
   const practice = view === 'practice';
   const lessonHeading = practice ? 'h2' : 'h3';
   const cards = lessons.map((lesson, index) => {
     const completed = state.completed.includes(index);
     const open = isLessonOpen(index);
-    const jumpUnit = units.findIndex(unit => unit.start === index);
-    if (practice ? !completed : !open && jumpUnit <= 0) return '';
+    if (practice && !completed) return '';
     return `<article class="step ${completed ? 'done' : open ? 'current' : 'locked'}">
       <div class="node" aria-hidden="true">${completed ? '✓' : lesson.icon}</div>
       <div class="step-copy"><${lessonHeading}>${lesson.title}</${lessonHeading}><p>${lesson.description}</p><small>Zorluk ${lesson.difficulty}</small></div>
       ${open
         ? `<button type="button" data-lesson="${index}" aria-label="${lesson.title} · ${completed ? 'Tekrar et' : 'Başla'}">${completed ? 'Tekrar et' : 'Başla'}</button>`
-        : `<button type="button" data-jump-unit="${jumpUnit}" aria-label="Buraya atla · ${lesson.title}">Buraya atla</button>`}
+        : '<span class="lesson-lock" role="img" aria-label="Kilitli">🔒</span>'}
     </article>`;
   });
   const path = practice
@@ -181,8 +163,9 @@ function render() {
       const unitCards = cards.slice(unit.start, units[index + 1]?.start ?? cards.length).join('');
       return `<section class="unit" aria-labelledby="unit-${index}">
         <header class="banner"><div><span>ÜNİTE ${index + 1} · ${unit.difficulty}</span><h2 id="unit-${index}">${unit.title}</h2><p>${unit.description}</p></div>
+        ${!isLessonOpen(unit.start) ? `<button type="button" class="unit-jump" data-jump-unit="${index}" aria-label="Buraya atla · ${unit.title}">Buraya atla</button>` : ''}
         ${index === 0 ? '<div class="banner-art" aria-hidden="true"><i>✧</i><b>Hi!</b><em>Aa</em><i>✦</i></div>' : ''}</header>
-        <div class="path">${renderUnitTest(unit, index, 'h3')}${unitCards}</div>
+        <div class="path">${unitCards}</div>
       </section>`;
     }).join('');
 
@@ -408,10 +391,10 @@ main.addEventListener('click', event => {
     startLesson(Number(lessonButton.dataset.lesson));
     return;
   }
-  const testButton = event.target.closest('[data-test], [data-jump-unit]');
-  if (!testButton) return;
-  const jumpUnit = testButton.dataset.jumpUnit;
-  const unit = jumpUnit == null ? Number(testButton.dataset.test) : Number(jumpUnit) - 1;
+  const jumpButton = event.target.closest('[data-jump-unit]');
+  if (!jumpButton) return;
+  const jumpUnit = Number(jumpButton.dataset.jumpUnit);
+  const unit = jumpUnit - 1;
   startSession({ unit, jumpUnit, title: `${units[unit].title} · Ünite testi`, questions: testQuestions(unit) });
 });
 
@@ -428,7 +411,7 @@ dialog.addEventListener('close', () => {
   window.speechSynthesis?.cancel();
   const selector = session.jumpUnit != null
     ? `[data-jump-unit="${session.jumpUnit}"], [data-lesson="${units[session.jumpUnit].start}"]`
-    : session.unit == null ? `[data-lesson="${session.lesson}"]` : `[data-test="${session.unit}"]`;
+    : `[data-lesson="${session.lesson}"]`;
   const trigger = main.querySelector(selector);
   (trigger ?? main).focus();
 });
