@@ -16,13 +16,18 @@ const nativeNames = new Map([['ug', 'ئۇيغۇرچە']]);
 const languageName = new Intl.DisplayNames(['en'], { type: 'language' });
 const bundled = ['en', 'tr', ...Object.keys(courseLocales).filter(code => Object.hasOwn(uiLocales, code))];
 const available = new Set([...browserLanguages, ...bundled]);
+const languagePriority = new Map([['ug', 0], ['tr', 1], ['en', 2]]);
 const englishCourse = { ...englishGlosses, ...englishCourseText, ...islamicContextLocales.en, ...islamicLessonLocales.en };
 
 export function languageOptions() {
   return [...available].map(code => {
     if (!nativeNames.has(code)) nativeNames.set(code, new Intl.DisplayNames([code], { type: 'language' }).of(code));
     return { code, name: nativeNames.get(code), englishName: languageName.of(code), bundled: bundled.includes(code) };
-  }).sort((a, b) => a.englishName.localeCompare(b.englishName, 'en'));
+  }).sort((a, b) => {
+    const priorityA = languagePriority.get(a.code) ?? languagePriority.size;
+    const priorityB = languagePriority.get(b.code) ?? languagePriority.size;
+    return priorityA - priorityB || a.englishName.localeCompare(b.englishName, 'en');
+  });
 }
 
 function read(key) {
