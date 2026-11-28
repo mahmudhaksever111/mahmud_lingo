@@ -200,15 +200,19 @@ function renderMissions() {
     : initialMissions);
 }
 
-function renderDailyMissions() {
-  const today = dayKey();
+function dailyMissionGoals(today, correct) {
   const points = state.days[today] ?? 0;
-  const correct = state.dailyAnswers?.day === today ? state.dailyAnswers.correct : 0;
-  const goals = [
+  return [
     ['dailyMissionPoints', 50, points],
     ['dailyMissionStreak', 1, Number(points > 0)],
     ['dailyMissionCorrect', 10, correct],
   ];
+}
+
+function renderDailyMissions() {
+  const today = dayKey();
+  const daily = state.dailyAnswers?.day === today ? state.dailyAnswers : null;
+  const goals = dailyMissionGoals(today, daily?.correct ?? 0);
   return `<section class="daily-missions" aria-labelledby="daily-missions-title">
     <h2 id="daily-missions-title">${tr('dailyMissions')}</h2>
     <ol class="mission-list">${goals.map(([key, target, count]) => {
@@ -219,6 +223,7 @@ function renderDailyMissions() {
         <div class="mission-heading"><h2>${title}</h2>${done ? `<span>✓ ${tr('missionComplete')}</span>` : ''}</div>
         <progress value="${progress}" max="${target}" aria-label="${title}"></progress>
         <p class="mission-progress">${progress} / ${target}</p>
+        ${daily?.rewards?.[key] ? `<p class="mission-reward">💎 +${daily.rewards[key]} ${tr('gems')}</p>` : ''}
       </li>`;
     }).join('')}</ol>
   </section>`;
@@ -443,8 +448,19 @@ function finishLesson() {
   const today = dayKey();
   const previousXp = state.days[today] ?? 0;
   state.days[today] = previousXp + lessonXp + rewardXp;
-  const previousCorrect = state.dailyAnswers?.day === today ? state.dailyAnswers.correct : 0;
-  state.dailyAnswers = { day: today, correct: previousCorrect + correct };
+  const previousDaily = state.dailyAnswers?.day === today ? state.dailyAnswers : null;
+  const daily = { day: today, correct: (previousDaily?.correct ?? 0) + correct, rewards: { ...previousDaily?.rewards } };
+  let dailyGems = 0;
+  if (state.rewardedMissions >= missionTargets.length) {
+    for (const [key, target, count] of dailyMissionGoals(today, daily.correct)) {
+      if (count < target || Object.hasOwn(daily.rewards, key)) continue;
+      const gems = 1 + Math.floor(Math.random() * 90);
+      daily.rewards[key] = gems;
+      dailyGems += gems;
+    }
+  }
+  state.dailyAnswers = daily;
+  if (dailyGems) state.gems = (state.gems ?? 0) + dailyGems;
   const reachedGoal = previousXp < dailyGoal && state.days[today] >= dailyGoal;
   const saved = saveProgress();
   const nextLessons = view === 'learn' ? lessons.slice(lesson + 1, lesson + 1 + nextLessonCount)
@@ -462,6 +478,7 @@ function finishLesson() {
       <p>💎 ${tr('missionRewardEarned', { xp: rewardXp, gems: missionsFinished * missionRewardGems, potions: missionsFinished })}</p>
       ${state.rewardedMissions < missionTargets.length ? `<p>${tr('missionUnlockNotice')}</p>` : ''}
     </div>` : ''}
+    ${dailyGems ? `<p class="mission-earned">${tr('dailyMissions')} · 💎 +${dailyGems} ${tr('gems')}</p>` : ''}
     ${reachedGoal ? `<p class="goal-celebration">⚡ ${tr('goalReached')}</p>` : ''}
     ${saved ? '' : `<p>${tr('progressUnsaved')}</p>`}
     ${nextLessons.length ? `<h3 class="next-lessons-title">${tr('nextLessons')}</h3>
