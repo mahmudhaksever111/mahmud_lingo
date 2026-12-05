@@ -1,6 +1,7 @@
-const cacheName = 'mahmud-lingo-app-v2';
+const cacheName = 'mahmud-lingo-app-v3';
 const assets = [
   './', './index.html', './style.css', './app.js', './activities.js',
+  './course-path.js', './course-path-first.js', './course-path-last.js', './multilingual-stories.js',
   './religion-topics.js', './starter-languages.js', './lessons.js', './missions.js',
   './i18n.js', './ui-locales.js', './course-en.js', './course-ug.js', './course-locales.js',
   './extra-questions.js', './islamic-context.js', './islamic-lessons.js',

@@ -7,7 +7,10 @@ function count(value) {
 }
 
 export function countCompletedLessons(state) {
-  return new Set(state.completed.filter(lesson => Number.isInteger(lesson) && lesson >= 0)).size;
+  const english = new Set(state.completed.filter(lesson => Number.isInteger(lesson) && lesson >= 0)).size;
+  const other = Object.entries(state.activityCounts ?? {}).filter(([key, value]) =>
+    /^course-(tr|ug|ar)-\d+$/u.test(key) && count(value)).length;
+  return english + other;
 }
 
 export function settleMissionRewards(state) {

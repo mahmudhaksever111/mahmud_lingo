@@ -1,9 +1,8 @@
 import { lessons } from './lessons.js';
-import { languageOptions } from './i18n.js';
 import { extraReligionTopics } from './religion-topics.js';
 import { numberClues, starterVocabulary, topicClues, topicVocabulary } from './starter-languages.js';
 
-export const targetLanguages = Object.fromEntries(languageOptions().map(({ code, name }) => [code, name]));
+export const targetLanguages = { tr: 'Türkçe', en: 'English', ug: 'ئۇيغۇرچە', ar: 'العربية' };
 export const speechLanguages = { en: 'en-GB', ar: 'ar-SA', tr: 'tr-TR' };
 
 const phrases = [
@@ -89,36 +88,6 @@ export const religionTopics = [
     ],
   },
   ...extraReligionTopics,
-];
-
-export const stories = [
-  {
-    title: ['Kayıp anahtar', 'The lost key'],
-    passage: 'Mina is ready to leave for school, but she cannot find her key. She looks under her bed and inside her bag. Her brother finds it on the kitchen table, next to a glass of water. Mina thanks him and leaves for school.',
-    items: [
-      ['Where is Mina going?', 'To school', 'To the market', 'To the library'],
-      ['Who finds the key?', 'Her brother', 'Mina', 'Her teacher'],
-      ['Where was the key?', 'On the kitchen table', 'Under the bed', 'Inside the bag'],
-    ],
-  },
-  {
-    title: ['Yağmurlu bir cuma', 'A rainy Friday'],
-    passage: 'On Friday, Yusuf plans to ride his bike to the library. It starts raining just as he opens the door. He puts on his coat and takes the bus instead. At the library, he borrows a book about the sea for his little sister.',
-    items: [
-      ['Why does Yusuf change his plan?', 'It starts raining.', 'His bike breaks.', 'The library closes.'],
-      ['How does he get to the library?', 'By bus', 'By bike', 'On foot'],
-      ['Who is the book for?', 'His sister', 'His teacher', 'His friend'],
-    ],
-  },
-  {
-    title: ['Mahalle bahçesi', 'The community garden'],
-    passage: 'Although their first tomato plants did not survive, Leyla and her neighbours decided to try again. This time they asked a gardener for advice. He suggested watering the plants early in the morning. By August they had grown more tomatoes than they could eat, so they shared them with a nearby food bank.',
-    items: [
-      ['What did they do differently the second time?', 'They asked a gardener for advice.', 'They stopped growing tomatoes.', 'They bought tomatoes from a food bank.'],
-      ['When did the gardener suggest watering?', 'Early in the morning', 'At noon', 'Late at night'],
-      ['Why did they share the tomatoes?', 'They had more than they could eat.', 'The plants had died.', 'They wanted gardening advice.'],
-    ],
-  },
 ];
 
 export function shuffle(items) {

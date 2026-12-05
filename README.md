@@ -1,18 +1,18 @@
 # Mahmud Lingo
 
-İslami yaşam ve değerler üzerinden İngilizce öğreten bir uygulama. Beş ünitede 20 ders (her derste 15 alıştırma), seviye atlamak için ünite testleri, çoktan seçmeli alıştırmalar, tarayıcı destekliyorsa konuşma pratiği, tekrar, puan, günlük hedef ve öğrenme serisi içerir. İlerleme tarayıcıda saklanır.
+İngilizce, Türkçe, Uygurca ve Arapça öğreten bir uygulama. Her dilde beş ünitede 20 ana ders ve ders başına 15 soru bulunur. Hikâyeler tamamlandıkça açılır. Metin her zaman ekranda kalır ve cihazda uygun bir ses varsa **Sesli oku** düğmesiyle dinlenebilir. İlerleme tarayıcıda saklanır.
 
 Görevler, sırasıyla 1, 3 ve 6 farklı ders tamamlandığında ödül verir. Her ödülde 30 puan, 10 uygulama içi mücevher ve bir sonraki tamamlanan dersin puanını ikiye katlayan bir iksir bulunur.
 
 ## Arayüz dili
 
-**Arayüz dili** ve **Öğrenilecek dil** menülerinde Türkçe, İngilizce, Uygurca ve Arapça bulunur. Arayüz dilini değiştirmek ders ilerlemesini değiştirmez.
+**Öğrenilecek dil** menüsünde Türkçe, İngilizce, Uygurca ve Arapça bulunur. **Interface language** menüsünde İngilizce, Türkçe, İspanyolca, Fransızca, Almanca, Arapça ve Uygurca uygulamayla birlikte gelir. Diğer arayüz dilleri tarayıcının yerleşik çeviri desteğine bağlıdır. Arayüz dilini değiştirmek ders ilerlemesini değiştirmez.
 
 ## Paylaşım bağlantısı
 
 Dil veya tema menüsünden seçim yaptığında adres çubuğu iki seçimi de içerir. Adresi kopyalayabilir veya site adresine `?lang=tr&theme=dark` gibi parametreler ekleyebilirsin. Bağlantıdaki geçerli seçimler, alıcının tarayıcıda kayıtlı tercihlerini değiştirmeden o sayfa açılışında öncelik kazanır. İki parametre de isteğe bağlıdır.
 
-- `lang` için `tr`, `en`, `ug` veya `ar` kullan.
+- `lang` için yerleşik arayüz dilleri `en`, `tr`, `es`, `fr`, `de`, `ar` ve `ug`. Diğer arayüz dilleri bağlantıdan açıldığında alıcının tarayıcısında çevirinin önceden kaydedilmiş olması gerekir.
 - `theme` için `islamic`, `rainbow`, `light`, `dark`, `ocean`, `forest`, `lavender`, `sunset` veya `system` kullan.
 
 ## Yerel geliştirme

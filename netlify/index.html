@@ -2198,6 +2198,9 @@ return { courseLocales };
 const module_ui_locales_js = (() => {
 const uiLocales = {
   en: {
+    readAloud: "Read aloud",
+    nextStory: "Next story",
+    completePhrase: "Choose the missing word.",
     speaking: "Speaking",
     speakingHint: "Listen to a sentence and repeat it into your microphone.",
     mixedPractice: "Mixed practice",
@@ -2225,7 +2228,7 @@ const uiLocales = {
     starterCourse: "Starter course",
     reviewCourse: "Review lesson",
     audioUnavailable: "Audio could not play. Check your device’s text-to-speech settings or return to the written lessons.",
-    storyHint: "Read a short English story and answer questions about it.",
+    storyHint: "Read or listen to a story, then answer the questions. Finishing a story unlocks the next one.",
     religionHint: "Read about Islam and answer the questions to unlock the next topic.",
     nextRound: "Next lesson",
     courseContinued: "Previous lesson: {correct}/{total} correct · +{points} points",
@@ -2347,6 +2350,9 @@ const uiLocales = {
     missionPending: 'Finish a lesson to collect your pending reward.',
   },
   tr: {
+    readAloud: "Sesli oku",
+    nextStory: "Sonraki hikâye",
+    completePhrase: "Eksik kelimeyi seç.",
     speaking: "Konuşma",
     speakingHint: "Cümleyi dinle ve mikrofona tekrar et.",
     mixedPractice: "Karışık alıştırma",
@@ -2374,7 +2380,7 @@ const uiLocales = {
     starterCourse: "Başlangıç kursu",
     reviewCourse: "Tekrar dersi",
     audioUnavailable: "Ses oynatılamadı. Cihazının sesli okuma ayarlarını kontrol et veya yazılı derslere dön.",
-    storyHint: "Kısa bir İngilizce hikâye oku ve hikâyeyle ilgili soruları cevapla.",
+    storyHint: "Hikâyeyi oku veya dinle, sonra soruları cevapla. Bitirdikçe sıradaki hikâye açılır.",
     religionHint: "Ders metnine bakarak soruları cevapla. Tamamladıkça yeni konular açılır.",
     nextRound: "Sonraki ders",
     courseContinued: "Önceki ders: {correct}/{total} doğru · +{points} puan",
@@ -2886,6 +2892,9 @@ const uiLocales = {
     missionPending: 'Schließe eine Lektion ab, um deine ausstehende Belohnung zu erhalten.',
   },
   ar: {
+    readAloud: "اقرأ بصوت عالٍ",
+    nextStory: "القصة التالية",
+    completePhrase: "اختر الكلمة الناقصة.",
     speaking: "التحدث",
     speakingHint: "استمع إلى الجملة ثم كررها في الميكروفون.",
     mixedPractice: "تمرين مختلط",
@@ -2913,7 +2922,7 @@ const uiLocales = {
     starterCourse: "دورة للمبتدئين",
     reviewCourse: "درس مراجعة",
     audioUnavailable: "تعذّر تشغيل الصوت. تحقّق من إعدادات النطق في جهازك.",
-    storyHint: "اقرأ قصة قصيرة بالإنجليزية وأجب عن الأسئلة.",
+    storyHint: "اقرأ القصة أو استمع إليها، ثم أجب عن الأسئلة. إكمال القصة يفتح القصة التالية.",
     religionHint: "تعرّف على الإسلام وأجب عن الأسئلة بالاستعانة بالنص.",
     nextRound: "الدرس التالي",
     readStory: "اقرأ القصة",
@@ -3034,6 +3043,9 @@ const uiLocales = {
     missionPending: 'أكمل درسًا لتحصل على مكافأتك المعلّقة.',
   },
   ug: {
+    readAloud: "ئاۋازلىق ئوقۇش",
+    nextStory: "كېيىنكى ھېكايە",
+    completePhrase: "چۈشۈپ قالغان سۆزنى تاللاڭ.",
     speaking: "سۆزلەش",
     speakingHint: "جۈملىنى ئاڭلاپ، مىكروفونغا تەكرارلاڭ.",
     mixedPractice: "ئارىلاش مەشىق",
@@ -3061,7 +3073,7 @@ const uiLocales = {
     starterCourse: "باشلانغۇچ دەرس",
     reviewCourse: "تەكرارلاش دەرسى",
     audioUnavailable: "ئاۋازنى قويغىلى بولمىدى. ئۈسكۈنىڭىزنىڭ ئاۋازلىق ئوقۇش تەڭشىكىنى تەكشۈرۈڭ.",
-    storyHint: "قىسقا ئىنگلىزچە ھېكايىنى ئوقۇپ، سوئاللارغا جاۋاب بېرىڭ.",
+    storyHint: "ھېكايىنى ئوقۇڭ ياكى ئاڭلاڭ، ئاندىن سوئاللارغا جاۋاب بېرىڭ. ھېكايىنى تۈگەتكەندە كېيىنكىسى ئېچىلىدۇ.",
     religionHint: "ئىسلام دىنىنى ئۆگىنىپ، تېكىستكە قاراپ سوئاللارغا جاۋاب بېرىڭ.",
     nextRound: "كېيىنكى دەرس",
     readStory: "ھېكايىنى ئوقۇش",
@@ -3187,23 +3199,36 @@ return { uiLocales };
 })();
 
 const module_i18n_js = (() => {
+const { lessons, units } = module_lessons_js;
 const { englishGlosses, englishCourseText } = module_course_en_js;
 const { courseLocales } = module_course_locales_js;
 const { islamicContextLocales } = module_islamic_context_js;
 const { islamicLessonLocales } = module_islamic_lessons_js;
 const { uiLocales } = module_ui_locales_js;
 
+// Browser translation options offered in the language menu.
+const browserLanguages = 'ar bg bn cs da de el en es fi fr he hi hr hu id it ja kn ko lt mr nl no pl pt ro ru sk sl sv ta te th tr uk vi'.split(' ');
 const preferenceKey = 'mahmud-lingo-language';
+const cachePrefix = 'mahmud-lingo-translations-v1-';
 const quotePattern = /“([^”]+)”/u;
 const tokenPattern = /\{([a-zA-Z]+)\}/gu;
-const languageNames = { tr: 'Türkçe', en: 'English', ug: 'ئۇيغۇرچە', ar: 'العربية' };
-const englishNames = new Intl.DisplayNames(['en'], { type: 'language' });
+// Keep the Uyghur autonym available when the browser lacks Uyghur display names.
+const nativeNames = new Map([['ug', 'ئۇيغۇرچە']]);
+const languageName = new Intl.DisplayNames(['en'], { type: 'language' });
+const bundled = ['en', 'tr', ...Object.keys(courseLocales).filter(code => Object.hasOwn(uiLocales, code))];
+const available = new Set([...browserLanguages, ...bundled]);
+const languagePriority = new Map([['ug', 0], ['tr', 1], ['en', 2]]);
 const englishCourse = { ...englishGlosses, ...englishCourseText, ...islamicContextLocales.en, ...islamicLessonLocales.en };
 
 function languageOptions() {
-  return Object.entries(languageNames).map(([code, name]) => ({
-    code, name, englishName: englishNames.of(code),
-  }));
+  return [...available].map(code => {
+    if (!nativeNames.has(code)) nativeNames.set(code, new Intl.DisplayNames([code], { type: 'language' }).of(code));
+    return { code, name: nativeNames.get(code), englishName: languageName.of(code), bundled: bundled.includes(code) };
+  }).sort((a, b) => {
+    const priorityA = languagePriority.get(a.code) ?? languagePriority.size;
+    const priorityB = languagePriority.get(b.code) ?? languagePriority.size;
+    return priorityA - priorityB || a.englishName.localeCompare(b.englishName, 'en');
+  });
 }
 
 function read(key) {
@@ -3219,6 +3244,14 @@ function write(key, value) {
     localStorage.setItem(key, value);
   } catch {
     // The current page retains the selected language in memory.
+  }
+}
+
+function readCache(code) {
+  try {
+    return JSON.parse(read(cachePrefix + code));
+  } catch {
+    return null;
   }
 }
 
@@ -3241,6 +3274,28 @@ function questionParts(question) {
 
 function languageNeutral(value) {
   return /^[\d.,:\s]+$/u.test(value);
+}
+
+function courseStrings() {
+  const strings = new Set();
+  for (const unit of units) {
+    for (const value of [unit.title, unit.description, unit.difficulty]) strings.add(value);
+  }
+  for (const lesson of lessons) {
+    strings.add(lesson.title);
+    strings.add(lesson.description);
+    for (const question of lesson.questions) {
+      const { quote, shell, toEnglish } = questionParts(question);
+      strings.add(shell);
+      if (toEnglish && quote) strings.add(quote);
+      if (!toEnglish) {
+        for (const choice of question.choices ?? []) {
+          if (!languageNeutral(choice)) strings.add(choice);
+        }
+      }
+    }
+  }
+  return [...strings];
 }
 
 function localized(code, ui, course = {}) {
@@ -3270,10 +3325,15 @@ function localized(code, ui, course = {}) {
 }
 
 function fromBundle(code) {
-  if (!Object.hasOwn(languageNames, code)) return null;
+  if (!available.has(code)) return null;
   if (code === 'tr') return localized(code, uiLocales.tr);
   if (code === 'en') return localized(code, uiLocales.en, englishCourse);
-  return localized(code, uiLocales[code], { ...courseLocales[code], ...islamicContextLocales[code], ...islamicLessonLocales[code] });
+  if (bundled.includes(code)) {
+    return localized(code, uiLocales[code], { ...courseLocales[code], ...islamicContextLocales[code], ...islamicLessonLocales[code] });
+  }
+  const cache = readCache(code);
+  if (cache?.ui && cache.course) return localized(code, cache.ui, cache.course);
+  return null;
 }
 
 function initialLanguage(sharedCode) {
@@ -3286,12 +3346,79 @@ function initialLanguage(sharedCode) {
   return { locale: fromBundle('en'), needsSelection: true };
 }
 
+function preserveTokens(source, result) {
+  const tokens = [...source.matchAll(tokenPattern)].map(match => match[0]).sort();
+  const translated = [...result.matchAll(tokenPattern)].map(match => match[0]).sort();
+  return tokens.join('|') === translated.join('|');
+}
+
+async function translateOne(translator, source, signal) {
+  const result = (await translator.translate(source, { signal })).trim();
+  if (result && preserveTokens(source, result)) return result;
+  if (!source.includes('{')) throw new Error('Empty translation');
+  // Translate surrounding phrases individually if a model changes an interpolation token.
+  const parts = source.split(/(\{[a-zA-Z]+\})/u);
+  for (let index = 0; index < parts.length; index += 2) {
+    const value = parts[index];
+    if (value.trim()) {
+      const translated = (await translator.translate(value.trim(), { signal })).trim();
+      if (!translated) throw new Error('Empty translation');
+      parts[index] = value.replace(value.trim(), () => translated);
+    }
+  }
+  return parts.join('');
+}
+
+async function translateStrings(translator, sources, signal) {
+  const result = {};
+  for (let offset = 0; offset < sources.length; offset += 16) {
+    const batch = sources.slice(offset, offset + 16);
+    const joined = await translator.translate(batch.join('\n§\n'), { signal });
+    const lines = joined.split(/\s*§\s*/u).map(line => line.trim());
+    for (const [index, source] of batch.entries()) {
+      result[source] = lines.length === batch.length && lines[index] && preserveTokens(source, lines[index])
+        ? lines[index]
+        : await translateOne(translator, source, signal);
+    }
+  }
+  return result;
+}
+
 async function chooseLanguage(code, signal) {
-  const language = fromBundle(code);
-  if (!language) throw new Error('Unknown language');
+  if (!available.has(code)) throw new Error('Unknown language');
+  let language = fromBundle(code);
+  if (!bundled.includes(code) && globalThis.Translator) {
+    const cached = readCache(code);
+    const uiEntries = Object.entries(uiLocales.tr).filter(([key]) => !Object.hasOwn(cached?.ui ?? {}, key));
+    const courseEntries = courseStrings().filter(source => !Object.hasOwn(cached?.course ?? {}, source));
+    if (uiEntries.length || courseEntries.length) {
+      try {
+        language = await translateLanguage(code, cached, uiEntries, courseEntries, signal);
+      } catch (error) {
+        if (!language || signal?.aborted) throw error;
+      }
+    }
+  }
+  if (!language) throw new Error('Browser translation unavailable');
   signal?.throwIfAborted();
   write(preferenceKey, code);
   return language;
+}
+
+async function translateLanguage(code, cached, uiEntries, courseEntries, signal) {
+  // Start creating the translator during the click so browser user activation is preserved.
+  const translator = await globalThis.Translator.create({ sourceLanguage: 'tr', targetLanguage: code, signal });
+  try {
+    const sources = [...new Set([...uiEntries.map(([, value]) => value), ...courseEntries])];
+    const translated = await translateStrings(translator, sources, signal);
+    const course = { ...cached?.course, ...translated };
+    const ui = { ...cached?.ui, ...Object.fromEntries(uiEntries.map(([key, source]) => [key, translated[source]])) };
+    signal?.throwIfAborted();
+    write(cachePrefix + code, JSON.stringify({ ui, course }));
+    return localized(code, ui, course);
+  } finally {
+    translator.destroy();
+  }
 }
 
 return { languageOptions, initialLanguage, chooseLanguage };
@@ -3426,11 +3553,10 @@ return { starterVocabulary, numberClues, topicVocabulary, topicClues };
 
 const module_activities_js = (() => {
 const { lessons } = module_lessons_js;
-const { languageOptions } = module_i18n_js;
 const { extraReligionTopics } = module_religion_topics_js;
 const { numberClues, starterVocabulary, topicClues, topicVocabulary } = module_starter_languages_js;
 
-const targetLanguages = Object.fromEntries(languageOptions().map(({ code, name }) => [code, name]));
+const targetLanguages = { tr: 'Türkçe', en: 'English', ug: 'ئۇيغۇرچە', ar: 'العربية' };
 const speechLanguages = { en: 'en-GB', ar: 'ar-SA', tr: 'tr-TR' };
 
 const phrases = [
@@ -3518,36 +3644,6 @@ const religionTopics = [
   ...extraReligionTopics,
 ];
 
-const stories = [
-  {
-    title: ['Kayıp anahtar', 'The lost key'],
-    passage: 'Mina is ready to leave for school, but she cannot find her key. She looks under her bed and inside her bag. Her brother finds it on the kitchen table, next to a glass of water. Mina thanks him and leaves for school.',
-    items: [
-      ['Where is Mina going?', 'To school', 'To the market', 'To the library'],
-      ['Who finds the key?', 'Her brother', 'Mina', 'Her teacher'],
-      ['Where was the key?', 'On the kitchen table', 'Under the bed', 'Inside the bag'],
-    ],
-  },
-  {
-    title: ['Yağmurlu bir cuma', 'A rainy Friday'],
-    passage: 'On Friday, Yusuf plans to ride his bike to the library. It starts raining just as he opens the door. He puts on his coat and takes the bus instead. At the library, he borrows a book about the sea for his little sister.',
-    items: [
-      ['Why does Yusuf change his plan?', 'It starts raining.', 'His bike breaks.', 'The library closes.'],
-      ['How does he get to the library?', 'By bus', 'By bike', 'On foot'],
-      ['Who is the book for?', 'His sister', 'His teacher', 'His friend'],
-    ],
-  },
-  {
-    title: ['Mahalle bahçesi', 'The community garden'],
-    passage: 'Although their first tomato plants did not survive, Leyla and her neighbours decided to try again. This time they asked a gardener for advice. He suggested watering the plants early in the morning. By August they had grown more tomatoes than they could eat, so they shared them with a nearby food bank.',
-    items: [
-      ['What did they do differently the second time?', 'They asked a gardener for advice.', 'They stopped growing tomatoes.', 'They bought tomatoes from a food bank.'],
-      ['When did the gardener suggest watering?', 'Early in the morning', 'At noon', 'Late at night'],
-      ['Why did they share the tomatoes?', 'They had more than they could eat.', 'The plants had died.', 'They wanted gardening advice.'],
-    ],
-  },
-];
-
 function shuffle(items) {
   const shuffled = [...items];
   for (let index = shuffled.length - 1; index > 0; index--) {
@@ -3630,7 +3726,7 @@ function speakingQuestions(code) {
   return shuffle(speakingSentences[code]).slice(0, 4).map(answer => ({ answer, audio: answer, language: code }));
 }
 
-return { targetLanguages, speechLanguages, starterLessonCount, structuredLessonCount, religionTopics, stories, shuffle, activityQuestion, languageQuestions, speakingQuestions };
+return { targetLanguages, speechLanguages, starterLessonCount, structuredLessonCount, religionTopics, shuffle, activityQuestion, languageQuestions, speakingQuestions };
 })();
 
 const module_missions_js = (() => {
@@ -3643,7 +3739,10 @@ function count(value) {
 }
 
 function countCompletedLessons(state) {
-  return new Set(state.completed.filter(lesson => Number.isInteger(lesson) && lesson >= 0)).size;
+  const english = new Set(state.completed.filter(lesson => Number.isInteger(lesson) && lesson >= 0)).size;
+  const other = Object.entries(state.activityCounts ?? {}).filter(([key, value]) =>
+    /^course-(tr|ug|ar)-\d+$/u.test(key) && count(value)).length;
+  return english + other;
 }
 
 function settleMissionRewards(state) {
@@ -3669,11 +3768,851 @@ function spendPotion(state) {
 return { missionTargets, missionRewardXp, missionRewardGems, countCompletedLessons, settleMissionRewards, spendPotion };
 })();
 
+const module_course_path_first_js = (() => {
+// Turkish and English lesson titles, followed by Turkish, English, Uyghur and Arabic phrases.
+const firstCourseUnits = [
+  ['Selamlaşma', 'Greetings', [
+    ['Günaydın, Ali!', 'Good morning, Ali!', 'خەيرلىك ئەتىگەن، ئەلى!', 'صباح الخير يا علي!'],
+    ['Hoş geldiniz!', 'Welcome!', 'خۇش كەپسىز!', 'أهلًا وسهلًا!'],
+    ['Bugün nasılsınız?', 'How are you today?', 'بۈگۈن ئەھۋالىڭىز قانداق؟', 'كيف حالك اليوم؟'],
+    ['İyiyim, teşekkür ederim.', 'I’m fine, thank you.', 'ئەھۋالىم ياخشى، رەھمەت.', 'أنا بخير، شكرًا.'],
+    ['Yarın görüşürüz.', 'See you tomorrow.', 'ئەتە كۆرۈشەيلى.', 'أراك غدًا.'],
+  ]],
+  ['Tanışma', 'Introducing yourself', [
+    ['Benim adım Meryem.', 'My name is Maryam.', 'مېنىڭ ئىسمىم مەريەم.', 'اسمي مريم.'],
+    ['Ben İstanbul’da yaşıyorum.', 'I live in Istanbul.', 'مەن ئىستانبۇلدا تۇرىمەن.', 'أعيش في إسطنبول.'],
+    ['Siz nerede yaşıyorsunuz?', 'Where do you live?', 'سىز نەدە تۇرىسىز؟', 'أين تعيش؟'],
+    ['Ben öğrenciyim.', 'I’m a student.', 'مەن ئوقۇغۇچى.', 'أنا طالب.'],
+    ['Sizi tanıdığıma sevindim.', 'Nice to meet you.', 'سىز بىلەن تونۇشقانلىقىمدىن خۇشالمەن.', 'سعدت بلقائك.'],
+  ]],
+  ['Sınıfta', 'In the classroom', [
+    ['Bu benim defterim.', 'This is my notebook.', 'بۇ مېنىڭ دەپتىرىم.', 'هذا دفتري.'],
+    ['Kitabınızı açın, lütfen.', 'Please open your book.', 'كىتابىڭىزنى ئېچىڭ، ئۆتۈنەي.', 'افتح كتابك من فضلك.'],
+    ['Kalemim masanın üstünde.', 'My pen is on the table.', 'قەلىمىم ئۈستەلنىڭ ئۈستىدە.', 'قلمي على الطاولة.'],
+    ['Bir sorum var.', 'I have a question.', 'بىر سوئالىم بار.', 'لديّ سؤال.'],
+    ['Öğretmen bizi dinliyor.', 'The teacher is listening to us.', 'ئوقۇتقۇچى بىزنى ئاڭلاۋاتىدۇ.', 'المعلّم يستمع إلينا.'],
+  ]],
+  ['Sayılar', 'Numbers', [
+    ['Burada iki sandalye var.', 'There are two chairs here.', 'بۇ يەردە ئىككى ئورۇندۇق بار.', 'هنا كرسيان.'],
+    ['Üç bilet aldım.', 'I bought three tickets.', 'ئۈچ بېلەت سېتىۋالدىم.', 'اشتريت ثلاث تذاكر.'],
+    ['Çantada dört kitap var.', 'There are four books in the bag.', 'سومكىدا تۆت كىتاب بار.', 'في الحقيبة أربعة كتب.'],
+    ['Bize beş bardak lazım.', 'We need five glasses.', 'بىزگە بەش ئىستاكان كېرەك.', 'نحتاج إلى خمسة أكواب.'],
+    ['On elma görüyorum.', 'I can see ten apples.', 'ئون ئالما كۆرۈۋاتىمەن.', 'أرى عشر تفاحات.'],
+  ]],
+  ['Aile', 'Family', [
+    ['Bu benim annem.', 'This is my mother.', 'بۇ مېنىڭ ئانام.', 'هذه أمّي.'],
+    ['Ağabeyim evde.', 'My older brother is at home.', 'ئاكام ئۆيدە.', 'أخي الأكبر في البيت.'],
+    ['Küçük kız kardeşim sekiz yaşında.', 'My younger sister is eight.', 'سىڭلىم سەككىز ياشتا.', 'أختي الصغرى في الثامنة من عمرها.'],
+    ['Babam yemek yapıyor.', 'My father is cooking.', 'دادام تاماق ئېتىۋاتىدۇ.', 'أبي يطبخ.'],
+    ['Bugün büyükannemizi ziyaret ediyoruz.', 'We’re visiting our grandmother today.', 'بۈگۈن مومىمىزنى يوقلايمىز.', 'نزور جدّتنا اليوم.'],
+  ]],
+  ['Evde', 'At home', [
+    ['Anahtar kapının yanında.', 'The key is next to the door.', 'ئاچقۇچ ئىشىكنىڭ يېنىدا.', 'المفتاح بجانب الباب.'],
+    ['Mutfak küçük ama aydınlık.', 'The kitchen is small but bright.', 'ئاشخانا كىچىك، ئەمما يورۇق.', 'المطبخ صغير لكنه مشرق.'],
+    ['Pencereyi açabilir misiniz?', 'Could you open the window?', 'دېرىزىنى ئېچىپ بېرەلەمسىز؟', 'هل يمكنك فتح النافذة؟'],
+    ['Kedi yatağın altında uyuyor.', 'The cat is sleeping under the bed.', 'مۈشۈك كارىۋاتنىڭ ئاستىدا ئۇخلاۋاتىدۇ.', 'القطّ ينام تحت السرير.'],
+    ['Bu odayı birlikte temizleyelim.', 'Let’s clean this room together.', 'بۇ ئۆينى بىللە تازىلايلى.', 'لننظّف هذه الغرفة معًا.'],
+  ]],
+  ['Yiyecekler ve içecekler', 'Food and drink', [
+    ['Kahvaltıda yumurta yiyorum.', 'I eat eggs for breakfast.', 'ناشتىدا تۇخۇم يەيمەن.', 'آكل البيض على الفطور.'],
+    ['Çaya şeker koymuyorum.', 'I don’t put sugar in my tea.', 'چايغا شېكەر سالمايمەن.', 'لا أضع السكر في الشاي.'],
+    ['Biraz daha çorba ister misiniz?', 'Would you like some more soup?', 'يەنە ئازراق شورپا ئىچەمسىز؟', 'هل تريد المزيد من الحساء؟'],
+    ['Bu ekmek çok taze.', 'This bread is very fresh.', 'بۇ نان بەك يېڭى.', 'هذا الخبز طازج جدًا.'],
+    ['Masada su ve meyve var.', 'There’s water and fruit on the table.', 'ئۈستەلدە سۇ ۋە مېۋە بار.', 'على الطاولة ماء وفاكهة.'],
+  ]],
+  ['Günlük işler', 'Daily routines', [
+    ['Her sabah erken kalkarım.', 'I get up early every morning.', 'ھەر كۈنى ئەتىگەندە بالدۇر تۇرىمەن.', 'أستيقظ مبكرًا كل صباح.'],
+    ['Kahvaltıdan sonra okula giderim.', 'I go to school after breakfast.', 'ناشتىدىن كېيىن مەكتەپكە بارىمەن.', 'أذهب إلى المدرسة بعد الفطور.'],
+    ['Öğle yemeğini arkadaşlarımla yerim.', 'I eat lunch with my friends.', 'چۈشلۈك تاماقنى دوستلىرىم بىلەن يەيمەن.', 'أتناول الغداء مع أصدقائي.'],
+    ['Akşamları kitap okurum.', 'I read books in the evenings.', 'كەچلىرى كىتاب ئوقۇيمەن.', 'أقرأ الكتب في المساء.'],
+    ['Yatmadan önce dişlerimi fırçalarım.', 'I brush my teeth before bed.', 'ئۇخلاشتىن بۇرۇن چىشلىرىمنى چوتكىلايمەن.', 'أفرّش أسناني قبل النوم.'],
+  ]],
+  ['Saatler ve günler', 'Times and days', [
+    ['Saat kaç?', 'What time is it?', 'سائەت قانچە بولدى؟', 'كم الساعة؟'],
+    ['Şimdi saat dokuz.', 'It’s nine o’clock now.', 'ھازىر سائەت توققۇز.', 'الساعة الآن التاسعة.'],
+    ['Ders öğleden sonra başlıyor.', 'The lesson starts in the afternoon.', 'دەرس چۈشتىن كېيىن باشلىنىدۇ.', 'يبدأ الدرس بعد الظهر.'],
+    ['Bugün salı, yarın çarşamba.', 'Today is Tuesday and tomorrow is Wednesday.', 'بۈگۈن سەيشەنبە، ئەتە چارشەنبە.', 'اليوم الثلاثاء وغدًا الأربعاء.'],
+    ['Kütüphane cuma günü açık mı?', 'Is the library open on Friday?', 'كۇتۇپخانا جۈمە كۈنى ئوچۇقمۇ؟', 'هل المكتبة مفتوحة يوم الجمعة؟'],
+  ]],
+  ['Yol tarifi', 'Giving directions', [
+    ['Affedersiniz, istasyon nerede?', 'Excuse me, where is the station?', 'كەچۈرۈڭ، ۋوگزال نەدە؟', 'عذرًا، أين المحطّة؟'],
+    ['Köprüye kadar düz gidin.', 'Go straight until you reach the bridge.', 'كۆۋرۈككىچە تۈز مېڭىڭ.', 'سر إلى الأمام حتى تصل إلى الجسر.'],
+    ['İkinci sokaktan sola dönün.', 'Turn left at the second street.', 'ئىككىنچى كوچىدىن سولغا بۇرۇلۇڭ.', 'انعطف يسارًا عند الشارع الثاني.'],
+    ['Müze bankanın karşısında.', 'The museum is across from the bank.', 'مۇزېي بانكىنىڭ ئۇدۇلىدا.', 'المتحف مقابل البنك.'],
+    ['Buradan parka yürüyerek gidebilirsiniz.', 'You can walk to the park from here.', 'بۇ يەردىن باغچىغا پىيادە بارالايسىز.', 'يمكنك الذهاب إلى الحديقة مشيًا من هنا.'],
+  ]],
+];
+
+const firstCourseTitles = {
+  ug: [
+    'سالاملىشىش',
+    'ئۆزىنى تونۇشتۇرۇش',
+    'سىنىپتا',
+    'سانلار',
+    'ئائىلە',
+    'ئۆيدە',
+    'يېمەكلىك ۋە ئىچىملىك',
+    'كۈندىلىك ئادەتلەر',
+    'ۋاقىت ۋە كۈنلەر',
+    'يول كۆرسىتىش',
+  ],
+  ar: [
+    'التحية',
+    'التعريف بالنفس',
+    'في الصفّ',
+    'الأعداد',
+    'العائلة',
+    'في البيت',
+    'الطعام والشراب',
+    'العادات اليومية',
+    'الأوقات والأيام',
+    'وصف الطريق',
+  ],
+};
+
+return { firstCourseUnits, firstCourseTitles };
+})();
+
+const module_course_path_last_js = (() => {
+// Each sentence row is Turkish, English, Uyghur, then Arabic.
+const lastCourseUnits = [
+  ['Yardım iste', 'Ask for help', [
+    [
+      'Bu kelimenin anlamı ne?',
+      'What does this word mean?',
+      'بۇ سۆزنىڭ مەنىسى نېمە؟',
+      'ما معنى هذه الكلمة؟',
+    ],
+    [
+      'Biraz daha yavaş konuşabilir misiniz?',
+      'Could you speak a little more slowly?',
+      'سەل ئاستىراق سۆزلىيەلەمسىز؟',
+      'هل يمكنك التحدث ببطء أكثر قليلًا؟',
+    ],
+    [
+      'Sizi iyi duyamadım.',
+      'I couldn’t hear you very well.',
+      'ئاۋازىڭىزنى ياخشى ئاڭلىيالمىدىم.',
+      'لم أسمعك جيدًا.',
+    ],
+    [
+      'Nasıl yapacağımı gösterebilir misiniz?',
+      'Could you show me how to do it?',
+      'قانداق قىلىشنى ماڭا كۆرسىتەلەمسىز؟',
+      'هل يمكنك أن تريني كيف أفعل ذلك؟',
+    ],
+    [
+      'Yardımınız için teşekkür ederim.',
+      'Thank you for your help.',
+      'ياردىمىڭىزگە رەھمەت.',
+      'شكرًا على مساعدتك.',
+    ],
+  ]],
+  ['Buluşma planı yap', 'Make plans to meet', [
+    [
+      'Yarın akşam vaktiniz var mı?',
+      'Are you free tomorrow evening?',
+      'ئەتە كەچتە ۋاقتىڭىز بارمۇ؟',
+      'هل لديك وقت غدًا في المساء؟',
+    ],
+    [
+      'Parkın girişinde buluşalım.',
+      'Let’s meet at the entrance to the park.',
+      'باغچىنىڭ كىرىش ئېغىزىدا كۆرۈشەيلى.',
+      'لنلتقِ عند مدخل الحديقة.',
+    ],
+    [
+      'Saat altı sizin için uygun mu?',
+      'Does six o’clock work for you?',
+      'سائەت ئالتە سىزگە ماس كېلەمدۇ؟',
+      'هل تناسبك الساعة السادسة؟',
+    ],
+    [
+      'Yağmur yağarsa evde kalalım.',
+      'Let’s stay home if it rains.',
+      'يامغۇر ياغسا، ئۆيدە قالايلى.',
+      'لنبقَ في المنزل إذا هطل المطر.',
+    ],
+    [
+      'Geç kalırsam size haber veririm.',
+      'I’ll let you know if I’m late.',
+      'كېچىكىپ قالسام، سىزگە خەۋەر قىلىمەن.',
+      'سأخبرك إذا تأخرت.',
+    ],
+  ]],
+  ['Sağlık ve randevular', 'Health and appointments', [
+    [
+      'Bugün kendimi iyi hissetmiyorum.',
+      'I don’t feel well today.',
+      'بۈگۈن ئۆزۈمنى ياخشى ھېس قىلمايۋاتىمەن.',
+      'لا أشعر أنني بخير اليوم.',
+    ],
+    [
+      'Saat üçte doktor randevum var.',
+      'I have a doctor’s appointment at three.',
+      'سائەت ئۈچتە دوختۇر بىلەن كۆرۈشىدىغان ۋاقتىم بار.',
+      'لدي موعد مع الطبيب في الساعة الثالثة.',
+    ],
+    [
+      'En yakın eczane nerede?',
+      'Where is the nearest pharmacy?',
+      'ئەڭ يېقىن دورىخانا قەيەردە؟',
+      'أين أقرب صيدلية؟',
+    ],
+    [
+      'Randevumu yarına alabilir miyiz?',
+      'Can we move my appointment to tomorrow?',
+      'كۆرۈشۈش ۋاقتىمنى ئەتەگە يۆتكىسەك بولامدۇ؟',
+      'هل يمكننا تأجيل موعدي إلى الغد؟',
+    ],
+    [
+      'Bekleme salonunda oturuyorum.',
+      'I’m sitting in the waiting room.',
+      'كۈتۈش زالىدا ئولتۇرۇۋاتىمەن.',
+      'أجلس في غرفة الانتظار.',
+    ],
+  ]],
+  ['Çalışma ve öğrenme', 'Work and study', [
+    [
+      'Her sabah işe başlamadan önce plan yaparım.',
+      'I make a plan every morning before I start work.',
+      'ھەر كۈنى ئەتىگەندە ئىش باشلاشتىن بۇرۇن پىلان تۈزىيمەن.',
+      'أضع خطة كل صباح قبل أن أبدأ العمل.',
+    ],
+    [
+      'Bu hafta yeni bir konu öğreniyoruz.',
+      'We’re learning a new topic this week.',
+      'بۇ ھەپتە يېڭى بىر تېمىنى ئۆگىنىۋاتىمىز.',
+      'نتعلم موضوعًا جديدًا هذا الأسبوع.',
+    ],
+    [
+      'Raporu dün bitirdim.',
+      'I finished the report yesterday.',
+      'دوكلاتنى تۈنۈگۈن تۈگەتتىم.',
+      'أنهيت التقرير أمس.',
+    ],
+    [
+      'Toplantıdan sonra notları paylaşacağım.',
+      'I’ll share the notes after the meeting.',
+      'يىغىندىن كېيىن خاتىرىلەرنى ئورتاقلىشىمەن.',
+      'سأشارك الملاحظات بعد الاجتماع.',
+    ],
+    [
+      'Ödevimi bitirmek için biraz daha zamana ihtiyacım var.',
+      'I need a little more time to finish my homework.',
+      'تاپشۇرۇقۇمنى تۈگىتىش ئۈچۈن يەنە ئازراق ۋاقىت كېرەك.',
+      'أحتاج إلى وقت إضافي قليل لإنهاء واجبي.',
+    ],
+  ]],
+  ['Yolculukta değişiklikler', 'Changes while travelling', [
+    [
+      'Tren yirmi dakika gecikecek.',
+      'The train will be twenty minutes late.',
+      'پويىز يىگىرمە مىنۇت كېچىكىدۇ.',
+      'سيتأخر القطار عشرين دقيقة.',
+    ],
+    [
+      'Bir sonraki otobüse binebiliriz.',
+      'We can take the next bus.',
+      'كېيىنكى ئاپتوبۇسقا چىقالايمىز.',
+      'يمكننا ركوب الحافلة التالية.',
+    ],
+    [
+      'Biletimi değiştirmek istiyorum.',
+      'I’d like to change my ticket.',
+      'بېلىتىمنى ئۆزگەرتمەكچىمەن.',
+      'أود تغيير تذكرتي.',
+    ],
+    [
+      'Eve varınca sizi arayacağım.',
+      'I’ll call you when I get home.',
+      'ئۆيگە يېتىپ بارغاندا سىزگە تېلېفون قىلىمەن.',
+      'سأتصل بك عندما أصل إلى المنزل.',
+    ],
+    [
+      'Yanlış durakta indiğimizi fark ettik.',
+      'We realised we had got off at the wrong stop.',
+      'خاتا بېكەتتە چۈشۈپ قالغانلىقىمىزنى بايقىدۇق.',
+      'أدركنا أننا نزلنا في المحطة الخطأ.',
+    ],
+  ]],
+  ['Mahallede yaşam', 'Life in the neighbourhood', [
+    [
+      'Mahallemizde cumartesi günleri pazar kuruluyor.',
+      'There’s a market in our neighbourhood on Saturdays.',
+      'مەھەللىمىزدە شەنبە كۈنلىرى بازار ئېچىلىدۇ.',
+      'يُقام سوق في حيّنا أيام السبت.',
+    ],
+    [
+      'Komşumuz bize biraz ekmek getirdi.',
+      'Our neighbour brought us some bread.',
+      'قوشنىمىز بىزگە ئازراق نان ئەكىلىپ بەردى.',
+      'أحضر لنا جارنا بعض الخبز.',
+    ],
+    [
+      'Çocuklar okuldan sonra bahçede oynuyor.',
+      'The children play in the garden after school.',
+      'بالىلار مەكتەپتىن كېيىن باغچىدا ئوينايدۇ.',
+      'يلعب الأطفال في الحديقة بعد المدرسة.',
+    ],
+    [
+      'Yeni kütüphane sayesinde daha çok kitap okuyorum.',
+      'I read more books thanks to the new library.',
+      'يېڭى كۇتۇپخانىنىڭ ياردىمىدە تېخىمۇ كۆپ كىتاب ئوقۇۋاتىمەن.',
+      'أقرأ كتبًا أكثر بفضل المكتبة الجديدة.',
+    ],
+    [
+      'Bu hafta sonu parkı birlikte temizleyeceğiz.',
+      'We’re going to clean the park together this weekend.',
+      'بۇ ھەپتە ئاخىرىدا باغچىنى بىللە تازىلايمىز.',
+      'سننظف الحديقة معًا في نهاية هذا الأسبوع.',
+    ],
+  ]],
+  ['Yaşadıklarını anlat', 'Talk about experiences', [
+    [
+      'Daha önce hiç deniz görmedim.',
+      'I’ve never seen the sea before.',
+      'مەن ئىلگىرى دېڭىزنى كۆرۈپ باقمىغان.',
+      'لم أرَ البحر من قبل.',
+    ],
+    [
+      'Geçen yaz ilk kez bisiklete bindim.',
+      'I rode a bicycle for the first time last summer.',
+      'ئۆتكەن يىلى يازدا تۇنجى قېتىم ۋېلىسىپىت مىندىم.',
+      'ركبت دراجة لأول مرة في الصيف الماضي.',
+    ],
+    [
+      'Film beklediğimden daha komikti.',
+      'The film was funnier than I expected.',
+      'فىلىم مەن ئويلىغاندىنمۇ كۈلكىلىك ئىكەن.',
+      'كان الفيلم أظرف مما توقعت.',
+    ],
+    [
+      'Çocukken ailemle burada yaşardım.',
+      'I used to live here with my family when I was a child.',
+      'كىچىك ۋاقتىمدا ئائىلەم بىلەن بۇ يەردە تۇراتتىم.',
+      'كنت أعيش هنا مع عائلتي عندما كنت طفلًا.',
+    ],
+    [
+      'Yolculuk boyunca birçok fotoğraf çektik.',
+      'We took a lot of photos during the trip.',
+      'سەپەر جەريانىدا نۇرغۇن سۈرەت تارتتۇق.',
+      'التقطنا صورًا كثيرة خلال الرحلة.',
+    ],
+  ]],
+  ['Mesajlaşma', 'Messaging', [
+    [
+      'Mesajınızı şimdi gördüm.',
+      'I’ve just seen your message.',
+      'ئۇچۇرىڭىزنى ھازىرلا كۆردۈم.',
+      'رأيت رسالتك للتو.',
+    ],
+    [
+      'Lütfen adresi bana gönderin.',
+      'Please send me the address.',
+      'ئادرېسنى ماڭا ئەۋەتىپ بېرىڭ.',
+      'يرجى إرسال العنوان إليّ.',
+    ],
+    [
+      'Geç yanıt verdiğim için kusura bakmayın.',
+      'Sorry for replying late.',
+      'كېچىكىپ جاۋاب بەرگىنىم ئۈچۈن كەچۈرۈڭ.',
+      'أعتذر عن التأخر في الرد.',
+    ],
+    [
+      'Fotoğraf elinize geçince haber verir misiniz?',
+      'Could you let me know when you get the photo?',
+      'سۈرەتنى تاپشۇرۇۋالغاندا ماڭا خەۋەر قىلالامسىز؟',
+      'هل يمكنك إخباري عند استلام الصورة؟',
+    ],
+    [
+      'Müsait olduğumda size yeniden yazacağım.',
+      'I’ll write to you again when I’m free.',
+      'ۋاقتىم چىققاندا سىزگە يەنە يازىمەن.',
+      'سأكتب إليك مرة أخرى عندما يكون لدي وقت.',
+    ],
+  ]],
+  ['Bir sorunu açıkla', 'Explain a problem', [
+    [
+      'Telefonumu açamıyorum.',
+      'I can’t turn on my phone.',
+      'تېلېفونۇمنى قوزغىتالمايۋاتىمەن.',
+      'لا أستطيع تشغيل هاتفي.',
+    ],
+    [
+      'Çantamı otobüste unuttum.',
+      'I left my bag on the bus.',
+      'سومكامنى ئاپتوبۇستا ئۇنتۇپ قاپتىمەن.',
+      'نسيت حقيبتي في الحافلة.',
+    ],
+    [
+      'İnternet bağlantısı sabah kesildi.',
+      'The internet connection dropped in the morning.',
+      'ئىنتېرنېت ئۇلىنىشى ئەتىگەندە ئۈزۈلۈپ قالدى.',
+      'انقطع اتصال الإنترنت في الصباح.',
+    ],
+    [
+      'Yanlış dosyayı göndermişim.',
+      'It turns out I sent the wrong file.',
+      'خاتا ھۆججەتنى ئەۋەتىپتىمەن.',
+      'اتضح أنني أرسلت الملف الخطأ.',
+    ],
+    [
+      'Bir daha denedim ama sorun devam ediyor.',
+      'I tried again, but the problem is still there.',
+      'يەنە بىر قېتىم سىناپ باقتىم، لېكىن مەسىلە ھەل بولمىدى.',
+      'حاولت مرة أخرى، لكن المشكلة ما زالت قائمة.',
+    ],
+  ]],
+  ['Karar ver ve öneride bulun', 'Make decisions and give advice', [
+    [
+      'Karar vermeden önce fiyatları karşılaştıralım.',
+      'Let’s compare prices before we decide.',
+      'قارار قىلىشتىن بۇرۇن باھالارنى سېلىشتۇرايلى.',
+      'لنقارن الأسعار قبل أن نتخذ قرارًا.',
+    ],
+    [
+      'Daha ucuz olduğu için ikinci seçeneği seçtim.',
+      'I chose the second option because it was cheaper.',
+      'ئەرزانراق بولغاچقا، ئىككىنچىسىنى تاللىدىم.',
+      'اخترت الخيار الثاني لأنه كان أقل سعرًا.',
+    ],
+    [
+      'Biraz beklesek daha iyi olur.',
+      'It would be better if we waited a little.',
+      'ئازراق ساقلىساق ياخشىراق بولىدۇ.',
+      'من الأفضل أن ننتظر قليلًا.',
+    ],
+    [
+      'Vaktimiz olsaydı müzeyi de gezerdik.',
+      'If we had time, we would visit the museum too.',
+      'ۋاقتىمىز بولسا، مۇزېينىمۇ زىيارەت قىلاتتۇق.',
+      'لو كان لدينا وقت لزرنا المتحف أيضًا.',
+    ],
+    [
+      'Bu öneriyi düşünmek için bir güne ihtiyacım var.',
+      'I need a day to think about this suggestion.',
+      'بۇ تەكلىپنى ئويلىشىش ئۈچۈن ماڭا بىر كۈن كېرەك.',
+      'أحتاج إلى يوم للتفكير في هذا الاقتراح.',
+    ],
+  ]],
+];
+
+const lastCourseTitles = {
+  ug: [
+    'ياردەم سوراش',
+    'كۆرۈشۈشنى پىلانلاش',
+    'سالامەتلىك ۋە كۆرۈشۈش ۋاقتى',
+    'ئىش ۋە ئۆگىنىش',
+    'سەپەردىكى ئۆزگىرىشلەر',
+    'مەھەللە تۇرمۇشى',
+    'باشتىن كەچۈرگەنلىرىڭىزنى سۆزلەڭ',
+    'ئۇچۇر ئالماشتۇرۇش',
+    'مەسىلىنى چۈشەندۈرۈش',
+    'قارار چىقىرىش ۋە مەسلىھەت بېرىش',
+  ],
+  ar: [
+    'طلب المساعدة',
+    'التخطيط للقاء',
+    'الصحة والمواعيد',
+    'العمل والدراسة',
+    'التغييرات أثناء السفر',
+    'الحياة في الحي',
+    'تحدث عن تجاربك',
+    'المراسلة',
+    'اشرح المشكلة',
+    'اتخاذ القرارات وتقديم النصائح',
+  ],
+};
+
+return { lastCourseUnits, lastCourseTitles };
+})();
+
+const module_course_path_js = (() => {
+const { activityQuestion, shuffle } = module_activities_js;
+const { firstCourseTitles, firstCourseUnits } = module_course_path_first_js;
+const { lastCourseTitles, lastCourseUnits } = module_course_path_last_js;
+
+const languageColumns = ['tr', 'en', 'ug', 'ar'];
+const courseTitles = {
+  ug: [...firstCourseTitles.ug, ...lastCourseTitles.ug],
+  ar: [...firstCourseTitles.ar, ...lastCourseTitles.ar],
+};
+
+const parallelCourse = [...firstCourseUnits, ...lastCourseUnits];
+const wordsByColumn = languageColumns.map((_, column) =>
+  [...new Set(parallelCourse.flatMap(([, , rows]) => rows.map(row => splitPhrase(row[column]).word)))]);
+
+function splitPhrase(phrase) {
+  const words = [...phrase.matchAll(/[\p{L}\p{M}\p{N}]+(?:[-’'][\p{L}\p{M}\p{N}]+)*/gu)];
+  const word = words.length > 2 && words.at(-1)[0].length < 4 ? words.at(-2) : words.at(-1);
+  return { word: word[0], blank: phrase.slice(0, word.index) + '___' + phrase.slice(word.index + word[0].length) };
+}
+
+function parallelTitle(index, interfaceCode) {
+  const [titleTr, titleEn] = parallelCourse[index];
+  if (interfaceCode === 'tr') return titleTr;
+  return courseTitles[interfaceCode]?.[index] ?? titleEn;
+}
+
+function parallelQuestions(index, targetCode, interfaceCode) {
+  const fallbackCode = targetCode === 'en' ? 'tr' : 'en';
+  const clueCode = languageColumns.includes(interfaceCode) && interfaceCode !== targetCode ? interfaceCode : fallbackCode;
+  const targetColumn = languageColumns.indexOf(targetCode);
+  const clueColumn = languageColumns.indexOf(clueCode);
+  const phrases = parallelCourse[index][2].map(row => ({
+    target: row[targetColumn],
+    clue: row[clueColumn],
+    ...splitPhrase(row[targetColumn]),
+  }));
+  const questionSet = (prompt, answer, answerLanguage, promptLanguage) => shuffle(phrases).map(phrase => {
+    const alternatives = shuffle(phrases.filter(other => other[answer] !== phrase[answer])).slice(0, 2);
+    return activityQuestion(phrase[prompt], phrase[answer], alternatives.map(other => other[answer]),
+      answerLanguage, { promptLanguage, instruction: 'writeInTarget' });
+  });
+  const gaps = shuffle(phrases).map(phrase => {
+    const choices = new Set([
+      ...shuffle(phrases.map(other => other.word)),
+      ...shuffle(wordsByColumn[targetColumn]),
+    ]);
+    choices.delete(phrase.word);
+    return activityQuestion(phrase.blank, phrase.word, [...choices].slice(0, 2), targetCode, {
+      instruction: 'completePhrase',
+      clue: phrase.clue,
+      clueLanguage: clueCode,
+    });
+  });
+  return [...questionSet('clue', 'target', targetCode, clueCode), ...questionSet('target', 'clue', clueCode, targetCode), ...gaps];
+}
+
+return { parallelCourse, parallelTitle, parallelQuestions };
+})();
+
+const module_multilingual_stories_js = (() => {
+const storiesByTopic = [
+  {
+    en: {
+      title: 'The lost key',
+      passage: 'Mina is ready to leave for school, but she cannot find her key. She looks under her bed and inside her bag. Her brother finds it on the kitchen table, next to a glass of water. Mina thanks him and leaves for school.',
+      items: [
+        ['Where is Mina going?', 'To school', 'To the market', 'To the library'],
+        ['Who finds the key?', 'Her brother', 'Mina', 'Her teacher'],
+        ['Where was the key?', 'On the kitchen table', 'Under the bed', 'Inside the bag'],
+      ],
+    },
+    tr: {
+      title: 'Kayıp anahtar',
+      passage: 'Mina okula gitmek için hazır, ama anahtarını bulamıyor. Yatağının altına ve çantasının içine bakıyor. Erkek kardeşi anahtarı mutfak masasında, bir bardak suyun yanında buluyor. Mina kardeşine teşekkür edip okula gidiyor.',
+      items: [
+        ['Mina nereye gidiyor?', 'Okula', 'Pazara', 'Kütüphaneye'],
+        ['Anahtarı kim buluyor?', 'Erkek kardeşi', 'Mina', 'Öğretmeni'],
+        ['Anahtar neredeydi?', 'Mutfak masasında', 'Yatağın altında', 'Çantanın içinde'],
+      ],
+    },
+    ug: {
+      title: 'يوقاپ كەتكەن ئاچقۇچ',
+      passage: 'مىنا مەكتەپكە بېرىشقا تەييار، ئەمما ئاچقۇچىنى تاپالمايدۇ. ئۇ كارىۋىتىنىڭ ئاستىغا ۋە سومكىسىنىڭ ئىچىگە قارايدۇ. ئىنىسى ئاچقۇچنى ئاشخانىدىكى ئۈستەلنىڭ ئۈستىدىن، بىر ئىستاكان سۇنىڭ يېنىدىن تاپىدۇ. مىنا ئىنىسىغا رەھمەت ئېيتىپ، مەكتەپكە كېتىدۇ.',
+      items: [
+        ['مىنا نەگە بارىدۇ؟', 'مەكتەپكە', 'بازارغا', 'كۇتۇپخانىغا'],
+        ['ئاچقۇچنى كىم تاپىدۇ؟', 'ئىنىسى', 'مىنا', 'مۇئەللىمى'],
+        ['ئاچقۇچ نەدە ئىدى؟', 'ئاشخانىدىكى ئۈستەلنىڭ ئۈستىدە', 'كارىۋاتنىڭ ئاستىدا', 'سومكىنىڭ ئىچىدە'],
+      ],
+    },
+    ar: {
+      title: 'المفتاح الضائع',
+      passage: 'مينا مستعدة للذهاب إلى المدرسة، لكنها لا تجد مفتاحها. تبحث تحت سريرها وداخل حقيبتها. يجد أخوها المفتاح على طاولة المطبخ بجانب كوب من الماء. تشكره مينا وتذهب إلى المدرسة.',
+      items: [
+        ['إلى أين تذهب مينا؟', 'إلى المدرسة', 'إلى السوق', 'إلى المكتبة'],
+        ['من يجد المفتاح؟', 'أخوها', 'مينا', 'معلمتها'],
+        ['أين كان المفتاح؟', 'على طاولة المطبخ', 'تحت السرير', 'داخل الحقيبة'],
+      ],
+    },
+  },
+  {
+    en: {
+      title: 'A rainy Friday',
+      passage: 'On Friday, Yusuf plans to ride his bike to the library. It starts raining just as he opens the door. He puts on his coat and takes the bus instead. At the library, he borrows a book about the sea for his little sister.',
+      items: [
+        ['Why does Yusuf change his plan?', 'It starts raining.', 'His bike breaks.', 'The library closes.'],
+        ['How does he get to the library?', 'By bus', 'By bike', 'On foot'],
+        ['Who is the book for?', 'His sister', 'His teacher', 'His friend'],
+      ],
+    },
+    tr: {
+      title: 'Yağmurlu bir cuma',
+      passage: 'Yusuf cuma günü kütüphaneye bisikletle gitmeyi planlıyor. Tam kapıyı açtığında yağmur başlıyor. Paltosunu giyip otobüse biniyor. Kütüphanede küçük kız kardeşi için deniz hakkında bir kitap ödünç alıyor.',
+      items: [
+        ['Yusuf planını neden değiştiriyor?', 'Yağmur başlıyor.', 'Bisikleti bozuluyor.', 'Kütüphane kapanıyor.'],
+        ['Kütüphaneye nasıl gidiyor?', 'Otobüsle', 'Bisikletle', 'Yürüyerek'],
+        ['Kitap kimin için?', 'Kız kardeşi için', 'Öğretmeni için', 'Arkadaşı için'],
+      ],
+    },
+    ug: {
+      title: 'يامغۇرلۇق جۈمە',
+      passage: 'يۈسۈپ جۈمە كۈنى ۋېلىسىپىت بىلەن كۇتۇپخانىغا بارماقچى بولىدۇ. ئۇ ئىشىكنى ئېچىشىغا يامغۇر يېغىشقا باشلايدۇ. ئۇ چاپىنىنى كىيىپ، ئاپتوبۇسقا چىقىدۇ. كۇتۇپخانىدىن سىڭلىسى ئۈچۈن دېڭىز ھەققىدىكى بىر كىتابنى ئارىيەتكە ئالىدۇ.',
+      items: [
+        ['يۈسۈپ نېمە ئۈچۈن پىلانىنى ئۆزگەرتىدۇ؟', 'يامغۇر يېغىشقا باشلايدۇ.', 'ۋېلىسىپىتى بۇزۇلۇپ قالىدۇ.', 'كۇتۇپخانا تاقىلىدۇ.'],
+        ['ئۇ كۇتۇپخانىغا قانداق بارىدۇ؟', 'ئاپتوبۇستا', 'ۋېلىسىپىتتە', 'پىيادە'],
+        ['كىتاب كىم ئۈچۈن؟', 'سىڭلىسى ئۈچۈن', 'مۇئەللىمى ئۈچۈن', 'دوستى ئۈچۈن'],
+      ],
+    },
+    ar: {
+      title: 'يوم جمعة ممطر',
+      passage: 'يخطط يوسف للذهاب إلى المكتبة بدراجته يوم الجمعة. يبدأ المطر في اللحظة التي يفتح فيها الباب. يرتدي معطفه ويستقل الحافلة. في المكتبة يستعير كتابًا عن البحر لأخته الصغيرة.',
+      items: [
+        ['لماذا يغير يوسف خطته؟', 'يبدأ المطر.', 'تتعطل دراجته.', 'تغلق المكتبة.'],
+        ['كيف يذهب إلى المكتبة؟', 'بالحافلة', 'بالدراجة', 'سيرًا على الأقدام'],
+        ['لمن الكتاب؟', 'لأخته', 'لمعلمه', 'لصديقه'],
+      ],
+    },
+  },
+  {
+    en: {
+      title: 'The community garden',
+      passage: 'Although their first tomato plants did not survive, Leyla and her neighbours decided to try again. This time they asked a gardener for advice. He suggested watering the plants early in the morning. By August they had grown more tomatoes than they could eat, so they shared them with a nearby food bank.',
+      items: [
+        ['What did they do differently the second time?', 'They asked a gardener for advice.', 'They stopped growing tomatoes.', 'They bought tomatoes from a food bank.'],
+        ['When did the gardener suggest watering?', 'Early in the morning', 'At noon', 'Late at night'],
+        ['Why did they share the tomatoes?', 'They had more than they could eat.', 'The plants had died.', 'They wanted gardening advice.'],
+      ],
+    },
+    tr: {
+      title: 'Mahalle bahçesi',
+      passage: 'Leyla ve komşularının ilk domates fideleri kurudu, ama yeniden denemeye karar verdiler. Bu kez bir bahçıvana danıştılar. Bahçıvan bitkileri sabah erkenden sulamalarını önerdi. Ağustos geldiğinde yiyebileceklerinden fazla domates yetiştirmişlerdi. Domatesleri yakındaki bir gıda bankasıyla paylaştılar.',
+      items: [
+        ['İkinci seferde neyi farklı yaptılar?', 'Bir bahçıvana danıştılar.', 'Domates yetiştirmeyi bıraktılar.', 'Bir gıda bankasından domates aldılar.'],
+        ['Bahçıvan ne zaman sulamalarını önerdi?', 'Sabah erkenden', 'Öğle vakti', 'Gece geç saatte'],
+        ['Domatesleri neden paylaştılar?', 'Yiyebileceklerinden fazla domatesleri vardı.', 'Bitkiler kurumuştu.', 'Bahçecilik hakkında tavsiye almak istediler.'],
+      ],
+    },
+    ug: {
+      title: 'مەھەللە بېغى',
+      passage: 'لەيلا بىلەن قوشنىلىرىنىڭ دەسلەپكى پەمىدۇر كۆچەتلىرى قۇرۇپ كەتتى، لېكىن ئۇلار قايتا سىناشنى قارار قىلدى. بۇ قېتىم ئۇلار بىر باغۋەندىن مەسلىھەت سورىدى. باغۋەن كۆچەتلەرگە ئەتىگەندە بالدۇر سۇ قۇيۇشنى تەۋسىيە قىلدى. ئاۋغۇستقىچە ئۇلار ئۆزلىرى يېيەلەيدىغاندىنمۇ كۆپ پەمىدۇر ئۆستۈرۈپ، ئارتۇق پەمىدۇرلارنى يېقىن ئەتراپتىكى يېمەكلىك ياردەم مەركىزىگە بەردى.',
+      items: [
+        ['ئىككىنچى قېتىم ئۇلار نېمىنى باشقىچە قىلدى؟', 'بىر باغۋەندىن مەسلىھەت سورىدى.', 'پەمىدۇر ئۆستۈرۈشنى توختاتتى.', 'يېمەكلىك ياردەم مەركىزىدىن پەمىدۇر سېتىۋالدى.'],
+        ['باغۋەن قاچان سۇ قۇيۇشنى تەۋسىيە قىلدى؟', 'ئەتىگەندە بالدۇر', 'چۈشتە', 'كېچىدە كەچ'],
+        ['ئۇلار نېمە ئۈچۈن پەمىدۇرلارنى ھەمبەھرىلىدى؟', 'يېيەلەيدىغاندىنمۇ كۆپ پەمىدۇرى بار ئىدى.', 'كۆچەتلەر قۇرۇپ كەتكەن ئىدى.', 'باغۋەنچىلىك توغرىسىدا مەسلىھەت ئالماقچى ئىدى.'],
+      ],
+    },
+    ar: {
+      title: 'حديقة الحي',
+      passage: 'على الرغم من أن شتلات الطماطم الأولى ذبلت، قررت ليلى وجيرانها المحاولة من جديد. هذه المرة طلبوا نصيحة من بستاني. اقترح عليهم أن يسقوا النباتات في الصباح الباكر. بحلول أغسطس كانوا قد زرعوا طماطم أكثر مما يستطيعون أكله، فتبرعوا بالفائض لبنك طعام قريب.',
+      items: [
+        ['ماذا فعلوا بشكل مختلف في المرة الثانية؟', 'طلبوا نصيحة من بستاني.', 'توقفوا عن زراعة الطماطم.', 'اشتروا طماطم من بنك طعام.'],
+        ['متى اقترح البستاني أن يسقوا النباتات؟', 'في الصباح الباكر', 'عند الظهر', 'في وقت متأخر من الليل'],
+        ['لماذا تبرعوا ببعض الطماطم؟', 'كانت لديهم طماطم أكثر مما يستطيعون أكله.', 'كانت النباتات قد ذبلت.', 'أرادوا الحصول على نصائح عن البستنة.'],
+      ],
+    },
+  },
+  {
+    en: {
+      title: 'The blue scarf',
+      passage: 'Aylin is waiting for the bus when she notices a blue scarf on the bench. She asks the people at the stop if the scarf belongs to them. An older woman checks her bag and smiles. Aylin gives her the scarf, and they get on the bus together.',
+      items: [
+        ['What does Aylin find?', 'A blue scarf', 'A red umbrella', 'A green bag'],
+        ['Where does she find it?', 'On a bench', 'Under a seat on the bus', 'In a shop'],
+        ['Who takes the scarf?', 'An older woman', 'The bus driver', 'Aylin’s friend'],
+      ],
+    },
+    tr: {
+      title: 'Mavi atkı',
+      passage: 'Aylin otobüsü beklerken bankta mavi bir atkı görüyor. Duraktakilere atkının kime ait olduğunu soruyor. Yaşlı bir kadın çantasına bakıp gülümsüyor. Aylin atkıyı ona veriyor ve birlikte otobüse biniyorlar.',
+      items: [
+        ['Aylin ne buluyor?', 'Mavi bir atkı', 'Kırmızı bir şemsiye', 'Yeşil bir çanta'],
+        ['Onu nerede buluyor?', 'Bankta', 'Otobüsteki bir koltuğun altında', 'Bir dükkânda'],
+        ['Atkıyı kim alıyor?', 'Yaşlı bir kadın', 'Otobüs şoförü', 'Aylin’in arkadaşı'],
+      ],
+    },
+    ug: {
+      title: 'كۆك شارپا',
+      passage: 'ئايلىن ئاپتوبۇس ساقلاۋاتقاندا ئۇزۇن ئورۇندۇق ئۈستىدە بىر كۆك شارپىنى كۆرىدۇ. ئۇ بېكەتتىكى كىشىلەردىن شارپىنىڭ كىمگە تەۋە ئىكەنلىكىنى سورايدۇ. بىر ياشانغان ئايال سومكىسىنىڭ ئىچىگە قاراپ كۈلۈمسىرەيدۇ. ئايلىن شارپىنى ئۇنىڭغا بېرىدۇ، ئاندىن ئىككىسى بىللە ئاپتوبۇسقا چىقىدۇ.',
+      items: [
+        ['ئايلىن نېمە تاپىدۇ؟', 'بىر كۆك شارپا', 'بىر قىزىل كۈنلۈك', 'بىر يېشىل سومكا'],
+        ['ئۇ شارپىنى نەدىن تاپىدۇ؟', 'ئۇزۇن ئورۇندۇقنىڭ ئۈستىدىن', 'ئاپتوبۇستىكى بىر ئورۇندۇقنىڭ ئاستىدىن', 'بىر دۇكاندىن'],
+        ['شارپىنى كىم ئالىدۇ؟', 'بىر ياشانغان ئايال', 'ئاپتوبۇس شوپۇرى', 'ئايلىننىڭ دوستى'],
+      ],
+    },
+    ar: {
+      title: 'الوشاح الأزرق',
+      passage: 'تنتظر أيلين الحافلة حين تلاحظ وشاحًا أزرق على المقعد. تسأل الناس في المحطة لمن هذا الوشاح. تنظر امرأة مسنة داخل حقيبتها وتبتسم. تعطي أيلين الوشاح للمرأة، ثم تستقلان الحافلة معًا.',
+      items: [
+        ['ماذا تجد أيلين؟', 'وشاحًا أزرق', 'مظلة حمراء', 'حقيبة خضراء'],
+        ['أين تجده؟', 'على مقعد', 'تحت مقعد في الحافلة', 'في متجر'],
+        ['من يأخذ الوشاح؟', 'امرأة مسنة', 'سائق الحافلة', 'صديقة أيلين'],
+      ],
+    },
+  },
+  {
+    en: {
+      title: 'A birthday breakfast',
+      passage: 'Emir wants to surprise his father on his birthday. He wakes up before everyone else and makes toast. There is no jam, so he puts slices of apple on the toast. When his father comes into the kitchen, they sit down and eat together.',
+      items: [
+        ['Whose birthday is it?', 'Emir’s father’s', 'Emir’s sister’s', 'Emir’s friend’s'],
+        ['What is missing from the kitchen?', 'Jam', 'Bread', 'Apples'],
+        ['What does Emir put on the toast?', 'Slices of apple', 'Honey', 'Cheese'],
+      ],
+    },
+    tr: {
+      title: 'Doğum günü kahvaltısı',
+      passage: 'Emir, babasına doğum gününde sürpriz yapmak istiyor. Herkesten önce uyanıp ekmek kızartıyor. Reçel olmadığı için ekmeğin üzerine elma dilimleri koyuyor. Babası mutfağa gelince birlikte oturup kahvaltı ediyorlar.',
+      items: [
+        ['Kimin doğum günü?', 'Emir’in babasının', 'Emir’in kız kardeşinin', 'Emir’in arkadaşının'],
+        ['Mutfakta ne yok?', 'Reçel', 'Ekmek', 'Elma'],
+        ['Emir kızarmış ekmeğe ne koyuyor?', 'Elma dilimleri', 'Bal', 'Peynir'],
+      ],
+    },
+    ug: {
+      title: 'تۇغۇلغان كۈنلۈك ناشتا',
+      passage: 'ئېمىر دادىسىنى تۇغۇلغان كۈنىدە خۇشال قىلماقچى بولىدۇ. ئۇ ھەممىدىن بۇرۇن ئويغىنىپ، نان قىزىتىدۇ. مۇراببا بولمىغاچقا، ناننىڭ ئۈستىگە ئالما پارچىلىرىنى قويىدۇ. دادىسى ئاشخانىغا كىرگەندە، ئىككىسى ئولتۇرۇپ بىللە ناشتا قىلىدۇ.',
+      items: [
+        ['كىمنىڭ تۇغۇلغان كۈنى؟', 'ئېمىرنىڭ دادىسىنىڭ', 'ئېمىرنىڭ سىڭلىسىنىڭ', 'ئېمىرنىڭ دوستىنىڭ'],
+        ['ئاشخانىدا نېمە يوق؟', 'مۇراببا', 'نان', 'ئالما'],
+        ['ئېمىر قىزىغان ناننىڭ ئۈستىگە نېمە قويىدۇ؟', 'ئالما پارچىلىرى', 'ھەسەل', 'پىشلاق'],
+      ],
+    },
+    ar: {
+      title: 'فطور عيد الميلاد',
+      passage: 'يريد أمير أن يفاجئ أباه في عيد ميلاده. يستيقظ قبل الجميع ويحمص بعض الخبز. لا يوجد مربى، فيضع شرائح التفاح فوق الخبز المحمص. عندما يدخل أبوه المطبخ، يجلسان ويتناولان الفطور معًا.',
+      items: [
+        ['عيد ميلاد من يحتفلان به؟', 'أبي أمير', 'أخت أمير', 'صديق أمير'],
+        ['ما الذي لا يوجد في المطبخ؟', 'المربى', 'الخبز', 'التفاح'],
+        ['ماذا يضع أمير على الخبز المحمص؟', 'شرائح التفاح', 'العسل', 'الجبن'],
+      ],
+    },
+  },
+  {
+    en: {
+      title: 'The moon over the village',
+      passage: 'While visiting her grandmother, Selma sees a bright moon above the village. She tries to take a picture, but the moon looks tiny on her phone. Her grandmother suggests drawing what she sees. Selma adds the rooftops and the tall tree that she can see from the window.',
+      items: [
+        ['Who is Selma visiting?', 'Her grandmother', 'Her aunt', 'Her teacher'],
+        ['Why does she decide to draw the moon?', 'It looks tiny in the photo.', 'She lost her phone.', 'She cannot see it from the window.'],
+        ['What does she add to the drawing?', 'Rooftops and a tall tree', 'A lake and two boats', 'Cars and streetlights'],
+      ],
+    },
+    tr: {
+      title: 'Köyün üstündeki ay',
+      passage: 'Selma, büyükannesini ziyaret ederken köyün üstünde parlak bir ay görüyor. Fotoğraf çekmeye çalışıyor ama ay telefonunda küçücük görünüyor. Büyükannesi gördüklerini çizmesini öneriyor. Selma, pencereden gördüğü çatıları ve uzun ağacı da resme ekliyor.',
+      items: [
+        ['Selma kimi ziyaret ediyor?', 'Büyükannesini', 'Teyzesini', 'Öğretmenini'],
+        ['Neden ayı çizmeye karar veriyor?', 'Ay fotoğrafta küçücük görünüyor.', 'Telefonunu kaybetti.', 'Ayı pencereden göremiyor.'],
+        ['Resmine neler ekliyor?', 'Çatılar ve uzun bir ağaç', 'Bir göl ve iki tekne', 'Arabalar ve sokak lambaları'],
+      ],
+    },
+    ug: {
+      title: 'كەنت ئۈستىدىكى ئاي',
+      passage: 'سەلما مومىسىنى يوقلاپ بارغاندا، كەنت ئۈستىدە يورۇق ئاينى كۆرىدۇ. ئۇ ئاينى سۈرەتكە تارتماقچى بولىدۇ، ئەمما ئاي تېلېفوندىكى سۈرەتتە بەك كىچىك كۆرۈنىدۇ. مومىسى كۆرگەنلىرىنىڭ رەسىمىنى سىزىشنى تەۋسىيە قىلىدۇ. سەلما دېرىزىدىن كۆرۈنگەن ئۆگزىلەر بىلەن ئېگىز دەرەخنىمۇ رەسىمگە قوشىدۇ.',
+      items: [
+        ['سەلما كىمنى يوقلاپ بارىدۇ؟', 'مومىسىنى', 'ھاممىسىنى', 'مۇئەللىمىنى'],
+        ['ئۇ نېمە ئۈچۈن ئاينىڭ رەسىمىنى سىزىشنى قارار قىلىدۇ؟', 'ئاي سۈرەتتە بەك كىچىك كۆرۈنىدۇ.', 'تېلېفونىنى يوقىتىپ قويىدۇ.', 'ئاينى دېرىزىدىن كۆرەلمەيدۇ.'],
+        ['ئۇ رەسىمگە نېمىلەرنى قوشىدۇ؟', 'ئۆگزىلەر بىلەن بىر ئېگىز دەرەخنى', 'بىر كۆل بىلەن ئىككى كېمىنى', 'ماشىنىلار بىلەن كوچا چىراغلىرىنى'],
+      ],
+    },
+    ar: {
+      title: 'القمر فوق القرية',
+      passage: 'ترى سلمى قمرًا ساطعًا فوق القرية أثناء زيارتها لجدتها. تحاول التقاط صورة، لكن القمر يبدو صغيرًا جدًا على شاشة هاتفها. تقترح جدتها أن ترسم ما تراه. تضيف سلمى إلى رسمتها أسطح المنازل والشجرة الطويلة التي تراها من النافذة.',
+      items: [
+        ['من تزور سلمى؟', 'جدتها', 'خالتها', 'معلمتها'],
+        ['لماذا تقرر أن ترسم القمر؟', 'يبدو صغيرًا جدًا في الصورة.', 'أضاعت هاتفها.', 'لا تراه من النافذة.'],
+        ['ماذا تضيف إلى الرسم؟', 'أسطح المنازل وشجرة طويلة', 'بحيرة وقاربين', 'سيارات وأضواء الشارع'],
+      ],
+    },
+  },
+  {
+    en: {
+      title: 'The museum map',
+      passage: 'Two friends, Ada and Omar, visit a museum that used to be a train station. They want to see its oldest train, but the arrow on the map is hard to read. They ask a guide for help, and she tells them to follow the painted blue line on the floor. It leads them straight to the train.',
+      items: [
+        ['What was the museum building used for before?', 'As a train station', 'As a school', 'As a hospital'],
+        ['Why do they ask the guide for help?', 'The arrow is hard to read.', 'They have lost their tickets.', 'They cannot find the entrance.'],
+        ['How do they find the old train?', 'They follow a blue line.', 'They look out the window.', 'They take an elevator.'],
+      ],
+    },
+    tr: {
+      title: 'Müze haritası',
+      passage: 'Ada ve Ömer, eskiden tren istasyonu olan bir müzeyi geziyor. Müzedeki en eski treni görmek istiyorlar, ama haritadaki okun yönünü anlamakta zorlanıyorlar. Bir rehberden yardım istiyorlar. Rehber yerdeki mavi çizgiyi takip etmelerini söylüyor. Çizgi onları doğruca trene götürüyor.',
+      items: [
+        ['Müze binası eskiden ne olarak kullanılıyordu?', 'Tren istasyonu', 'Okul', 'Hastane'],
+        ['Rehberden neden yardım istiyorlar?', 'Haritadaki okun yönünü anlayamıyorlar.', 'Biletlerini kaybettiler.', 'Girişi bulamıyorlar.'],
+        ['Eski treni nasıl buluyorlar?', 'Mavi çizgiyi takip ediyorlar.', 'Pencereden bakıyorlar.', 'Asansöre biniyorlar.'],
+      ],
+    },
+    ug: {
+      title: 'مۇزېينىڭ خەرىتىسى',
+      passage: 'ئىككى دوست، ئادا بىلەن ئۆمەر، بۇرۇن پويىز ئىستانسىسى بولغان بىر مۇزېينى زىيارەت قىلىدۇ. ئۇلار مۇزېيدىكى ئەڭ كونا پويىزنى كۆرمەكچى، ئەمما خەرىتىدىكى يا ئوقىنىڭ يۆنىلىشىنى ئايرىيالمايدۇ. ئۇلار بىر يېتەكچىدىن ياردەم سورايدۇ. يېتەكچى ئۇلارغا پولغا سىزىلغان كۆك سىزىقنى بويلاپ مېڭىشنى ئېيتىدۇ. سىزىق ئۇلارنى بىۋاسىتە پويىزنىڭ يېنىغا باشلاپ بارىدۇ.',
+      items: [
+        ['مۇزېي بىناسى بۇرۇن نېمىگە ئىشلىتىلگەن؟', 'پويىز ئىستانسىسىغا', 'مەكتەپكە', 'دوختۇرخانىغا'],
+        ['ئۇلار نېمە ئۈچۈن يېتەكچىدىن ياردەم سورايدۇ؟', 'خەرىتىدىكى يا ئوقىنىڭ يۆنىلىشىنى ئايرىيالمايدۇ.', 'بېلەتلىرىنى يوقىتىپ قويىدۇ.', 'كىرىش ئېغىزىنى تاپالمايدۇ.'],
+        ['ئۇلار كونا پويىزنى قانداق تاپىدۇ؟', 'كۆك سىزىقنى بويلاپ ماڭىدۇ.', 'دېرىزىدىن قارايدۇ.', 'لىفىتقا چىقىدۇ.'],
+      ],
+    },
+    ar: {
+      title: 'خريطة المتحف',
+      passage: 'يزور الصديقان أدا وعمر متحفًا كان في السابق محطة قطار. يريدان رؤية أقدم قطار فيه، لكن يصعب عليهما معرفة الاتجاه الذي يشير إليه السهم على الخريطة. يطلبان المساعدة من مرشدة فتخبرهما أن يتبعا الخط الأزرق المرسوم على الأرض. يقودهما الخط مباشرة إلى القطار.',
+      items: [
+        ['فيم كان يُستخدم مبنى المتحف من قبل؟', 'محطة قطار', 'مدرسة', 'مستشفى'],
+        ['لماذا يطلبان المساعدة من المرشدة؟', 'لا يتضح لهما اتجاه السهم على الخريطة.', 'فقدا تذكرتيهما.', 'لا يجدان المدخل.'],
+        ['كيف يجدان القطار القديم؟', 'يتبعان خطًا أزرق.', 'ينظران من النافذة.', 'يستقلان المصعد.'],
+      ],
+    },
+  },
+  {
+    en: {
+      title: 'The fountain in the square',
+      passage: 'The fountain in the old square has been dry all winter. In spring, Hana helps her grandfather clear the leaves from its basin. They still cannot get the water to flow, so her grandfather calls the city office. A worker repairs a pipe. When water finally rises from the centre of the fountain, the people in the square stop to watch.',
+      items: [
+        ['What do Hana and her grandfather remove?', 'Leaves', 'Coins', 'Stones'],
+        ['Who repairs the pipe?', 'A city worker', 'Hana', 'Her grandfather'],
+        ['What do the people in the square stop to watch?', 'Water rising from the fountain', 'Leaves falling from a tree', 'A parade crossing the square'],
+      ],
+    },
+    tr: {
+      title: 'Meydandaki çeşme',
+      passage: 'Eski meydandaki fıskiye bütün kış kuru kalmıştı. İlkbaharda Hana, dedesine fıskiyenin havuzundaki yaprakları temizlemede yardım ediyor. Su yine akmayınca dedesi belediyeyi arıyor. Bir görevli boruyu onarıyor. Fıskiyenin ortasından nihayet su yükselince meydandakiler durup izliyor.',
+      items: [
+        ['Hana ve dedesi neyi temizliyor?', 'Yaprakları', 'Bozuk paraları', 'Taşları'],
+        ['Boruyu kim onarıyor?', 'Bir belediye görevlisi', 'Hana', 'Hana’nın dedesi'],
+        ['Meydandakiler neyi izlemek için duruyor?', 'Fıskiyeden yükselen suyu', 'Ağaçtan düşen yaprakları', 'Meydandan geçen bir korteji'],
+      ],
+    },
+    ug: {
+      title: 'مەيداندىكى سۇ پۈركۈگۈچ',
+      passage: 'كونا مەيداندىكى سۇ پۈركۈگۈچ قىش بويى قۇرۇق تۇرغان ئىدى. ئەتىيازدا ھانا بوۋىسىغا كۆلچەكتىكى يوپۇرماقلارنى تازىلاشقا ياردەم قىلىدۇ. سۇ يەنىلا ئاقمىغاچقا، بوۋىسى شەھەرلىك ئىدارىگە تېلېفون قىلىدۇ. بىر ئىشچى تۇرۇبىنى رېمونت قىلىدۇ. ئاخىرى سۇ پۈركۈگۈچنىڭ ئوتتۇرىسىدىن سۇ ئېتىلىپ چىققاندا، مەيداندىكى كىشىلەر توختاپ تاماشا قىلىدۇ.',
+      items: [
+        ['ھانا بىلەن بوۋىسى نېمىنى تازىلايدۇ؟', 'يوپۇرماقلارنى', 'تەڭگىلەرنى', 'تاشلارنى'],
+        ['تۇرۇبىنى كىم رېمونت قىلىدۇ؟', 'شەھەرلىك ئىدارىنىڭ بىر ئىشچىسى', 'ھانا', 'ھانانىڭ بوۋىسى'],
+        ['مەيداندىكى كىشىلەر نېمىنى كۆرۈش ئۈچۈن توختايدۇ؟', 'ئېتىلىپ چىقىۋاتقان سۇنى', 'دەرەختىن چۈشۈۋاتقان يوپۇرماقلارنى', 'مەيداندىن ئۆتۈۋاتقان پاراتنى'],
+      ],
+    },
+    ar: {
+      title: 'نافورة الساحة',
+      passage: 'ظلت النافورة في الساحة القديمة جافة طوال الشتاء. في الربيع تساعد هناء جدها في إزالة الأوراق من حوض النافورة. لا يتدفق الماء رغم ذلك، فيتصل جدها بالبلدية. يصلح أحد عمال البلدية أنبوبًا. وحين يرتفع الماء أخيرًا من وسط النافورة، يتوقف الناس في الساحة للمشاهدة.',
+      items: [
+        ['ماذا تزيل هناء مع جدها؟', 'الأوراق', 'القطع النقدية', 'الحجارة'],
+        ['من يصلح الأنبوب؟', 'أحد عمال البلدية', 'هناء', 'جدها'],
+        ['ماذا يتوقف الناس في الساحة لمشاهدته؟', 'الماء وهو يرتفع من النافورة', 'الأوراق وهي تسقط من الشجرة', 'موكب يعبر الساحة'],
+      ],
+    },
+  },
+];
+
+const multilingualStories = {
+  en: storiesByTopic.map(story => story.en),
+  tr: storiesByTopic.map(story => story.tr),
+  ug: storiesByTopic.map(story => story.ug),
+  ar: storiesByTopic.map(story => story.ar),
+};
+
+return { multilingualStories };
+})();
+
 const module_app_js = (() => {
-const { activityQuestion, languageQuestions, religionTopics, shuffle, speakingQuestions, speechLanguages, structuredLessonCount, stories, targetLanguages } = module_activities_js;
-const { lessons, units } = module_lessons_js;
 const { chooseLanguage, initialLanguage, languageOptions } = module_i18n_js;
+const { activityQuestion, languageQuestions, religionTopics, shuffle, speakingQuestions, speechLanguages, structuredLessonCount, targetLanguages } = module_activities_js;
+const { lessons, units } = module_lessons_js;
 const { countCompletedLessons, missionRewardGems, missionRewardXp, missionTargets, settleMissionRewards, spendPotion } = module_missions_js;
+const { parallelCourse, parallelQuestions, parallelTitle } = module_course_path_js;
+const { multilingualStories } = module_multilingual_stories_js;
 
 const storageKey = 'mahmud-lingo-v1';
 const themeKey = 'mahmud-lingo-theme';
@@ -3738,6 +4677,7 @@ let locale = initial.locale;
 let pendingLanguage;
 let feedbackAudio;
 let activeRecognition;
+let readSequence = 0;
 let view = 'learn';
 let session;
 let state = loadProgress();
@@ -3990,6 +4930,25 @@ function religionProgress() {
   return Math.min(religionTopics.length - 1, 1 + religionTopics.findLastIndex((_, index) => activityCount(`religion-${index}`) > 0));
 }
 
+function storyKey(code, index) {
+  return code === 'en' ? `stories-${index}` : `stories-${code}-${index}`;
+}
+
+function storyProgress(code) {
+  const stories = multilingualStories[code];
+  const completed = stories.findLastIndex((_, index) => activityCount(storyKey(code, index)) > 0);
+  return Math.min(stories.length - 1, completed + 1);
+}
+
+function parallelKey(code, index) {
+  return `course-${code}-${index}`;
+}
+
+function isParallelLessonOpen(code, index) {
+  return Boolean(parallelCourse[index]) && (index === 0 || activityCount(parallelKey(code, index)) > 0 ||
+    activityCount(parallelKey(code, index - 1)) > 0);
+}
+
 function mixedCards() {
   return activityCard({ id: 'mixed', title: t('mixedPractice'), icon: '◈', label: 'openActivity' }) +
     activityCard({ id: 'speaking', title: t('speaking'), icon: '◉', label: 'openActivity', disabled: !audioAvailable() || !speechRecognition });
@@ -3998,27 +4957,58 @@ function mixedCards() {
 function renderActivityView() {
   const code = targetLanguage();
   const index = locale.code === 'tr' ? 0 : 1;
+  const story = view === 'stories';
   const speaking = view === 'speaking';
   const enabled = audioAvailable() && Boolean(speechRecognition);
-  const topics = view === 'religion' ? religionTopics.slice(0, religionProgress() + 1) : stories;
+  const topics = story
+    ? multilingualStories[code].slice(0, storyProgress(code) + 1)
+    : religionTopics.slice(0, religionProgress() + 1);
   const contents = speaking
     ? activityLanguagePicker(code) + activityCard({
       id: 'speaking', title: targetLanguages[code], icon: '◉', disabled: !enabled,
     }) + (enabled ? '' : `<p class="panel">${tr('speechUnavailable')}</p>`)
-    : `<div class="path">${topics.map((entry, number) => activityCard({
-      id: `${view}-${number}`, title: entry.title[index], icon: view === 'religion' ? '☾' : '▤',
-      label: view === 'religion' ? (activityCount(`religion-${number}`) ? 'repeat' : 'openTopic') : 'readStory',
-    })).join('')}</div>`;
+    : (story ? activityLanguagePicker(code) : '') + `<div class="path">${topics.map((entry, number) => {
+      const completed = activityCount(story ? storyKey(code, number) : `religion-${number}`);
+      return activityCard({
+        id: `${view}-${number}`, title: story ? entry.title : entry.title[index], icon: completed ? '✓' : story ? '▤' : '☾',
+        label: completed ? 'repeat' : story ? 'readStory' : 'openTopic',
+      });
+    }).join('')}</div>`;
   const hint = { speaking: 'speakingHint', religion: 'religionHint', stories: 'storyHint' }[view];
   main.innerHTML = `<header class="page-header"><h1>${tr(view)}</h1><p>${tr(hint)}</p></header>${contents}`;
 }
 
 function courseActivities(code) {
   const count = activityCount(`round-${code}`);
-  const title = code === 'en' ? t('extraPractice') : `${targetLanguages[code]} · ${t('starterCourse')}`;
+  const title = t('extraPractice');
   const description = code === 'en' ? t('practiceDescription') :
     t(count < structuredLessonCount(code) ? 'practiceRound' : 'reviewCourse', { number: count + 1 });
-  return activityLanguagePicker(code) + activityCard({ id: 'round', title, description, icon: '✦', label: code === 'en' ? 'openActivity' : 'start' });
+  return activityLanguagePicker(code) + activityCard({ id: 'round', title, description, icon: '✦', label: 'openActivity' });
+}
+
+function renderParallelPath(code, practice) {
+  const current = parallelCourse.findIndex((_, index) => !activityCount(parallelKey(code, index)));
+  const cards = parallelCourse.map((_, index) => {
+    const done = activityCount(parallelKey(code, index)) > 0;
+    if (practice && !done) return '';
+    const open = isParallelLessonOpen(code, index);
+    const title = parallelTitle(index, locale.code);
+    const label = done ? 'repeat' : 'start';
+    return `<article class="step ${done ? 'done' : open ? 'current' : 'locked'}">
+      <div class="node" aria-hidden="true">${done ? '✓' : index + 1}</div>
+      <div class="step-copy"><h3>${html(title)}</h3></div>
+      ${open ? `<button type="button" data-activity="course-${index}" aria-label="${html(title)} · ${tr(label)}">${tr(label)}</button>`
+        : `<span class="lesson-lock" role="img" aria-label="${tr('locked')}">🔒</span>`}
+    </article>${!practice && index === current ? mixedCards() : ''}`;
+  });
+  const path = practice ? `<div class="path">${cards.join('') || `<p class="panel">${tr('emptyPractice')}</p>`}</div>`
+    : Array.from({ length: Math.ceil(cards.length / 4) }, (_, index) => `
+      <section class="unit" aria-labelledby="parallel-unit-${index}">
+        <header class="banner"><div><h2 id="parallel-unit-${index}">${tr('unit', { number: index + 1 })}</h2></div></header>
+        <div class="path">${cards.slice(index * 4, (index + 1) * 4).join('')}</div>
+      </section>`).join('');
+  main.innerHTML = `<header class="page-header"><h1>${practice ? tr('practice') : html(targetLanguages[code])}</h1></header>
+    ${practice ? activityLanguagePicker(code) : courseActivities(code)}${path}`;
 }
 
 function render() {
@@ -4030,7 +5020,9 @@ function render() {
     date.setDate(date.getDate() - offset);
     return Boolean(state.days[dayKey(date)]);
   }).filter(Boolean).length;
-  const completed = state.completed.length;
+  const code = targetLanguage();
+  const completed = code === 'en' ? state.completed.length : parallelCourse.filter((_, index) => activityCount(parallelKey(code, index))).length;
+  const totalLessons = code === 'en' ? lessons.length : parallelCourse.length;
   const avatar = Object.hasOwn(avatars, state.avatar) ? state.avatar : 'fox';
   const avatarIcon = avatars[avatar];
   const avatarName = tr(avatar);
@@ -4040,14 +5032,14 @@ function render() {
     <button type="button" class="profile-card" data-edit-avatar aria-haspopup="dialog" aria-label="${tr('changeAvatar')} · ${avatarName}">
       <span class="avatar-icon" aria-hidden="true">${avatarIcon}</span><span><strong>${tr('avatar')}</strong><small>${avatarName} · ${tr('change')}</small></span>
     </button>
-    <div class="course"><span aria-hidden="true">🇬🇧</span><div><strong>${tr('english')}</strong><small>${tr('basicEnglish')}</small></div></div>
+    <div class="course"><span aria-hidden="true">▦</span><div><strong>${html(targetLanguages[code])}</strong><small>${tr('courseProgress')}</small></div></div>
     <section class="panel"><span class="metric-icon" aria-hidden="true">⚡</span><h2>${tr('dailyGoal')}</h2>
     <p><strong>${todayXp} / ${dailyGoal} ${tr('points')}</strong></p>
     <progress value="${todayXp}" max="${dailyGoal}" aria-label="${tr('dailyXpGoal')}"></progress>
     <small>${todayXp >= dailyGoal ? tr('goalComplete') : tr('xpRule', { completion: completionXp, perAnswer: xpPerCorrectAnswer })}</small></section>
     <section class="panel"><h2>${tr('courseProgress')}</h2>
-    <p>${tr('lessonCount', { completed, total: lessons.length })}</p>
-    <progress value="${completed}" max="${lessons.length}" aria-label="${tr('completedLessons')}"></progress></section>
+    <p>${tr('lessonCount', { completed, total: totalLessons })}</p>
+    <progress value="${completed}" max="${totalLessons}" aria-label="${tr('completedLessons')}"></progress></section>
     <section class="panel streak"><span class="metric-icon" aria-hidden="true">🔥</span><div><h2>${tr('streakDays', { count: streakCount })}</h2><small>${tr('streakHint')}</small></div></section>`;
 
   if (view === 'missions') {
@@ -4058,8 +5050,8 @@ function render() {
   if (view === 'stats') {
     main.innerHTML = `<header class="page-header"><h1>${tr('stats')}</h1><p>${tr('progressSummary')}</p></header>
       <div class="stat-grid"><div class="panel"><strong>${totalXp}</strong><span>${tr('totalXp')}</span></div>
-      <div class="panel"><strong>${completed} / ${lessons.length}</strong><span>${tr('completedLessons')}</span>
-      <progress value="${completed}" max="${lessons.length}" aria-label="${tr('completedLessons')}"></progress></div>
+      <div class="panel"><strong>${completed} / ${totalLessons}</strong><span>${tr('completedLessons')}</span>
+      <progress value="${completed}" max="${totalLessons}" aria-label="${tr('completedLessons')}"></progress></div>
       <div class="panel"><strong>${streakCount}</strong><span>${tr('streak')}</span></div>
       <div class="panel"><strong>${activeDays} / 7</strong><span>${tr('lastSevenDays')}</span>
       <progress value="${activeDays}" max="7" aria-label="${tr('lastSevenDays')}"></progress></div></div>`;
@@ -4072,12 +5064,11 @@ function render() {
   }
 
   const practice = view === 'practice';
-  const code = targetLanguage();
-  const courseControls = practice ? '' : courseActivities(code);
-  if (!practice && code !== 'en') {
-    main.innerHTML = `<header class="page-header"><h1>${html(targetLanguages[code])}</h1></header>${courseControls}<div class="path">${mixedCards()}</div>`;
+  if (code !== 'en') {
+    renderParallelPath(code, practice);
     return;
   }
+  const courseControls = practice ? activityLanguagePicker(code) : courseActivities(code);
   const lessonHeading = practice ? 'h2' : 'h3';
   const current = activeLesson();
   const cards = lessons.map((lesson, index) => {
@@ -4125,7 +5116,6 @@ async function playFeedback(correct) {
     if (feedbackAudio.state !== 'running') await feedbackAudio.resume();
     if (!dialog.open || !feedbackSound.checked) return;
 
-    window.speechSynthesis?.cancel();
     const start = feedbackAudio.currentTime;
     const notes = correct ? [523.25, 659.25, 783.99] : [329.63, 220];
     notes.forEach((frequency, index) => {
@@ -4168,34 +5158,55 @@ function spokenText(value) {
     .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
 }
 
-function sayQuestion(question) {
-    const speech = new SpeechSynthesisUtterance(question.audio);
-    speech.lang = question.language ? speechLanguages[question.language] ?? question.language : speechLanguages.en;
-    const status = exercise.querySelector('#audio-status');
-    const showAudioError = () => {
-      if (!status) return;
-      status.hidden = false;
-      status.textContent = t('audioUnavailable');
+function stopReading() {
+  readSequence++;
+  if (window.speechSynthesis?.speaking || window.speechSynthesis?.pending) window.speechSynthesis.cancel();
+}
+
+function readAloud(text, language) {
+  const status = exercise.querySelector('#audio-status');
+  const showAudioError = () => {
+    status.hidden = false;
+    status.textContent = t('audioUnavailable');
+  };
+  status.hidden = true;
+  if (!audioAvailable()) {
+    showAudioError();
+    return;
+  }
+
+  const lang = speechLanguages[language] ?? language;
+  const voices = speechSynthesis.getVoices();
+  const matchesLanguage = voice => voice.lang.split(/[-_]/u)[0].toLowerCase() === language;
+  const matchesLocale = voice => voice.lang.toLowerCase() === lang.toLowerCase();
+  const matchingVoice = voices.find(voice => voice.localService && matchesLocale(voice))
+    ?? voices.find(voice => voice.localService && matchesLanguage(voice));
+  if (!matchingVoice && !Object.hasOwn(speechLanguages, language)) {
+    showAudioError();
+    return;
+  }
+
+  stopReading();
+  const sequence = readSequence;
+  const segments = typeof Intl.Segmenter === 'function'
+    ? Array.from(new Intl.Segmenter(language, { granularity: 'sentence' }).segment(text), part => part.segment.trim()).filter(Boolean)
+    : [text];
+  function speak(index) {
+    if (sequence !== readSequence || index >= segments.length) return;
+    const speech = new SpeechSynthesisUtterance(segments[index]);
+    speech.lang = lang;
+    if (matchingVoice) speech.voice = matchingVoice;
+    speech.onend = () => setTimeout(() => speak(index + 1), 0);
+    speech.onerror = () => {
+      if (sequence === readSequence) showAudioError();
     };
-    speech.onerror = event => {
-      if (!['canceled', 'interrupted'].includes(event.error)) showAudioError();
-    };
-    if (status) status.hidden = true;
-    if (question.language && !Object.hasOwn(speechLanguages, question.language)) {
-      const voices = speechSynthesis.getVoices();
-      const matchingVoice = voices.find(voice => voice.lang.split(/[-_]/u)[0].toLowerCase() === question.language);
-      if (!matchingVoice) {
-        showAudioError();
-        return;
-      }
-      speech.voice = matchingVoice;
-    }
-    speechSynthesis.cancel();
     try {
       speechSynthesis.speak(speech);
     } catch {
       showAudioError();
     }
+  }
+  speak(0);
 }
 
 function showSpeakingQuestion(question) {
@@ -4214,9 +5225,9 @@ function showSpeakingQuestion(question) {
   const record = exercise.querySelector('#speak');
   const listen = exercise.querySelector('#listen');
   const next = exercise.querySelector('#speech-next');
-  listen.addEventListener('click', () => sayQuestion(question));
+  listen.addEventListener('click', () => readAloud(question.audio, question.language));
   record.addEventListener('click', () => {
-    window.speechSynthesis.cancel();
+    stopReading();
     const recognition = new speechRecognition();
     recognition.lang = speechLanguages[question.language] ?? question.language;
     recognition.maxAlternatives = 3;
@@ -4279,12 +5290,16 @@ function showQuestion() {
   const localizedQuestion = question.plain ? {
     choices: question.choices, answer: question.answer, answerLang: question.language,
   } : locale.question(question);
+  const instruction = question.instruction ?? (session.activity === 'round' && targetLanguage() !== 'en' ? 'writeInTarget' : null);
   exercise.innerHTML = `
     ${session.previousResult && session.index === 0 ? `<p role="status">${session.previousResult}</p>` : ''}
     <p class="exercise-label">${html(session.title)}</p>
-    ${session.activity === 'round' && targetLanguage() !== 'en' ? `<p>${tr('writeInTarget')}</p>` : ''}
+    ${instruction ? `<p>${tr(instruction)}</p>` : ''}
     <h2 id="lesson-title" tabindex="-1">${questionPrompt(question)}</h2>
+    ${question.clue ? `<p><bdi lang="${question.clueLanguage}">${html(question.clue)}</bdi></p>` : ''}
     ${session.passage ? `<p class="reading-passage" lang="${session.passageLanguage}" dir="auto">${html(session.passage)}</p>` : ''}
+    ${session.story ? `<button class="audio" type="button" id="read-story">🔊 ${tr('readAloud')}</button>
+      <p id="audio-status" role="status" hidden></p>` : ''}
     <form>
       <fieldset><legend class="sr-only">${tr('chooseAnswer')}</legend>
         ${localizedQuestion.choices.map((choice, index) => `<label class="choice"><input type="radio" name="answer" value="${index}" required> <bdi lang="${localizedQuestion.answerLang}">${html(choice)}</bdi></label>`).join('')}</fieldset>
@@ -4292,6 +5307,7 @@ function showQuestion() {
       <button type="submit" class="primary">${tr(session.unit == null ? 'check' : 'submitAnswer')}</button>
     </form>`;
 
+  exercise.querySelector('#read-story')?.addEventListener('click', () => readAloud(session.passage, session.passageLanguage));
   const form = exercise.querySelector('form');
   let checked = false;
   form.addEventListener('submit', event => {
@@ -4308,6 +5324,7 @@ function showQuestion() {
       exercise.querySelector('#answer')?.focus();
       return;
     }
+    if (session.story) stopReading();
     const chosen = question.choices ? question.choices[Number(answer)] : answer;
     const correct = normalize(chosen ?? '') === normalize(question.answer);
     if (correct) session.correct++;
@@ -4368,6 +5385,14 @@ function finishTest() {
   exercise.querySelector('h2').focus();
 }
 
+function nextLessonActivity({ activity, story, activityIndex }) {
+  const next = activityIndex + 1;
+  if (story) return next < multilingualStories[story].length ? `stories-${next}` : null;
+  if (activity?.startsWith('religion-')) return next < religionTopics.length ? `religion-${next}` : null;
+  if (activity?.startsWith('course-')) return next < parallelCourse.length ? `course-${next}` : 'round';
+  return ['round', 'mixed', 'speaking'].includes(activity) ? activity : null;
+}
+
 function finishLesson() {
   protectStreak();
   const { lesson, correct, questions } = session;
@@ -4406,10 +5431,7 @@ function finishLesson() {
     startActivity('round', result);
     return;
   }
-  const nextReligion = session.activity?.startsWith('religion-')
-    ? Number(session.activity.split('-')[1]) + 1 : religionTopics.length;
-  const nextActivity = nextReligion < religionTopics.length ? `religion-${nextReligion}` :
-    ['round', 'mixed', 'speaking'].includes(session.activity) ? session.activity : null;
+  const nextActivity = nextLessonActivity(session);
   const nextLessons = view === 'learn' && !session.activity ? lessons.slice(lesson + 1, lesson + 1 + nextLessonCount)
     .map((next, offset) => ({ ...next, index: lesson + 1 + offset }))
     .filter(next => isLessonOpen(next.index))
@@ -4434,7 +5456,7 @@ function finishLesson() {
         <strong>${courseText(next.title)}</strong><span>${state.completed.includes(next.index) ? `${tr('repeat')} · ` : ''}${tr('difficulty', { level: next.difficulty })}</span>
       </button>`).join('')}</div>` : ''}
     <div class="result-actions"><button class="quiet avatar-close" type="button" data-finish-close>${tr('close')}</button>
-    ${nextActivity ? `<button class="primary" type="button" data-next-activity="${nextActivity}">${tr('nextRound')}</button>` : ''}</div></div>`;
+    ${nextActivity ? `<button class="primary" type="button" data-next-activity="${nextActivity}">${tr(session.story ? 'nextStory' : 'nextRound')}</button>` : ''}</div></div>`;
   exercise.querySelector('h2').focus();
   render();
 }
@@ -4490,8 +5512,8 @@ function startLesson(lesson) {
 }
 
 function startActivity(activity, previousResult) {
+  const code = targetLanguage();
   if (['round', 'mixed', 'speaking'].includes(activity)) {
-    const code = targetLanguage();
     if (activity === 'speaking' && (!audioAvailable() || !speechRecognition)) return;
     const activityKey = `${activity}-${code}`;
     const count = activityCount(activityKey);
@@ -4505,17 +5527,26 @@ function startActivity(activity, previousResult) {
   }
 
   const [kind, number] = activity.split('-');
-  const story = kind === 'stories';
-  const entry = (story ? stories : religionTopics)[Number(number)];
-  if (!entry || (!story && Number(number) > religionProgress())) return;
+  const activityIndex = Number(number);
+  if (kind === 'course') {
+    if (code === 'en' || !isParallelLessonOpen(code, activityIndex)) return;
+    startSession({
+      activity, activityIndex, activityKey: parallelKey(code, activityIndex),
+      title: parallelTitle(activityIndex, locale.code), questions: parallelQuestions(activityIndex, code, locale.code),
+    });
+    return;
+  }
+  const story = kind === 'stories' ? code : null;
+  const entry = (story ? multilingualStories[story] : religionTopics)[activityIndex];
+  if (!entry || activityIndex > (story ? storyProgress(story) : religionProgress())) return;
   const index = locale.code === 'tr' ? 0 : 1;
-  const language = story || index === 1 ? 'en' : 'tr';
+  const language = story ?? (index === 1 ? 'en' : 'tr');
   const text = value => Array.isArray(value) ? value[index] : value;
   const questions = entry.items.map(([prompt, answer, ...alternatives]) =>
     activityQuestion(text(prompt), text(answer), alternatives.map(text), language));
   startSession({
-    activity, activityKey: activity, title: text(entry.title), questions,
-    passage: text(entry.passage), passageLanguage: language,
+    activity, activityIndex, story, activityKey: story ? storyKey(story, activityIndex) : activity,
+    title: text(entry.title), questions, passage: text(entry.passage), passageLanguage: language,
   });
 }
 
@@ -4574,7 +5605,7 @@ document.querySelector('#close').addEventListener('click', () => dialog.close())
 dialog.addEventListener('close', () => {
   if (dialog.open) return;
   stopRecognition();
-  window.speechSynthesis?.cancel();
+  stopReading();
   const selector = session.activity
     ? `[data-activity="${session.activity}"]`
     : session.jumpUnit != null
@@ -4599,8 +5630,10 @@ backToTop.addEventListener('click', () => {
 });
 document.querySelector('#go-to-lesson').addEventListener('click', () => {
   if (view !== 'learn') setView('learn');
-  const next = activeLesson();
-  const selector = targetLanguage() !== 'en' || next < 0 ? '[data-activity="round"]' : `[data-lesson="${next}"]`;
+  const code = targetLanguage();
+  const next = code === 'en' ? activeLesson() : parallelCourse.findIndex((_, index) => !activityCount(parallelKey(code, index)));
+  const selector = next < 0 ? '[data-activity="round"]'
+    : code === 'en' ? `[data-lesson="${next}"]` : `[data-activity="course-${next}"]`;
   const target = main.querySelector(selector);
   if (!target) return;
   target.focus({ preventScroll: true });
@@ -4616,11 +5649,12 @@ function renderLanguages() {
   const localizedNames = new Intl.DisplayNames([locale.code], { type: 'language' });
   const matches = languages.filter(({ code, name, englishName }) =>
     [code, name, englishName, localizedNames.of(code)].some(value => searchKey(value).includes(query)));
-  languageList.innerHTML = matches.map(({ code, name }) => `
+  languageList.innerHTML = matches.map(({ code, name, englishName, bundled }) => `
     <li><button type="button" data-language="${code}" aria-pressed="${code === locale.code}">
       <span><bdi lang="${code}">${html(name)}</bdi>
-      ${name !== localizedNames.of(code) ? `<small>${html(localizedNames.of(code))}</small>` : ''}</span>
-      ${code === locale.code ? `<small>${tr('languageCurrent')}</small>` : ''}
+      ${name !== englishName ? `<small lang="en">${html(englishName)}</small>` : ''}</span>
+      ${code === locale.code ? `<small>${tr('languageCurrent')}</small>` :
+        bundled ? '' : `<small>${tr('languageBrowser')}</small>`}
     </button></li>`).join('') || `<li class="language-empty">${tr('languageEmpty')}</li>`;
 }
 
