@@ -2,7 +2,9 @@
 <html lang="en" data-theme="islamic">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="app-icon-192.png">
 <meta name="theme-color" content="#092923">
 <script>
   const sharedTheme = new URLSearchParams(location.search).get('theme');
@@ -27,12 +29,11 @@
     <nav aria-label="Main menu" data-i18n-label="mainMenu">
       <button data-view="learn" aria-current="page"><span aria-hidden="true">▦</span> <span data-i18n="learn">Learn</span></button>
       <button data-view="practice"><span aria-hidden="true">↻</span> <span data-i18n="practice">Practice</span></button>
-      <button data-view="listening"><span aria-hidden="true">♫</span> <span data-i18n="listening">Listening</span></button>
       <button data-view="stories"><span aria-hidden="true">▤</span> <span data-i18n="stories">Stories</span></button>
       <button data-view="stats"><span aria-hidden="true">▥</span> <span data-i18n="stats">My progress</span></button>
       <button data-view="missions"><span aria-hidden="true">◆</span> <span data-i18n="missions">Missions</span></button>
       <button data-view="religion"><span aria-hidden="true">☾</span> <span data-i18n="religion">Religion</span></button>
-      <button data-view="conversation"><span aria-hidden="true">▣</span> <span data-i18n="conversation">Conversation</span></button>
+      <button data-view="speaking"><span aria-hidden="true">◉</span> <span data-i18n="speaking">Speaking</span></button>
     </nav>
     <button id="interface-language" class="language-trigger" type="button" aria-haspopup="dialog">
       <span lang="en" dir="ltr">Interface language</span>
@@ -67,29 +68,20 @@
     <div id="exercise"></div>
   </div>
 </dialog>
-<dialog id="conversation" aria-labelledby="call-title">
-  <div class="call-header">
-    <h2 id="call-title" tabindex="-1"></h2>
-    <button class="call-end" type="button" data-hang-up data-i18n="callEnd">End call</button>
-  </div>
-  <div class="call-screen"></div>
-  <p class="call-prompt" lang="en" aria-live="polite"></p>
-  <button class="audio" type="button" data-replay data-i18n="listen">Listen</button>
-  <details><summary data-i18n="callExample">Example answer</summary><p class="call-example" lang="en"></p></details>
-  <form>
-    <label for="call-reply" data-i18n="yourAnswer">Your answer</label>
-    <input id="call-reply" lang="en" type="text" autocomplete="off" required>
-    <div class="call-actions">
-      <button class="audio" type="button" data-mic data-i18n="callMic">Microphone</button>
-      <button class="primary" type="submit" data-i18n="callSend">Send</button>
-    </div>
-  </form>
-  <p role="status"></p>
-</dialog>
 <dialog id="avatar-dialog" aria-labelledby="avatar-heading">
   <h2 id="avatar-heading" data-i18n="chooseAvatar">Choose your avatar</h2>
   <div id="avatar-options" class="avatar-options"></div>
   <form method="dialog"><button class="quiet avatar-close" data-i18n="close">Close</button></form>
+</dialog>
+<dialog id="placement-dialog" aria-labelledby="placement-title">
+  <h2 id="placement-title" data-i18n="placementTitle">How much English do you know?</h2>
+  <div class="placement-options">
+    <button type="button" data-english-level="0" data-i18n="placementBeginner">Very little</button>
+    <button type="button" data-english-level="1" data-i18n="placementBasic">A little</button>
+    <button type="button" data-english-level="2" data-i18n="placementIntermediate">A fair amount</button>
+    <button type="button" data-english-level="3" data-i18n="placementAdvanced">A lot</button>
+    <button type="button" data-english-level="4" data-i18n="placementFluent">I know it all</button>
+  </div>
 </dialog>
 <dialog id="language-dialog" aria-labelledby="language-title">
   <div class="language-header">

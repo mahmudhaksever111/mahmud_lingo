@@ -1,31 +1,64 @@
 import { lessons } from './lessons.js';
+import { languageOptions } from './i18n.js';
+import { extraReligionTopics } from './religion-topics.js';
+import { numberClues, starterVocabulary, topicClues, topicVocabulary } from './starter-languages.js';
 
-export const targetLanguages = { en: 'English', es: 'Español', fr: 'Français', de: 'Deutsch', ar: 'العربية' };
-export const speechLanguages = { en: 'en-GB', es: 'es-ES', fr: 'fr-FR', de: 'de-DE', ar: 'ar-SA' };
+export const targetLanguages = Object.fromEntries(languageOptions().map(({ code, name }) => [code, name]));
+export const speechLanguages = { en: 'en-GB', ar: 'ar-SA', tr: 'tr-TR' };
 
 const phrases = [
-  ['Hi', 'Hola', 'Salut', 'Hallo', 'مرحبًا'],
-  ['Good morning', 'Buenos días', 'Bonjour', 'Guten Morgen', 'صباح الخير'],
-  ['Good night', 'Buenas noches', 'Bonne nuit', 'Gute Nacht', 'تصبح على خير'],
-  ['Thank you', 'Gracias', 'Merci', 'Danke', 'شكرًا'],
-  ['See you tomorrow', 'Hasta mañana', 'À demain', 'Bis morgen', 'إلى الغد'],
-  ['I would like some water.', 'Quisiera un poco de agua.', 'Je voudrais de l’eau.', 'Ich hätte gern etwas Wasser.', 'أريد بعض الماء.'],
-  ['Where is the station?', '¿Dónde está la estación?', 'Où est la gare ?', 'Wo ist der Bahnhof?', 'أين المحطة؟'],
-  ['How much does it cost?', '¿Cuánto cuesta?', 'Combien ça coûte ?', 'Wie viel kostet das?', 'كم سعره؟'],
-  ['I need a ticket.', 'Necesito un billete.', 'J’ai besoin d’un billet.', 'Ich brauche eine Fahrkarte.', 'أحتاج إلى تذكرة.'],
-  ['Could you help me?', '¿Podría ayudarme?', 'Pourriez-vous m’aider ?', 'Könnten Sie mir helfen?', 'هل يمكنك مساعدتي؟'],
-  ['We are going to the market.', 'Vamos al mercado.', 'Nous allons au marché.', 'Wir gehen zum Markt.', 'سنذهب إلى السوق.'],
-  ['The shop is closed today.', 'La tienda está cerrada hoy.', 'Le magasin est fermé aujourd’hui.', 'Das Geschäft ist heute geschlossen.', 'المتجر مغلق اليوم.'],
-  ['Yesterday I bought some bread.', 'Ayer compré pan.', 'Hier, j’ai acheté du pain.', 'Gestern habe ich Brot gekauft.', 'اشتريت بعض الخبز أمس.'],
-  ['Can we meet at noon?', '¿Podemos quedar al mediodía?', 'Pouvons-nous nous retrouver à midi ?', 'Können wir uns mittags treffen?', 'هل يمكننا أن نلتقي عند الظهر؟'],
-  ['I will come back on Friday.', 'Volveré el viernes.', 'Je reviendrai vendredi.', 'Ich komme am Freitag zurück.', 'سأعود يوم الجمعة.'],
+  ['Hi', 'مرحبًا'],
+  ['Good morning', 'صباح الخير'],
+  ['Good night', 'تصبح على خير'],
+  ['Thank you', 'شكرًا'],
+  ['See you tomorrow', 'إلى الغد'],
+  ['I would like some water.', 'أريد بعض الماء.'],
+  ['Where is the station?', 'أين المحطة؟'],
+  ['How much does it cost?', 'كم سعره؟'],
+  ['I need a ticket.', 'أحتاج إلى تذكرة.'],
+  ['Could you help me?', 'هل يمكنك مساعدتي؟'],
+  ['We are going to the market.', 'سنذهب إلى السوق.'],
+  ['The shop is closed today.', 'المتجر مغلق اليوم.'],
+  ['Yesterday I bought some bread.', 'اشتريت بعض الخبز أمس.'],
+  ['Can we meet at noon?', 'هل يمكننا أن نلتقي عند الظهر؟'],
+  ['I will come back on Friday.', 'سأعود يوم الجمعة.'],
+  ["I am looking for the library.", "أبحث عن المكتبة."],
+  ["Turn left at the corner.", "انعطف يسارًا عند الزاوية."],
+  ["Is it far from here?", "هل هو بعيد من هنا؟"],
+  ["The museum is next to the park.", "المتحف بجوار الحديقة."],
+  ["We can walk there.", "يمكننا الذهاب إلى هناك سيرًا على الأقدام."],
+  ["I like reading books.", "أحب قراءة الكتب."],
+  ["She plays the guitar.", "هي تعزف على الغيتار."],
+  ["They swim on Saturdays.", "يسبحون أيام السبت."],
+  ["What do you do on weekends?", "ماذا تفعل في عطلة نهاية الأسبوع؟"],
+  ["My friends and I play football.", "ألعب كرة القدم مع أصدقائي."],
 ];
 
 const turkishPhrases = [
   'Selam', 'Günaydın', 'İyi geceler', 'Teşekkür ederim', 'Yarın görüşürüz',
   'Biraz su istiyorum.', 'İstasyon nerede?', 'Ne kadar?', 'Bir bilete ihtiyacım var.', 'Bana yardım edebilir misiniz?',
   'Pazara gidiyoruz.', 'Dükkân bugün kapalı.', 'Dün biraz ekmek aldım.', 'Öğlen buluşabilir miyiz?', 'Cuma günü geri döneceğim.',
+  "Kütüphaneyi arıyorum.",
+  "Köşeden sola dön.",
+  "Buradan uzak mı?",
+  "Müze parkın yanında.",
+  "Oraya yürüyerek gidebiliriz.",
+  "Kitap okumayı severim.",
+  "O gitar çalıyor.",
+  "Cumartesi günleri yüzerler.",
+  "Hafta sonları ne yaparsın?",
+  "Arkadaşlarımla futbol oynarız.",
 ];
+
+const phrasesPerLesson = 5;
+export function starterLessonCount(code) {
+  const vocabularySize = starterVocabulary[code]?.length ?? phrases.length;
+  return (vocabularySize + topicVocabulary[code].length) / phrasesPerLesson;
+}
+
+export function structuredLessonCount(code) {
+  return starterLessonCount(code) * 3;
+}
 
 export const religionTopics = [
   {
@@ -55,6 +88,7 @@ export const religionTopics = [
       [['Kâbe hangi şehirdedir?', 'Which city is the Kaaba in?'], ['Mekke', 'Mecca'], ['Kahire', 'Cairo'], ['İstanbul', 'Istanbul']],
     ],
   },
+  ...extraReligionTopics,
 ];
 
 export const stories = [
@@ -121,25 +155,50 @@ function grammarQuestions(level) {
   });
 }
 
-export function languageQuestions(code, listening, prompt, level = 0, promptLanguage = 'en') {
+export function languageQuestions(code, level = 0, promptLanguage = 'en') {
   if (code === 'en') {
     const available = lessons.filter(lesson => lesson.difficulty <= Math.min(20, 4 + level * 4));
     const pool = available.flatMap(lesson => lesson.questions);
-    if (listening) {
-      const audio = [...new Set(pool.map(question => question.audio).filter(Boolean))];
-      return shuffle(audio).slice(0, 6).map(answer => activityQuestion(prompt, answer, null, code, { audio: answer, promptLanguage }));
-    }
     return shuffle([...shuffle(pool).slice(0, 4), ...grammarQuestions(level)]);
   }
 
-  const column = Object.keys(targetLanguages).indexOf(code);
-  const start = level * 5;
-  const current = level < 3 ? phrases.slice(start, start + 5) : phrases;
-  return shuffle(current).slice(0, 5).map(row => {
-    const alternatives = shuffle(current.filter(other => other !== row)).slice(0, 2).map(other => other[column]);
-    const clueLanguage = promptLanguage === 'tr' ? 'tr' : 'en';
-    const clue = clueLanguage === 'tr' ? turkishPhrases[phrases.indexOf(row)] : row[0];
-    return activityQuestion(listening ? prompt : clue, row[column], alternatives, code,
-      listening ? { audio: row[column], promptLanguage } : { promptLanguage: clueLanguage });
+  const clueLanguage = promptLanguage === 'tr' && code !== 'tr' ? 'tr' : 'en';
+  const clues = clueLanguage === 'tr' ? turkishPhrases : phrases.map(row => row[0]);
+  const words = starterVocabulary[code];
+  const basicEntries = words
+    ? words.map((answer, index) => [answer, index < phrasesPerLesson
+      ? clues[index] : numberClues[clueLanguage][index - phrasesPerLesson]])
+    : phrases.map(([, arabic], index) => [arabic, clues[index]]);
+  const entries = [...basicEntries, ...topicVocabulary[code].map((answer, index) => [answer, topicClues[clueLanguage][index]])];
+  const lessonCount = starterLessonCount(code);
+  const structured = level < structuredLessonCount(code);
+  const topic = level % lessonCount;
+  const start = topic * phrasesPerLesson;
+  const current = structured ? entries.slice(start, start + phrasesPerLesson) : entries;
+  const pass = Math.floor(level / lessonCount);
+  return shuffle(current).slice(0, phrasesPerLesson).map((entry, index) => {
+    const reverse = (structured ? pass === 1 || (pass === 2 && index % 2 === 1) : level % 2 === 1);
+    const answerIndex = reverse ? 1 : 0;
+    const alternatives = shuffle(current.filter(other => other !== entry)).slice(0, 2)
+      .map(other => other[answerIndex]);
+    return activityQuestion(
+      entry[1 - answerIndex],
+      entry[answerIndex],
+      alternatives,
+      reverse ? clueLanguage : code,
+      { promptLanguage: reverse ? code : clueLanguage },
+    );
   });
+}
+
+
+const speakingSentences = {
+  tr: ['Merhaba, nasılsın?', 'Bir bardak su istiyorum.', 'Kütüphane nerede?', 'Yarın görüşürüz.', 'Kitap okumayı severim.', 'Bana yardım eder misin?'],
+  en: ['Hello, how are you?', 'I would like a glass of water.', 'Where is the library?', 'See you tomorrow.', 'I like reading books.', 'Can you help me?'],
+  ug: ['ياخشىمۇسىز؟', 'بىر ئىستاكان سۇ ئىچكۈم بار.', 'كۇتۇپخانا قەيەردە؟', 'ئەتە كۆرۈشەيلى.', 'مەن كىتاب ئوقۇشنى ياخشى كۆرىمەن.', 'ماڭا ياردەم قىلالامسىز؟'],
+  ar: ['مرحبًا، كيف حالك؟', 'أريد كوبًا من الماء.', 'أين المكتبة؟', 'أراك غدًا.', 'أحب قراءة الكتب.', 'هل يمكنك مساعدتي؟'],
+};
+
+export function speakingQuestions(code) {
+  return shuffle(speakingSentences[code]).slice(0, 4).map(answer => ({ answer, audio: answer, language: code }));
 }

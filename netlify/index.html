@@ -2,7 +2,7 @@
 <html lang="en" data-theme="islamic">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#092923">
 <script>
   const sharedTheme = new URLSearchParams(location.search).get('theme');
@@ -415,191 +415,21 @@ body{padding-bottom:72px}
 .step:has([data-activity]){margin-block-end:12px}
 .reading-passage{padding:14px 16px;margin-block:12px;border:1px solid var(--line);border-radius:12px;background:var(--subtle);font-size:1.125rem;line-height:1.55}
 
-.call-partners{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px}
-.call-card{text-align:center}
-.call-card .primary{min-height:44px;margin-block-start:8px}
-.call-portrait{--skin:#dca67e;--hair:#303454;--shirt:#548ec3;--portrait:#c3e4f4;position:relative;isolation:isolate;width:144px;height:144px;margin-inline:auto;border-radius:24% 24% 30% 30%;overflow:hidden;background:var(--portrait)}
-.call-portrait.nova{--skin:#e2a97e;--hair:#4d526f;--shirt:#d37490;--portrait:#f4d2df}
-.call-portrait.deniz{--skin:#aa6c48;--hair:#34251f;--shirt:#3b9c86;--portrait:#b4e4d1}
-.call-body{position:absolute;inset:103px 17px -18px;border-radius:36px 36px 0 0;background:var(--shirt)}
-.call-hair{position:absolute;inset:20px 29px 44px;border-radius:42% 52% 34% 34%;background:var(--hair)}
-.nova .call-hair{inset:15px 26px 27px;border-radius:46% 52% 25% 24%;transform:rotate(-7deg)}
-.deniz .call-hair{inset:14px 30px 53px;border-radius:45% 55% 38% 40%;transform:rotate(9deg)}
-.call-face{position:absolute;inset:38px 39px 37px;border-radius:44% 44% 50% 50%;background:var(--skin)}
-.call-face i{position:absolute;inset:27px auto auto 14px;width:7px;height:9px;border-radius:50%;background:#241e30;box-shadow:27px 0 #241e30}
-.call-face b{position:absolute;inset:45px auto auto 25px;width:15px;height:7px;border-block-end:3px solid #663b38;border-radius:50%}
-#conversation{width:min(95vw,520px);max-height:92vh;overflow:auto;padding:18px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:20px}
-#conversation::backdrop{background:#142231b3}
-.call-header,.call-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.call-screen{display:grid;place-items:center;min-height:200px;margin-block:14px;border-radius:16px;background:var(--subtle)}
-.call-screen .call-portrait{animation:call-entrance .35s ease-out}
-.call-end{background:#ac3e51;color:white;border:0;border-radius:10px;padding:10px 14px;min-height:44px}
-.call-prompt{font-size:1.2rem;font-weight:700}
-#conversation details,#conversation form{margin-block:12px}
-#call-reply{display:block;width:100%;margin-block:6px 10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
-@keyframes call-entrance{from{transform:translateY(8px);opacity:.3}to{transform:translateY(0);opacity:1}}
-@media(prefers-reduced-motion:reduce){.call-screen .call-portrait{animation:none}}
+.placement-options{display:grid;gap:8px;margin-block-start:14px}
+.placement-options button{min-height:42px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;text-align:start;color:var(--ink);background:var(--subtle)}
+.placement-options button:hover{background:var(--selected)}
+#speech-feedback{min-height:1.5em;margin-block:12px}
+#exercise [hidden]{display:none}
+@media(max-width:630px){
+  .layout{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+  .sidebar nav{position:fixed;z-index:3;inset:auto 0 0;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card)}
+  .sidebar nav button{min-height:43px;padding:2px;font-size:.75rem;overflow-wrap:anywhere}
+  .sidebar nav button span[aria-hidden]{display:block;margin:0}
+  .page-shortcuts{bottom:calc(106px + env(safe-area-inset-bottom))}
+}
 
 </style>
 <script type="module">
-const module_conversation_js = (() => {
-const partners = {
-  nova: {
-    name: 'Nova', topic: 'callCafe',
-    lines: [
-      ['Hi! Welcome to my café. What would you like to drink?', 'I’d like some tea, please.'],
-      ['Would you like something to eat with that?', 'Yes, a sandwich, please.'],
-      ['Will you have it here or take it with you?', 'I’ll have it here, thanks.'],
-    ],
-    farewell: 'Thanks for stopping by my café. See you next time!',
-  },
-  deniz: {
-    name: 'Deniz', topic: 'callTravel',
-    lines: [
-      ['Hey! I’m planning a trip. Where would you like to go?', 'I’d like to go to London.'],
-      ['How would you like to get there?', 'I’d like to go by train.'],
-      ['What would you do on your first day?', 'I’d visit a museum.'],
-    ],
-    farewell: 'That was fun. Have a great trip!',
-  },
-  sam: {
-    name: 'Sam', topic: 'callHobbies',
-    lines: [
-      ['Hello! What do you like doing in your free time?', 'I like reading books.'],
-      ['Who do you usually spend your weekends with?', 'I usually spend them with my friends.'],
-      ['What are you going to do next weekend?', 'I’m going to play football.'],
-    ],
-    farewell: 'Thanks for chatting. Enjoy your weekend!',
-  },
-};
-
-function portrait(id) {
-  return `<div class="call-portrait ${id}" aria-hidden="true"><div class="call-body"></div><div class="call-hair"></div><div class="call-face"><i></i><b></b></div></div>`;
-}
-
-function setupConversation(main, tr) {
-  const dialog = document.querySelector('#conversation');
-  const stage = dialog.querySelector('.call-screen');
-  const heading = dialog.querySelector('h2');
-  const prompt = dialog.querySelector('.call-prompt');
-  const hint = dialog.querySelector('.call-example');
-  const form = dialog.querySelector('form');
-  const reply = form.querySelector('input');
-  const mic = form.querySelector('[data-mic]');
-  const replay = dialog.querySelector('[data-replay]');
-  const status = dialog.querySelector('[role="status"]');
-  const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
-  let partner;
-  let turn;
-  let recognition;
-  let trigger;
-
-  function stopListening() {
-    const active = recognition;
-    recognition = undefined;
-    active?.abort();
-    mic.disabled = false;
-  }
-
-  function speak() {
-    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
-    window.speechSynthesis.cancel();
-    const speech = new SpeechSynthesisUtterance(prompt.textContent);
-    speech.lang = 'en-US';
-    speech.rate = .9;
-    window.speechSynthesis.speak(speech);
-  }
-
-  function showTurn() {
-    const line = partner.lines[turn];
-    prompt.textContent = line?.[0] ?? partner.farewell;
-    hint.textContent = line?.[1] ?? '';
-    hint.parentElement.open = false;
-    hint.parentElement.hidden = !line;
-    form.hidden = !line;
-    reply.value = '';
-    status.textContent = '';
-    if (line) reply.focus();
-    else heading.focus();
-    speak();
-  }
-
-  main.addEventListener('click', event => {
-    const button = event.target.closest('[data-partner]');
-    if (!button || !Object.hasOwn(partners, button.dataset.partner)) return;
-    const id = button.dataset.partner;
-    partner = partners[id];
-    trigger = button;
-    turn = 0;
-    heading.textContent = partner.name;
-    stage.innerHTML = portrait(id);
-    dialog.showModal();
-    showTurn();
-  });
-
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    if (!reply.value.trim()) return;
-    stopListening();
-    turn++;
-    showTurn();
-  });
-
-  replay.hidden = !window.speechSynthesis;
-  replay.addEventListener('click', speak);
-  mic.hidden = !Recognition;
-  mic.addEventListener('click', () => {
-    window.speechSynthesis?.cancel();
-    const active = new Recognition();
-    recognition = active;
-    active.lang = 'en-US';
-    active.onresult = event => {
-      if (recognition !== active) return;
-      reply.value = event.results[0][0].transcript;
-      status.textContent = '';
-      reply.focus();
-    };
-    active.onerror = () => {
-      if (recognition === active) status.innerHTML = tr('callMicError');
-    };
-    active.onend = () => {
-      if (recognition !== active) return;
-      recognition = undefined;
-      mic.disabled = false;
-    };
-    status.innerHTML = tr('callListening');
-    mic.disabled = true;
-    try {
-      active.start();
-    } catch {
-      recognition = undefined;
-      mic.disabled = false;
-      status.innerHTML = tr('callMicError');
-    }
-  });
-
-  dialog.querySelector('[data-hang-up]').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('close', () => {
-    if (dialog.open) return;
-    stopListening();
-    window.speechSynthesis?.cancel();
-    (trigger?.isConnected ? trigger : main).focus();
-  });
-
-  return () => {
-    main.innerHTML = `<header class="page-header"><h1>${tr('conversation')}</h1><p>${tr('callHint')}</p></header>
-      <div class="call-partners">${Object.entries(partners).map(([id, person]) => `
-        <article class="panel call-card">
-          ${portrait(id)}
-          <h2>${person.name}</h2><p>${tr(person.topic)}</p>
-          <button class="primary" type="button" data-partner="${id}" aria-label="${tr('callStart')} · ${person.name}">${tr('callStart')}</button>
-        </article>`).join('')}</div>`;
-  };
-}
-
-return { setupConversation };
-})();
-
 const module_extra_questions_js = (() => {
 // Each pair is an English expression and its Turkish translation, in course order.
 const pairsByLesson = [
@@ -1164,156 +994,6 @@ const units = [
 ];
 
 return { lessons, units };
-})();
-
-const module_activities_js = (() => {
-const { lessons } = module_lessons_js;
-
-const targetLanguages = { en: 'English', es: 'Español', fr: 'Français', de: 'Deutsch', ar: 'العربية' };
-const speechLanguages = { en: 'en-GB', es: 'es-ES', fr: 'fr-FR', de: 'de-DE', ar: 'ar-SA' };
-
-const phrases = [
-  ['Hi', 'Hola', 'Salut', 'Hallo', 'مرحبًا'],
-  ['Good morning', 'Buenos días', 'Bonjour', 'Guten Morgen', 'صباح الخير'],
-  ['Good night', 'Buenas noches', 'Bonne nuit', 'Gute Nacht', 'تصبح على خير'],
-  ['Thank you', 'Gracias', 'Merci', 'Danke', 'شكرًا'],
-  ['See you tomorrow', 'Hasta mañana', 'À demain', 'Bis morgen', 'إلى الغد'],
-  ['I would like some water.', 'Quisiera un poco de agua.', 'Je voudrais de l’eau.', 'Ich hätte gern etwas Wasser.', 'أريد بعض الماء.'],
-  ['Where is the station?', '¿Dónde está la estación?', 'Où est la gare ?', 'Wo ist der Bahnhof?', 'أين المحطة؟'],
-  ['How much does it cost?', '¿Cuánto cuesta?', 'Combien ça coûte ?', 'Wie viel kostet das?', 'كم سعره؟'],
-  ['I need a ticket.', 'Necesito un billete.', 'J’ai besoin d’un billet.', 'Ich brauche eine Fahrkarte.', 'أحتاج إلى تذكرة.'],
-  ['Could you help me?', '¿Podría ayudarme?', 'Pourriez-vous m’aider ?', 'Könnten Sie mir helfen?', 'هل يمكنك مساعدتي؟'],
-  ['We are going to the market.', 'Vamos al mercado.', 'Nous allons au marché.', 'Wir gehen zum Markt.', 'سنذهب إلى السوق.'],
-  ['The shop is closed today.', 'La tienda está cerrada hoy.', 'Le magasin est fermé aujourd’hui.', 'Das Geschäft ist heute geschlossen.', 'المتجر مغلق اليوم.'],
-  ['Yesterday I bought some bread.', 'Ayer compré pan.', 'Hier, j’ai acheté du pain.', 'Gestern habe ich Brot gekauft.', 'اشتريت بعض الخبز أمس.'],
-  ['Can we meet at noon?', '¿Podemos quedar al mediodía?', 'Pouvons-nous nous retrouver à midi ?', 'Können wir uns mittags treffen?', 'هل يمكننا أن نلتقي عند الظهر؟'],
-  ['I will come back on Friday.', 'Volveré el viernes.', 'Je reviendrai vendredi.', 'Ich komme am Freitag zurück.', 'سأعود يوم الجمعة.'],
-];
-
-const turkishPhrases = [
-  'Selam', 'Günaydın', 'İyi geceler', 'Teşekkür ederim', 'Yarın görüşürüz',
-  'Biraz su istiyorum.', 'İstasyon nerede?', 'Ne kadar?', 'Bir bilete ihtiyacım var.', 'Bana yardım edebilir misiniz?',
-  'Pazara gidiyoruz.', 'Dükkân bugün kapalı.', 'Dün biraz ekmek aldım.', 'Öğlen buluşabilir miyiz?', 'Cuma günü geri döneceğim.',
-];
-
-const religionTopics = [
-  {
-    title: ['İslam’ın beş şartı', 'The Five Pillars of Islam'],
-    passage: ['İslam’ın beş şartı kelime-i şehadet getirmek, namaz kılmak, zekât vermek, Ramazan ayında oruç tutmak ve gücü yetenler için hacca gitmektir.', 'The Five Pillars of Islam are the declaration of faith, prayer, zakat, fasting during Ramadan, and pilgrimage for those who are able.'],
-    items: [
-      [['İslam’ın kaç şartı vardır?', 'How many pillars are there in Islam?'], ['Beş', 'Five'], ['Üç', 'Three'], ['Yedi', 'Seven']],
-      [['Ramazan ayında yerine getirilen şart hangisidir?', 'Which pillar is observed during Ramadan?'], ['Oruç', 'Fasting'], ['Hac', 'Pilgrimage'], ['Zekât', 'Zakat']],
-      [['Gücü yetenlerin Mekke’ye yaptığı ibadetin adı nedir?', 'What is the pilgrimage to Mecca called?'], ['Hac', 'Hajj'], ['İftar', 'Iftar'], ['Ezan', 'Adhan']],
-    ],
-  },
-  {
-    title: ['Ramazan ve oruç', 'Ramadan and fasting'],
-    passage: ['Ramazan orucu tan yerinin ağarmasıyla başlar ve güneş batınca sona erer. Oruçtan önceki öğüne sahur, orucun açıldığı öğüne iftar denir.', 'The daily Ramadan fast begins at dawn and ends at sunset. The meal before dawn is called suhoor, and the meal that breaks the fast is called iftar.'],
-    items: [
-      [['Oruçtan önceki öğünün adı nedir?', 'What is the meal before dawn called?'], ['Sahur', 'Suhoor'], ['İftar', 'Iftar'], ['Zekât', 'Zakat']],
-      [['İftar ne zaman yapılır?', 'When is iftar?'], ['Güneş batınca', 'At sunset'], ['Öğle vakti', 'At noon'], ['Tan yeri ağarınca', 'At dawn']],
-      [['Orucun açıldığı öğünün adı nedir?', 'What is the meal that breaks the fast called?'], ['İftar', 'Iftar'], ['Sahur', 'Suhoor'], ['Hac', 'Hajj']],
-    ],
-  },
-  {
-    title: ['Namaz ve kıble', 'Prayer and the qibla'],
-    passage: ['Ezan, namaz vaktini duyuran çağrıdır. Müslümanlar namaz kılarken Mekke’deki Kâbe’ye doğru yönelir. Bu yöne kıble denir.', 'The adhan is the call announcing prayer time. Muslims face the Kaaba in Mecca during prayer. This direction is called the qibla.'],
-    items: [
-      [['Namaz vaktini bildiren çağrı nedir?', 'What is the call announcing prayer time?'], ['Ezan', 'Adhan'], ['Sahur', 'Suhoor'], ['İftar', 'Iftar']],
-      [['Namazda dönülen yöne ne denir?', 'What is the direction faced during prayer called?'], ['Kıble', 'Qibla'], ['Minare', 'Minaret'], ['Avlu', 'Courtyard']],
-      [['Kâbe hangi şehirdedir?', 'Which city is the Kaaba in?'], ['Mekke', 'Mecca'], ['Kahire', 'Cairo'], ['İstanbul', 'Istanbul']],
-    ],
-  },
-];
-
-const stories = [
-  {
-    title: ['Kayıp anahtar', 'The lost key'],
-    passage: 'Mina is ready to leave for school, but she cannot find her key. She looks under her bed and inside her bag. Her brother finds it on the kitchen table, next to a glass of water. Mina thanks him and leaves for school.',
-    items: [
-      ['Where is Mina going?', 'To school', 'To the market', 'To the library'],
-      ['Who finds the key?', 'Her brother', 'Mina', 'Her teacher'],
-      ['Where was the key?', 'On the kitchen table', 'Under the bed', 'Inside the bag'],
-    ],
-  },
-  {
-    title: ['Yağmurlu bir cuma', 'A rainy Friday'],
-    passage: 'On Friday, Yusuf plans to ride his bike to the library. It starts raining just as he opens the door. He puts on his coat and takes the bus instead. At the library, he borrows a book about the sea for his little sister.',
-    items: [
-      ['Why does Yusuf change his plan?', 'It starts raining.', 'His bike breaks.', 'The library closes.'],
-      ['How does he get to the library?', 'By bus', 'By bike', 'On foot'],
-      ['Who is the book for?', 'His sister', 'His teacher', 'His friend'],
-    ],
-  },
-  {
-    title: ['Mahalle bahçesi', 'The community garden'],
-    passage: 'Although their first tomato plants did not survive, Leyla and her neighbours decided to try again. This time they asked a gardener for advice. He suggested watering the plants early in the morning. By August they had grown more tomatoes than they could eat, so they shared them with a nearby food bank.',
-    items: [
-      ['What did they do differently the second time?', 'They asked a gardener for advice.', 'They stopped growing tomatoes.', 'They bought tomatoes from a food bank.'],
-      ['When did the gardener suggest watering?', 'Early in the morning', 'At noon', 'Late at night'],
-      ['Why did they share the tomatoes?', 'They had more than they could eat.', 'The plants had died.', 'They wanted gardening advice.'],
-    ],
-  },
-];
-
-function shuffle(items) {
-  const shuffled = [...items];
-  for (let index = shuffled.length - 1; index > 0; index--) {
-    const other = Math.floor(Math.random() * (index + 1));
-    [shuffled[index], shuffled[other]] = [shuffled[other], shuffled[index]];
-  }
-  return shuffled;
-}
-
-function activityQuestion(prompt, answer, alternatives, language, extra = {}) {
-  return { plain: true, prompt, answer, choices: alternatives && shuffle([answer, ...alternatives]), language, ...extra };
-}
-
-const grammar = [
-  ['Every day, {name} ___ to the {place}.', 'goes', 'go', 'going'],
-  ['Yesterday, {name} ___ to the {place}.', 'went', 'goes', 'go'],
-  ['Tomorrow, {name} will ___ to the {place}.', 'go', 'went', 'goes'],
-  ['{name} has never ___ to the {place} before.', 'been', 'went', 'go'],
-  ['If {name} had known the {place} was closed, they ___ at home.', 'would have stayed', 'will stay', 'would stay'],
-  ['By the time the {place} opened, {name} ___ for an hour.', 'had been waiting', 'has been waiting', 'will be waiting'],
-];
-const names = ['Mina', 'Yusuf', 'Leyla', 'Sam', 'Lina', 'Omar', 'Adam', 'Noor'];
-const places = ['library', 'market', 'museum', 'park', 'station', 'shop', 'bakery', 'café'];
-
-function grammarQuestions(level) {
-  const templates = grammar.slice(0, Math.min(grammar.length, 1 + level));
-  return shuffle(names).slice(0, 4).map((name, index) => {
-    const [sentence, answer, ...alternatives] = templates[(level + index) % templates.length];
-    const place = shuffle(places)[0];
-    const prompt = sentence.replace('{name}', name).replace('{place}', place);
-    return activityQuestion(prompt, answer, alternatives, 'en');
-  });
-}
-
-function languageQuestions(code, listening, prompt, level = 0, promptLanguage = 'en') {
-  if (code === 'en') {
-    const available = lessons.filter(lesson => lesson.difficulty <= Math.min(20, 4 + level * 4));
-    const pool = available.flatMap(lesson => lesson.questions);
-    if (listening) {
-      const audio = [...new Set(pool.map(question => question.audio).filter(Boolean))];
-      return shuffle(audio).slice(0, 6).map(answer => activityQuestion(prompt, answer, null, code, { audio: answer, promptLanguage }));
-    }
-    return shuffle([...shuffle(pool).slice(0, 4), ...grammarQuestions(level)]);
-  }
-
-  const column = Object.keys(targetLanguages).indexOf(code);
-  const start = level * 5;
-  const current = level < 3 ? phrases.slice(start, start + 5) : phrases;
-  return shuffle(current).slice(0, 5).map(row => {
-    const alternatives = shuffle(current.filter(other => other !== row)).slice(0, 2).map(other => other[column]);
-    const clueLanguage = promptLanguage === 'tr' ? 'tr' : 'en';
-    const clue = clueLanguage === 'tr' ? turkishPhrases[phrases.indexOf(row)] : row[0];
-    return activityQuestion(listening ? prompt : clue, row[column], alternatives, code,
-      listening ? { audio: row[column], promptLanguage } : { promptLanguage: clueLanguage });
-  });
-}
-
-return { targetLanguages, speechLanguages, religionTopics, stories, shuffle, activityQuestion, languageQuestions };
 })();
 
 const module_course_en_js = (() => {
@@ -2518,20 +2198,25 @@ return { courseLocales };
 const module_ui_locales_js = (() => {
 const uiLocales = {
   en: {
-    conversation: "Conversation",
-    callHint: "Choose a character for a short guided English conversation.",
-    callCafe: "At the café",
-    callTravel: "Planning a trip",
-    callHobbies: "Weekend hobbies",
-    callStart: "Start call",
-    callEnd: "End call",
-    callExample: "Example answer",
-    callMic: "Microphone",
-    callSend: "Send",
-    callListening: "Listening…",
-    callMicError: "Microphone input is unavailable. You can type your answer.",
+    speaking: "Speaking",
+    speakingHint: "Listen to a sentence and repeat it into your microphone.",
+    mixedPractice: "Mixed practice",
+    openActivity: "Open",
+    repeatSentence: "Repeat the sentence",
+    startSpeaking: "Use microphone",
+    speechRecording: "Listening…",
+    speechCorrect: "Correct!",
+    speechRetry: "I heard “{heard}”. Try again.",
+    speechUnavailable: "Speech recognition is unavailable. Check microphone permission and language support, or try another exercise.",
+    speechNoResult: "No speech was detected. Try again.",
+    skipSpeech: "Skip sentence",
+    placementTitle: "How much English do you know?",
+    placementBeginner: "Very little",
+    placementBasic: "A little",
+    placementIntermediate: "A fair amount",
+    placementAdvanced: "A lot",
+    placementFluent: "I know it all",
     religion: "Religion",
-    listening: "Listening",
     stories: "Stories",
     targetLanguage: "Language to learn",
     extraPractice: "More lessons",
@@ -2539,13 +2224,11 @@ const uiLocales = {
     practiceDescription: "Keep practising with new combinations of questions.",
     starterCourse: "Starter course",
     reviewCourse: "Review lesson",
-    listeningHint: "Play the recording, then answer.",
-    listenType: "Type what you hear.",
-    listenChoose: "Choose the phrase you hear.",
     audioUnavailable: "Audio could not play. Check your device’s text-to-speech settings or return to the written lessons.",
     storyHint: "Read a short English story and answer questions about it.",
-    religionHint: "Learn about Islam and answer questions using the lesson text.",
+    religionHint: "Read about Islam and answer the questions to unlock the next topic.",
     nextRound: "Next lesson",
+    courseContinued: "Previous lesson: {correct}/{total} correct · +{points} points",
     readStory: "Read story",
     openTopic: "Start topic",
     writeInTarget: "Choose the translation.",
@@ -2628,7 +2311,6 @@ const uiLocales = {
     unitUnlocked: 'You unlocked {unit}!',
     testUnsaved: 'Your test result is visible for this session.',
     reviewMistakes: 'Review incorrect answers',
-    startNewUnit: 'Start the new unit',
     lessonComplete: 'Lesson complete!',
     accuracy: '{correct} / {total} correct · {percent}% accuracy',
     xpBreakdown: '{completion} points for completion + {bonus} points for correct answers',
@@ -2665,20 +2347,25 @@ const uiLocales = {
     missionPending: 'Finish a lesson to collect your pending reward.',
   },
   tr: {
-    conversation: "Sohbet",
-    callHint: "İngilizce konuşma pratiği yapmak için bir karakter seç.",
-    callCafe: "Kafede",
-    callTravel: "Gezi planı",
-    callHobbies: "Hafta sonu hobileri",
-    callStart: "Aramayı başlat",
-    callEnd: "Aramayı bitir",
-    callExample: "Örnek cevap",
-    callMic: "Mikrofon",
-    callSend: "Gönder",
-    callListening: "Dinleniyor…",
-    callMicError: "Mikrofon kullanılamıyor. Cevabını yazabilirsin.",
+    speaking: "Konuşma",
+    speakingHint: "Cümleyi dinle ve mikrofona tekrar et.",
+    mixedPractice: "Karışık alıştırma",
+    openActivity: "Aç",
+    repeatSentence: "Cümleyi tekrar et",
+    startSpeaking: "Mikrofonu aç",
+    speechRecording: "Dinleniyor…",
+    speechCorrect: "Doğru söyledin!",
+    speechRetry: "“{heard}” duydum. Bir daha dene.",
+    speechUnavailable: "Ses tanıma kullanılamıyor. Mikrofon iznini ve dil desteğini kontrol et veya başka bir alıştırmaya geç.",
+    speechNoResult: "Ses duyulmadı. Bir daha dene.",
+    skipSpeech: "Cümleyi geç",
+    placementTitle: "Ne kadar İngilizce biliyorsun?",
+    placementBeginner: "Çok az",
+    placementBasic: "Az",
+    placementIntermediate: "Normal",
+    placementAdvanced: "İyi",
+    placementFluent: "Tümünü biliyorum",
     religion: "Din",
-    listening: "Dinleme",
     stories: "Hikâyeler",
     targetLanguage: "Öğrenilecek dil",
     extraPractice: "Yeni dersler",
@@ -2686,13 +2373,11 @@ const uiLocales = {
     practiceDescription: "Yeni soru kombinasyonlarıyla çalışmaya devam et.",
     starterCourse: "Başlangıç kursu",
     reviewCourse: "Tekrar dersi",
-    listeningHint: "Sesi oynat, ardından soruyu cevapla.",
-    listenType: "Duyduğunu yaz.",
-    listenChoose: "Duyduğun ifadeyi seç.",
     audioUnavailable: "Ses oynatılamadı. Cihazının sesli okuma ayarlarını kontrol et veya yazılı derslere dön.",
     storyHint: "Kısa bir İngilizce hikâye oku ve hikâyeyle ilgili soruları cevapla.",
-    religionHint: "İslam’ı öğren ve ders metnine bakarak soruları cevapla.",
+    religionHint: "Ders metnine bakarak soruları cevapla. Tamamladıkça yeni konular açılır.",
     nextRound: "Sonraki ders",
+    courseContinued: "Önceki ders: {correct}/{total} doğru · +{points} puan",
     readStory: "Hikâyeyi oku",
     openTopic: "Konuyu aç",
     writeInTarget: "Çeviriyi seç.",
@@ -2775,7 +2460,6 @@ const uiLocales = {
     unitUnlocked: '{unit} ünitesi açıldı!',
     testUnsaved: 'Test sonucu bu oturum boyunca görünür.',
     reviewMistakes: 'Yanlış cevapları incele',
-    startNewUnit: 'Yeni üniteye başla',
     lessonComplete: 'Ders tamamlandı!',
     accuracy: '{correct} / {total} doğru · %{percent} başarı',
     xpBreakdown: '{completion} puan ders bitirme + {bonus} puan doğru cevap',
@@ -2813,7 +2497,6 @@ const uiLocales = {
   },
   es: {
     religion: "Religión",
-    listening: "Comprensión auditiva",
     stories: "Historias",
     targetLanguage: "Idioma que quieres aprender",
     extraPractice: "Más lecciones",
@@ -2821,9 +2504,6 @@ const uiLocales = {
     practiceDescription: "Sigue practicando con nuevas combinaciones de preguntas.",
     starterCourse: "Curso inicial",
     reviewCourse: "Lección de repaso",
-    listeningHint: "Reproduce el audio y responde.",
-    listenType: "Escribe lo que oyes.",
-    listenChoose: "Elige la frase que oyes.",
     audioUnavailable: "No se pudo reproducir el audio. Revisa la configuración de voz del dispositivo.",
     storyHint: "Lee una historia breve en inglés y responde a las preguntas.",
     religionHint: "Aprende sobre el islam y responde con ayuda del texto.",
@@ -2910,7 +2590,6 @@ const uiLocales = {
     unitUnlocked: '¡Desbloqueaste la unidad {unit}!',
     testUnsaved: 'El resultado de la prueba está disponible durante esta sesión.',
     reviewMistakes: 'Revisar errores',
-    startNewUnit: 'Empezar la nueva unidad',
     lessonComplete: '¡Lección completada!',
     accuracy: '{correct} / {total} aciertos · {percent} % de precisión',
     xpBreakdown: '{completion} puntos por completar la lección + {bonus} puntos por tus aciertos',
@@ -2948,7 +2627,6 @@ const uiLocales = {
   },
   fr: {
     religion: "Religion",
-    listening: "Compréhension orale",
     stories: "Histoires",
     targetLanguage: "Langue à apprendre",
     extraPractice: "Plus de leçons",
@@ -2956,9 +2634,6 @@ const uiLocales = {
     practiceDescription: "Continue avec de nouvelles combinaisons de questions.",
     starterCourse: "Cours débutant",
     reviewCourse: "Leçon de révision",
-    listeningHint: "Écoute puis réponds.",
-    listenType: "Écris ce que tu entends.",
-    listenChoose: "Choisis la phrase que tu entends.",
     audioUnavailable: "Le son ne se lance pas. Vérifie les réglages de synthèse vocale de ton appareil.",
     storyHint: "Lis une courte histoire en anglais et réponds aux questions.",
     religionHint: "Découvre l’islam et réponds avec l’aide du texte.",
@@ -3045,7 +2720,6 @@ const uiLocales = {
     unitUnlocked: 'Tu as débloqué l’unité « {unit} » !',
     testUnsaved: 'Ton résultat est visible pendant cette session.',
     reviewMistakes: 'Revoir les erreurs',
-    startNewUnit: 'Commencer la nouvelle unité',
     lessonComplete: 'Leçon terminée !',
     accuracy: '{correct} / {total} bonnes réponses · {percent} % de réussite',
     xpBreakdown: '{completion} points pour la leçon terminée + {bonus} points pour les bonnes réponses',
@@ -3083,7 +2757,6 @@ const uiLocales = {
   },
   de: {
     religion: "Religion",
-    listening: "Hörverstehen",
     stories: "Geschichten",
     targetLanguage: "Lernsprache",
     extraPractice: "Weitere Lektionen",
@@ -3091,9 +2764,6 @@ const uiLocales = {
     practiceDescription: "Übe mit neuen Kombinationen von Fragen weiter.",
     starterCourse: "Anfängerkurs",
     reviewCourse: "Wiederholungslektion",
-    listeningHint: "Hör zu und beantworte die Frage.",
-    listenType: "Schreib, was du hörst.",
-    listenChoose: "Wähle den Satz, den du hörst.",
     audioUnavailable: "Die Wiedergabe ist fehlgeschlagen. Prüfe die Sprachausgabe deines Geräts.",
     storyHint: "Lies eine kurze englische Geschichte und beantworte die Fragen.",
     religionHint: "Lerne etwas über den Islam und beantworte die Fragen mithilfe des Textes.",
@@ -3180,7 +2850,6 @@ const uiLocales = {
     unitUnlocked: 'Du hast die Einheit „{unit}“ freigeschaltet!',
     testUnsaved: 'Dein Testergebnis ist während dieser Sitzung sichtbar.',
     reviewMistakes: 'Fehler ansehen',
-    startNewUnit: 'Neue Einheit starten',
     lessonComplete: 'Lektion abgeschlossen!',
     accuracy: '{correct} / {total} richtig · {percent} % Trefferquote',
     xpBreakdown: '{completion} Punkte für den Abschluss + {bonus} Punkte für richtige Antworten',
@@ -3217,8 +2886,25 @@ const uiLocales = {
     missionPending: 'Schließe eine Lektion ab, um deine ausstehende Belohnung zu erhalten.',
   },
   ar: {
+    speaking: "التحدث",
+    speakingHint: "استمع إلى الجملة ثم كررها في الميكروفون.",
+    mixedPractice: "تمرين مختلط",
+    openActivity: "افتح",
+    repeatSentence: "كرر الجملة",
+    startSpeaking: "شغّل الميكروفون",
+    speechRecording: "جارٍ الاستماع…",
+    speechCorrect: "إجابة صحيحة!",
+    speechRetry: "سمعت «{heard}». حاول مجددًا.",
+    speechUnavailable: "التعرّف على الكلام غير متاح. تحقق من إذن الميكروفون ودعم اللغة.",
+    speechNoResult: "لم يُكتشف كلام. حاول مجددًا.",
+    skipSpeech: "تخطّ الجملة",
+    placementTitle: "كم تعرف من الإنجليزية؟",
+    placementBeginner: "القليل جدًا",
+    placementBasic: "القليل",
+    placementIntermediate: "قدر متوسط",
+    placementAdvanced: "الكثير",
+    placementFluent: "أعرفها كلها",
     religion: "الدين",
-    listening: "الاستماع",
     stories: "القصص",
     targetLanguage: "اللغة المراد تعلّمها",
     extraPractice: "دروس إضافية",
@@ -3226,9 +2912,6 @@ const uiLocales = {
     practiceDescription: "واصل التدرّب مع مجموعات جديدة من الأسئلة.",
     starterCourse: "دورة للمبتدئين",
     reviewCourse: "درس مراجعة",
-    listeningHint: "استمع ثم أجب عن السؤال.",
-    listenType: "اكتب ما تسمعه.",
-    listenChoose: "اختر العبارة التي تسمعها.",
     audioUnavailable: "تعذّر تشغيل الصوت. تحقّق من إعدادات النطق في جهازك.",
     storyHint: "اقرأ قصة قصيرة بالإنجليزية وأجب عن الأسئلة.",
     religionHint: "تعرّف على الإسلام وأجب عن الأسئلة بالاستعانة بالنص.",
@@ -3315,7 +2998,6 @@ const uiLocales = {
     unitUnlocked: 'فتحت وحدة {unit}!',
     testUnsaved: 'تظهر نتيجة الاختبار خلال هذه الجلسة.',
     reviewMistakes: 'راجع الإجابات الخاطئة',
-    startNewUnit: 'ابدأ الوحدة الجديدة',
     lessonComplete: 'أكملت الدرس!',
     accuracy: '{correct} إجابة صحيحة من {total} · الدقّة {percent}٪',
     xpBreakdown: '{completion} نقطة لإكمال الدرس + {bonus} نقطة للإجابات الصحيحة',
@@ -3352,8 +3034,25 @@ const uiLocales = {
     missionPending: 'أكمل درسًا لتحصل على مكافأتك المعلّقة.',
   },
   ug: {
+    speaking: "سۆزلەش",
+    speakingHint: "جۈملىنى ئاڭلاپ، مىكروفونغا تەكرارلاڭ.",
+    mixedPractice: "ئارىلاش مەشىق",
+    openActivity: "ئېچىش",
+    repeatSentence: "جۈملىنى تەكرارلاڭ",
+    startSpeaking: "مىكروفوننى ئېچىش",
+    speechRecording: "ئاڭلاۋاتىدۇ…",
+    speechCorrect: "توغرا!",
+    speechRetry: "«{heard}» دەپ ئاڭلىدىم. قايتا سىناڭ.",
+    speechUnavailable: "ئاۋاز تونۇش ئىشلىمىدى. مىكروفون ئىجازىتى ۋە تىل تەڭشىكىنى تەكشۈرۈڭ.",
+    speechNoResult: "ئاۋاز ئاڭلانمىدى. قايتا سىناڭ.",
+    skipSpeech: "جۈملىدىن ئاتلاش",
+    placementTitle: "ئىنگلىزچىنى قانچىلىك بىلىسىز؟",
+    placementBeginner: "بەك ئاز",
+    placementBasic: "ئاز",
+    placementIntermediate: "ئوتتۇراھال",
+    placementAdvanced: "ياخشى",
+    placementFluent: "ھەممىسىنى بىلىمەن",
     religion: "دىن",
-    listening: "ئاڭلاپ چۈشىنىش",
     stories: "ھېكايىلەر",
     targetLanguage: "ئۆگىنىدىغان تىل",
     extraPractice: "قوشۇمچە دەرسلەر",
@@ -3361,9 +3060,6 @@ const uiLocales = {
     practiceDescription: "يېڭى سوئاللار بىلەن مەشىقنى داۋاملاشتۇرۇڭ.",
     starterCourse: "باشلانغۇچ دەرس",
     reviewCourse: "تەكرارلاش دەرسى",
-    listeningHint: "ئاۋازنى ئاڭلاپ جاۋاب بېرىڭ.",
-    listenType: "ئاڭلىغىنىڭىزنى يېزىڭ.",
-    listenChoose: "ئاڭلىغان ئىبارىنى تاللاڭ.",
     audioUnavailable: "ئاۋازنى قويغىلى بولمىدى. ئۈسكۈنىڭىزنىڭ ئاۋازلىق ئوقۇش تەڭشىكىنى تەكشۈرۈڭ.",
     storyHint: "قىسقا ئىنگلىزچە ھېكايىنى ئوقۇپ، سوئاللارغا جاۋاب بېرىڭ.",
     religionHint: "ئىسلام دىنىنى ئۆگىنىپ، تېكىستكە قاراپ سوئاللارغا جاۋاب بېرىڭ.",
@@ -3450,7 +3146,6 @@ const uiLocales = {
     unitUnlocked: '«{unit}» بۆلۈمى ئېچىلدى!',
     testUnsaved: 'سىناق نەتىجىڭىز پەقەت بۇ قېتىملا كۆرۈنىدۇ.',
     reviewMistakes: 'خاتا جاۋابلارنى كۆرۈش',
-    startNewUnit: 'يېڭى بۆلۈمنى باشلاش',
     lessonComplete: 'دەرس تاماملاندى!',
     accuracy: '{correct} / {total} توغرا · توغرىلىق نىسبىتى {percent}%',
     xpBreakdown: 'دەرسنى تاماملاشقا {completion} نومۇر + توغرا جاۋابلارغا {bonus} نومۇر',
@@ -3492,36 +3187,23 @@ return { uiLocales };
 })();
 
 const module_i18n_js = (() => {
-const { lessons, units } = module_lessons_js;
 const { englishGlosses, englishCourseText } = module_course_en_js;
 const { courseLocales } = module_course_locales_js;
 const { islamicContextLocales } = module_islamic_context_js;
 const { islamicLessonLocales } = module_islamic_lessons_js;
 const { uiLocales } = module_ui_locales_js;
 
-// Browser translation options offered in the language menu.
-const browserLanguages = 'ar bg bn cs da de el en es fi fr he hi hr hu id it ja kn ko lt mr nl no pl pt ro ru sk sl sv ta te th tr uk vi'.split(' ');
 const preferenceKey = 'mahmud-lingo-language';
-const cachePrefix = 'mahmud-lingo-translations-v1-';
 const quotePattern = /“([^”]+)”/u;
 const tokenPattern = /\{([a-zA-Z]+)\}/gu;
-// Keep the Uyghur autonym available when the browser lacks Uyghur display names.
-const nativeNames = new Map([['ug', 'ئۇيغۇرچە']]);
-const languageName = new Intl.DisplayNames(['en'], { type: 'language' });
-const bundled = ['en', 'tr', ...Object.keys(courseLocales).filter(code => Object.hasOwn(uiLocales, code))];
-const available = new Set([...browserLanguages, ...bundled]);
-const languagePriority = new Map([['ug', 0], ['tr', 1], ['en', 2]]);
+const languageNames = { tr: 'Türkçe', en: 'English', ug: 'ئۇيغۇرچە', ar: 'العربية' };
+const englishNames = new Intl.DisplayNames(['en'], { type: 'language' });
 const englishCourse = { ...englishGlosses, ...englishCourseText, ...islamicContextLocales.en, ...islamicLessonLocales.en };
 
 function languageOptions() {
-  return [...available].map(code => {
-    if (!nativeNames.has(code)) nativeNames.set(code, new Intl.DisplayNames([code], { type: 'language' }).of(code));
-    return { code, name: nativeNames.get(code), englishName: languageName.of(code), bundled: bundled.includes(code) };
-  }).sort((a, b) => {
-    const priorityA = languagePriority.get(a.code) ?? languagePriority.size;
-    const priorityB = languagePriority.get(b.code) ?? languagePriority.size;
-    return priorityA - priorityB || a.englishName.localeCompare(b.englishName, 'en');
-  });
+  return Object.entries(languageNames).map(([code, name]) => ({
+    code, name, englishName: englishNames.of(code),
+  }));
 }
 
 function read(key) {
@@ -3537,14 +3219,6 @@ function write(key, value) {
     localStorage.setItem(key, value);
   } catch {
     // The current page retains the selected language in memory.
-  }
-}
-
-function readCache(code) {
-  try {
-    return JSON.parse(read(cachePrefix + code));
-  } catch {
-    return null;
   }
 }
 
@@ -3567,28 +3241,6 @@ function questionParts(question) {
 
 function languageNeutral(value) {
   return /^[\d.,:\s]+$/u.test(value);
-}
-
-function courseStrings() {
-  const strings = new Set();
-  for (const unit of units) {
-    for (const value of [unit.title, unit.description, unit.difficulty]) strings.add(value);
-  }
-  for (const lesson of lessons) {
-    strings.add(lesson.title);
-    strings.add(lesson.description);
-    for (const question of lesson.questions) {
-      const { quote, shell, toEnglish } = questionParts(question);
-      strings.add(shell);
-      if (toEnglish && quote) strings.add(quote);
-      if (!toEnglish) {
-        for (const choice of question.choices ?? []) {
-          if (!languageNeutral(choice)) strings.add(choice);
-        }
-      }
-    }
-  }
-  return [...strings];
 }
 
 function localized(code, ui, course = {}) {
@@ -3618,15 +3270,10 @@ function localized(code, ui, course = {}) {
 }
 
 function fromBundle(code) {
-  if (!available.has(code)) return null;
+  if (!Object.hasOwn(languageNames, code)) return null;
   if (code === 'tr') return localized(code, uiLocales.tr);
   if (code === 'en') return localized(code, uiLocales.en, englishCourse);
-  if (bundled.includes(code)) {
-    return localized(code, uiLocales[code], { ...courseLocales[code], ...islamicContextLocales[code], ...islamicLessonLocales[code] });
-  }
-  const cache = readCache(code);
-  if (cache?.ui && cache.course) return localized(code, cache.ui, cache.course);
-  return null;
+  return localized(code, uiLocales[code], { ...courseLocales[code], ...islamicContextLocales[code], ...islamicLessonLocales[code] });
 }
 
 function initialLanguage(sharedCode) {
@@ -3639,82 +3286,351 @@ function initialLanguage(sharedCode) {
   return { locale: fromBundle('en'), needsSelection: true };
 }
 
-function preserveTokens(source, result) {
-  const tokens = [...source.matchAll(tokenPattern)].map(match => match[0]).sort();
-  const translated = [...result.matchAll(tokenPattern)].map(match => match[0]).sort();
-  return tokens.join('|') === translated.join('|');
-}
-
-async function translateOne(translator, source, signal) {
-  const result = (await translator.translate(source, { signal })).trim();
-  if (result && preserveTokens(source, result)) return result;
-  if (!source.includes('{')) throw new Error('Empty translation');
-  // Translate surrounding phrases individually if a model changes an interpolation token.
-  const parts = source.split(/(\{[a-zA-Z]+\})/u);
-  for (let index = 0; index < parts.length; index += 2) {
-    const value = parts[index];
-    if (value.trim()) {
-      const translated = (await translator.translate(value.trim(), { signal })).trim();
-      if (!translated) throw new Error('Empty translation');
-      parts[index] = value.replace(value.trim(), () => translated);
-    }
-  }
-  return parts.join('');
-}
-
-async function translateStrings(translator, sources, signal) {
-  const result = {};
-  for (let offset = 0; offset < sources.length; offset += 16) {
-    const batch = sources.slice(offset, offset + 16);
-    const joined = await translator.translate(batch.join('\n§\n'), { signal });
-    const lines = joined.split(/\s*§\s*/u).map(line => line.trim());
-    for (const [index, source] of batch.entries()) {
-      result[source] = lines.length === batch.length && lines[index] && preserveTokens(source, lines[index])
-        ? lines[index]
-        : await translateOne(translator, source, signal);
-    }
-  }
-  return result;
-}
-
 async function chooseLanguage(code, signal) {
-  if (!available.has(code)) throw new Error('Unknown language');
-  let language = fromBundle(code);
-  if (!bundled.includes(code) && globalThis.Translator) {
-    const cached = readCache(code);
-    const uiEntries = Object.entries(uiLocales.tr).filter(([key]) => !Object.hasOwn(cached?.ui ?? {}, key));
-    const courseEntries = courseStrings().filter(source => !Object.hasOwn(cached?.course ?? {}, source));
-    if (uiEntries.length || courseEntries.length) {
-      try {
-        language = await translateLanguage(code, cached, uiEntries, courseEntries, signal);
-      } catch (error) {
-        if (!language || signal?.aborted) throw error;
-      }
-    }
-  }
-  if (!language) throw new Error('Browser translation unavailable');
+  const language = fromBundle(code);
+  if (!language) throw new Error('Unknown language');
   signal?.throwIfAborted();
   write(preferenceKey, code);
   return language;
 }
 
-async function translateLanguage(code, cached, uiEntries, courseEntries, signal) {
-  // Start creating the translator during the click so browser user activation is preserved.
-  const translator = await globalThis.Translator.create({ sourceLanguage: 'tr', targetLanguage: code, signal });
-  try {
-    const sources = [...new Set([...uiEntries.map(([, value]) => value), ...courseEntries])];
-    const translated = await translateStrings(translator, sources, signal);
-    const course = { ...cached?.course, ...translated };
-    const ui = { ...cached?.ui, ...Object.fromEntries(uiEntries.map(([key, source]) => [key, translated[source]])) };
-    signal?.throwIfAborted();
-    write(cachePrefix + code, JSON.stringify({ ui, course }));
-    return localized(code, ui, course);
-  } finally {
-    translator.destroy();
-  }
+return { languageOptions, initialLanguage, chooseLanguage };
+})();
+
+const module_religion_topics_js = (() => {
+// Turkish and English text for the progressive religion lessons.
+const topics = [
+  [
+    'Kur’an', 'The Qur’an',
+    'Kur’an, İslam’ın kutsal kitabıdır. Bölümlerine sure, sureleri oluşturan bölümlere ayet denir.',
+    'The Qur’an is the holy book of Islam. Its chapters are called surahs, and their verses are called ayahs.',
+    [
+      [['İslam’ın kutsal kitabı hangisidir?', 'What is the holy book of Islam?'], ['Kur’an', 'The Qur’an'], ['Sözlük', 'A dictionary'], ['Atlas', 'An atlas']],
+      [['Kur’an’ın bölümlerine ne denir?', 'What are the chapters of the Qur’an called?'], ['Sure', 'Surahs'], ['Ezan', 'Calls to prayer'], ['Bayram', 'Festivals']],
+      [['Surelerdeki bölümlere ne denir?', 'What are the verses in a surah called?'], ['Ayet', 'Ayahs'], ['Sahur', 'Suhoor'], ['Minare', 'Minarets']],
+    ],
+  ],
+  [
+    'Zekât ve sadaka', 'Zakat and charity',
+    'Zekât, şartları sağlayan Müslümanların yerine getirdiği bir paylaşma yükümlülüğüdür. Gönüllü olarak yapılan yardıma sadaka denir.',
+    'Zakat is an obligation for Muslims who meet its conditions. Voluntary charity is called sadaqah.',
+    [
+      [['İslam’ın beş şartından biri olan paylaşma yükümlülüğü nedir?', 'Which obligation to share is one of the Five Pillars?'], ['Zekât', 'Zakat'], ['Sahur', 'Suhoor'], ['Ezan', 'Adhan']],
+      [['Gönüllü yardıma ne denir?', 'What is voluntary charity called?'], ['Sadaka', 'Sadaqah'], ['Kıble', 'Qibla'], ['İftar', 'Iftar']],
+    ],
+  ],
+  [
+    'Abdest', 'Wudu',
+    'Abdest, namaz öncesi yapılan bir temizlik uygulamasıdır. Abdest alırken yüz ve kollar yıkanır.',
+    'Wudu is a practice of purification before prayer. The face and arms are washed during wudu.',
+    [
+      [['Namaz öncesi temizlik uygulamasının adı nedir?', 'What is the practice of purification before prayer called?'], ['Abdest', 'Wudu'], ['İftar', 'Iftar'], ['Hac', 'Hajj']],
+      [['Abdestte yıkanan yerlerden biri hangisidir?', 'Which part is washed during wudu?'], ['Yüz', 'The face'], ['Ayakkabı', 'Shoes'], ['Mont', 'A coat']],
+    ],
+  ],
+  [
+    'Cami', 'The mosque',
+    'Cami, Müslümanların ibadet için bir araya gelebildiği yerdir. Mihrap kıble yönünü gösterir. Minare, birçok camide bulunan kuledir.',
+    'A mosque is a place where Muslims can gather to worship. The mihrab indicates the direction of the qibla. A minaret is a tower found at many mosques.',
+    [
+      [['Camide kıble yönünü ne gösterir?', 'What indicates the qibla in a mosque?'], ['Mihrap', 'The mihrab'], ['Avlu', 'The courtyard'], ['Ayakkabılık', 'The shoe rack']],
+      [['Birçok camide bulunan kuleye ne denir?', 'What is the tower found at many mosques called?'], ['Minare', 'A minaret'], ['Seccade', 'A prayer mat'], ['Mihrap', 'A mihrab']],
+    ],
+  ],
+  [
+    'Hac', 'Hajj',
+    'Hac, İslam’ın beş şartından biridir. Mekke ve çevresinde yapılır. Kâbe’nin etrafında dönmeye tavaf denir.',
+    'Hajj is one of the Five Pillars of Islam. It takes place in and around Mecca. Circling the Kaaba is called tawaf.',
+    [
+      [['Hac hangi şehrin çevresinde yapılır?', 'Around which city does Hajj take place?'], ['Mekke', 'Mecca'], ['Kahire', 'Cairo'], ['Ankara', 'Ankara']],
+      [['Kâbe’nin etrafında dönmeye ne denir?', 'What is circling the Kaaba called?'], ['Tavaf', 'Tawaf'], ['İftar', 'Iftar'], ['Abdest', 'Wudu']],
+    ],
+  ],
+  [
+    'Bayramlar', 'Eid celebrations',
+    'Ramazan Bayramı, Ramazan ayının sonunda kutlanır. Kurban Bayramı, hac günlerine denk gelir. Bayramlarda insanlar birbirini tebrik eder.',
+    'Eid al-Fitr is celebrated at the end of Ramadan. Eid al-Adha takes place during the days of Hajj. People greet each other on Eid.',
+    [
+      [['Ramazan’dan sonra hangi bayram gelir?', 'Which celebration follows Ramadan?'], ['Ramazan Bayramı', 'Eid al-Fitr'], ['Kurban Bayramı', 'Eid al-Adha'], ['Yılbaşı', 'New Year']],
+      [['Hac günlerine denk gelen bayram hangisidir?', 'Which celebration takes place during Hajj?'], ['Kurban Bayramı', 'Eid al-Adha'], ['Ramazan Bayramı', 'Eid al-Fitr'], ['Yılbaşı', 'New Year']],
+    ],
+  ],
+  [
+    'Selamlaşma', 'Greetings',
+    'Selâmün aleyküm, “Esenlik üzerinize olsun” anlamına gelir. Bu selâma “Aleyküm selâm” diye karşılık verilebilir.',
+    'As-salamu alaykum means “Peace be upon you.” One can reply with “Wa alaykum as-salam.”',
+    [
+      [['Selâmün aleyküm ne anlama gelir?', 'What does as-salamu alaykum mean?'], ['Esenlik üzerinize olsun', 'Peace be upon you'], ['İyi geceler', 'Good night'], ['Teşekkür ederim', 'Thank you']],
+      [['Selâma nasıl karşılık verilebilir?', 'How can one reply to the greeting?'], ['Aleyküm selâm', 'Wa alaykum as-salam'], ['Sahur', 'Suhoor'], ['İftar', 'Iftar']],
+    ],
+  ],
+  [
+    'Komşuya iyilik', 'Kindness to neighbours',
+    'İslam’da komşulara iyi davranmaya önem verilir. Bir komşuya yardım etmek ve elindekini paylaşmak buna örnektir.',
+    'Islam emphasises kindness to neighbours. Helping a neighbour and sharing what you have are examples.',
+    [
+      [['Komşuya iyi davranmaya hangisi örnektir?', 'Which is an example of kindness to a neighbour?'], ['İhtiyacı olduğunda yardımcı olmak', 'Helping when they need it'], ['Eşyasını izinsiz almak', 'Taking their things without asking'], ['Kapısını rahatsız etmek için çalmak', 'Knocking just to bother them']],
+      [['Hangisi paylaşmaya örnektir?', 'Which is an example of sharing?'], ['Hazırladığın yemekten ikram etmek', 'Offering some food you made'], ['Başkalarının payını almak', 'Taking someone else’s share'], ['Verdiğin sözü unutmak', 'Forgetting a promise']],
+    ],
+  ],
+  [
+    'Dua', 'Supplication',
+    'Dua, Allah’a yönelip yardım istemeyi veya şükretmeyi içerebilir. Kişi kendi sözleriyle de dua edebilir.',
+    'Dua is turning to Allah in supplication, which can include asking for help or giving thanks. A person can make dua in their own words.',
+    [
+      [['Dua ederken hangisi yapılabilir?', 'What can a person do in dua?'], ['Şükretmek', 'Give thanks'], ['Pazarlık yapmak', 'Bargain at a shop'], ['Bilet almak', 'Buy a ticket']],
+      [['Kişi hangi sözlerle dua edebilir?', 'What words can a person use in dua?'], ['Kendi sözleriyle de dua edebilir', 'They can use their own words'], ['Yalnız bir şarkının sözleriyle', 'Only the words of a song'], ['Yalnız sayı sayarak', 'Only by counting']],
+    ],
+  ],
+];
+
+const extraReligionTopics = topics.map(([titleTr, titleEn, passageTr, passageEn, items]) => ({
+  title: [titleTr, titleEn],
+  passage: [passageTr, passageEn],
+  items,
+}));
+
+return { extraReligionTopics };
+})();
+
+const module_starter_languages_js = (() => {
+// Each row contains a language code followed by five greetings and the numbers one to five.
+const vocabulary = `tr|Selam|Günaydın|İyi geceler|Teşekkür ederim|Yarın görüşürüz|bir|iki|üç|dört|beş
+ug|ياخشىمۇسىز|خەيرلىك ئەتىگەن|خەيرلىك تۈن|رەھمەت|ئەتە كۆرۈشەيلى|بىر|ئىككى|ئۈچ|تۆت|بەش`;
+
+const starterVocabulary = Object.fromEntries(vocabulary.split('\n').map(row => {
+  const [code, ...translations] = row.split('|');
+  return [code, translations];
+}));
+
+const numberClues = {
+  en: ['One', 'Two', 'Three', 'Four', 'Five'],
+  tr: ['Bir', 'İki', 'Üç', 'Dört', 'Beş'],
+};
+
+// Food and places, in the same order as topicClues.
+const topics = `ar|ماء|خبز|تفاحة|حليب|شاي|مدرسة|مكتبة|سوق|حديقة|محطة
+en|water|bread|apple|milk|tea|school|library|market|park|station
+tr|su|ekmek|elma|süt|çay|okul|kütüphane|pazar|park|istasyon
+ug|سۇ|نان|ئالما|سۈت|چاي|مەكتەپ|كۇتۇپخانا|بازار|باغچا|بېكەت`;
+
+const topicVocabulary = Object.fromEntries(topics.split('\n').map(row => {
+  const [code, ...translations] = row.split('|');
+  return [code, translations];
+}));
+
+const topicClues = { en: topicVocabulary.en, tr: topicVocabulary.tr };
+
+return { starterVocabulary, numberClues, topicVocabulary, topicClues };
+})();
+
+const module_activities_js = (() => {
+const { lessons } = module_lessons_js;
+const { languageOptions } = module_i18n_js;
+const { extraReligionTopics } = module_religion_topics_js;
+const { numberClues, starterVocabulary, topicClues, topicVocabulary } = module_starter_languages_js;
+
+const targetLanguages = Object.fromEntries(languageOptions().map(({ code, name }) => [code, name]));
+const speechLanguages = { en: 'en-GB', ar: 'ar-SA', tr: 'tr-TR' };
+
+const phrases = [
+  ['Hi', 'مرحبًا'],
+  ['Good morning', 'صباح الخير'],
+  ['Good night', 'تصبح على خير'],
+  ['Thank you', 'شكرًا'],
+  ['See you tomorrow', 'إلى الغد'],
+  ['I would like some water.', 'أريد بعض الماء.'],
+  ['Where is the station?', 'أين المحطة؟'],
+  ['How much does it cost?', 'كم سعره؟'],
+  ['I need a ticket.', 'أحتاج إلى تذكرة.'],
+  ['Could you help me?', 'هل يمكنك مساعدتي؟'],
+  ['We are going to the market.', 'سنذهب إلى السوق.'],
+  ['The shop is closed today.', 'المتجر مغلق اليوم.'],
+  ['Yesterday I bought some bread.', 'اشتريت بعض الخبز أمس.'],
+  ['Can we meet at noon?', 'هل يمكننا أن نلتقي عند الظهر؟'],
+  ['I will come back on Friday.', 'سأعود يوم الجمعة.'],
+  ["I am looking for the library.", "أبحث عن المكتبة."],
+  ["Turn left at the corner.", "انعطف يسارًا عند الزاوية."],
+  ["Is it far from here?", "هل هو بعيد من هنا؟"],
+  ["The museum is next to the park.", "المتحف بجوار الحديقة."],
+  ["We can walk there.", "يمكننا الذهاب إلى هناك سيرًا على الأقدام."],
+  ["I like reading books.", "أحب قراءة الكتب."],
+  ["She plays the guitar.", "هي تعزف على الغيتار."],
+  ["They swim on Saturdays.", "يسبحون أيام السبت."],
+  ["What do you do on weekends?", "ماذا تفعل في عطلة نهاية الأسبوع؟"],
+  ["My friends and I play football.", "ألعب كرة القدم مع أصدقائي."],
+];
+
+const turkishPhrases = [
+  'Selam', 'Günaydın', 'İyi geceler', 'Teşekkür ederim', 'Yarın görüşürüz',
+  'Biraz su istiyorum.', 'İstasyon nerede?', 'Ne kadar?', 'Bir bilete ihtiyacım var.', 'Bana yardım edebilir misiniz?',
+  'Pazara gidiyoruz.', 'Dükkân bugün kapalı.', 'Dün biraz ekmek aldım.', 'Öğlen buluşabilir miyiz?', 'Cuma günü geri döneceğim.',
+  "Kütüphaneyi arıyorum.",
+  "Köşeden sola dön.",
+  "Buradan uzak mı?",
+  "Müze parkın yanında.",
+  "Oraya yürüyerek gidebiliriz.",
+  "Kitap okumayı severim.",
+  "O gitar çalıyor.",
+  "Cumartesi günleri yüzerler.",
+  "Hafta sonları ne yaparsın?",
+  "Arkadaşlarımla futbol oynarız.",
+];
+
+const phrasesPerLesson = 5;
+function starterLessonCount(code) {
+  const vocabularySize = starterVocabulary[code]?.length ?? phrases.length;
+  return (vocabularySize + topicVocabulary[code].length) / phrasesPerLesson;
 }
 
-return { languageOptions, initialLanguage, chooseLanguage };
+function structuredLessonCount(code) {
+  return starterLessonCount(code) * 3;
+}
+
+const religionTopics = [
+  {
+    title: ['İslam’ın beş şartı', 'The Five Pillars of Islam'],
+    passage: ['İslam’ın beş şartı kelime-i şehadet getirmek, namaz kılmak, zekât vermek, Ramazan ayında oruç tutmak ve gücü yetenler için hacca gitmektir.', 'The Five Pillars of Islam are the declaration of faith, prayer, zakat, fasting during Ramadan, and pilgrimage for those who are able.'],
+    items: [
+      [['İslam’ın kaç şartı vardır?', 'How many pillars are there in Islam?'], ['Beş', 'Five'], ['Üç', 'Three'], ['Yedi', 'Seven']],
+      [['Ramazan ayında yerine getirilen şart hangisidir?', 'Which pillar is observed during Ramadan?'], ['Oruç', 'Fasting'], ['Hac', 'Pilgrimage'], ['Zekât', 'Zakat']],
+      [['Gücü yetenlerin Mekke’ye yaptığı ibadetin adı nedir?', 'What is the pilgrimage to Mecca called?'], ['Hac', 'Hajj'], ['İftar', 'Iftar'], ['Ezan', 'Adhan']],
+    ],
+  },
+  {
+    title: ['Ramazan ve oruç', 'Ramadan and fasting'],
+    passage: ['Ramazan orucu tan yerinin ağarmasıyla başlar ve güneş batınca sona erer. Oruçtan önceki öğüne sahur, orucun açıldığı öğüne iftar denir.', 'The daily Ramadan fast begins at dawn and ends at sunset. The meal before dawn is called suhoor, and the meal that breaks the fast is called iftar.'],
+    items: [
+      [['Oruçtan önceki öğünün adı nedir?', 'What is the meal before dawn called?'], ['Sahur', 'Suhoor'], ['İftar', 'Iftar'], ['Zekât', 'Zakat']],
+      [['İftar ne zaman yapılır?', 'When is iftar?'], ['Güneş batınca', 'At sunset'], ['Öğle vakti', 'At noon'], ['Tan yeri ağarınca', 'At dawn']],
+      [['Orucun açıldığı öğünün adı nedir?', 'What is the meal that breaks the fast called?'], ['İftar', 'Iftar'], ['Sahur', 'Suhoor'], ['Hac', 'Hajj']],
+    ],
+  },
+  {
+    title: ['Namaz ve kıble', 'Prayer and the qibla'],
+    passage: ['Ezan, namaz vaktini duyuran çağrıdır. Müslümanlar namaz kılarken Mekke’deki Kâbe’ye doğru yönelir. Bu yöne kıble denir.', 'The adhan is the call announcing prayer time. Muslims face the Kaaba in Mecca during prayer. This direction is called the qibla.'],
+    items: [
+      [['Namaz vaktini bildiren çağrı nedir?', 'What is the call announcing prayer time?'], ['Ezan', 'Adhan'], ['Sahur', 'Suhoor'], ['İftar', 'Iftar']],
+      [['Namazda dönülen yöne ne denir?', 'What is the direction faced during prayer called?'], ['Kıble', 'Qibla'], ['Minare', 'Minaret'], ['Avlu', 'Courtyard']],
+      [['Kâbe hangi şehirdedir?', 'Which city is the Kaaba in?'], ['Mekke', 'Mecca'], ['Kahire', 'Cairo'], ['İstanbul', 'Istanbul']],
+    ],
+  },
+  ...extraReligionTopics,
+];
+
+const stories = [
+  {
+    title: ['Kayıp anahtar', 'The lost key'],
+    passage: 'Mina is ready to leave for school, but she cannot find her key. She looks under her bed and inside her bag. Her brother finds it on the kitchen table, next to a glass of water. Mina thanks him and leaves for school.',
+    items: [
+      ['Where is Mina going?', 'To school', 'To the market', 'To the library'],
+      ['Who finds the key?', 'Her brother', 'Mina', 'Her teacher'],
+      ['Where was the key?', 'On the kitchen table', 'Under the bed', 'Inside the bag'],
+    ],
+  },
+  {
+    title: ['Yağmurlu bir cuma', 'A rainy Friday'],
+    passage: 'On Friday, Yusuf plans to ride his bike to the library. It starts raining just as he opens the door. He puts on his coat and takes the bus instead. At the library, he borrows a book about the sea for his little sister.',
+    items: [
+      ['Why does Yusuf change his plan?', 'It starts raining.', 'His bike breaks.', 'The library closes.'],
+      ['How does he get to the library?', 'By bus', 'By bike', 'On foot'],
+      ['Who is the book for?', 'His sister', 'His teacher', 'His friend'],
+    ],
+  },
+  {
+    title: ['Mahalle bahçesi', 'The community garden'],
+    passage: 'Although their first tomato plants did not survive, Leyla and her neighbours decided to try again. This time they asked a gardener for advice. He suggested watering the plants early in the morning. By August they had grown more tomatoes than they could eat, so they shared them with a nearby food bank.',
+    items: [
+      ['What did they do differently the second time?', 'They asked a gardener for advice.', 'They stopped growing tomatoes.', 'They bought tomatoes from a food bank.'],
+      ['When did the gardener suggest watering?', 'Early in the morning', 'At noon', 'Late at night'],
+      ['Why did they share the tomatoes?', 'They had more than they could eat.', 'The plants had died.', 'They wanted gardening advice.'],
+    ],
+  },
+];
+
+function shuffle(items) {
+  const shuffled = [...items];
+  for (let index = shuffled.length - 1; index > 0; index--) {
+    const other = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[other]] = [shuffled[other], shuffled[index]];
+  }
+  return shuffled;
+}
+
+function activityQuestion(prompt, answer, alternatives, language, extra = {}) {
+  return { plain: true, prompt, answer, choices: alternatives && shuffle([answer, ...alternatives]), language, ...extra };
+}
+
+const grammar = [
+  ['Every day, {name} ___ to the {place}.', 'goes', 'go', 'going'],
+  ['Yesterday, {name} ___ to the {place}.', 'went', 'goes', 'go'],
+  ['Tomorrow, {name} will ___ to the {place}.', 'go', 'went', 'goes'],
+  ['{name} has never ___ to the {place} before.', 'been', 'went', 'go'],
+  ['If {name} had known the {place} was closed, they ___ at home.', 'would have stayed', 'will stay', 'would stay'],
+  ['By the time the {place} opened, {name} ___ for an hour.', 'had been waiting', 'has been waiting', 'will be waiting'],
+];
+const names = ['Mina', 'Yusuf', 'Leyla', 'Sam', 'Lina', 'Omar', 'Adam', 'Noor'];
+const places = ['library', 'market', 'museum', 'park', 'station', 'shop', 'bakery', 'café'];
+
+function grammarQuestions(level) {
+  const templates = grammar.slice(0, Math.min(grammar.length, 1 + level));
+  return shuffle(names).slice(0, 4).map((name, index) => {
+    const [sentence, answer, ...alternatives] = templates[(level + index) % templates.length];
+    const place = shuffle(places)[0];
+    const prompt = sentence.replace('{name}', name).replace('{place}', place);
+    return activityQuestion(prompt, answer, alternatives, 'en');
+  });
+}
+
+function languageQuestions(code, level = 0, promptLanguage = 'en') {
+  if (code === 'en') {
+    const available = lessons.filter(lesson => lesson.difficulty <= Math.min(20, 4 + level * 4));
+    const pool = available.flatMap(lesson => lesson.questions);
+    return shuffle([...shuffle(pool).slice(0, 4), ...grammarQuestions(level)]);
+  }
+
+  const clueLanguage = promptLanguage === 'tr' && code !== 'tr' ? 'tr' : 'en';
+  const clues = clueLanguage === 'tr' ? turkishPhrases : phrases.map(row => row[0]);
+  const words = starterVocabulary[code];
+  const basicEntries = words
+    ? words.map((answer, index) => [answer, index < phrasesPerLesson
+      ? clues[index] : numberClues[clueLanguage][index - phrasesPerLesson]])
+    : phrases.map(([, arabic], index) => [arabic, clues[index]]);
+  const entries = [...basicEntries, ...topicVocabulary[code].map((answer, index) => [answer, topicClues[clueLanguage][index]])];
+  const lessonCount = starterLessonCount(code);
+  const structured = level < structuredLessonCount(code);
+  const topic = level % lessonCount;
+  const start = topic * phrasesPerLesson;
+  const current = structured ? entries.slice(start, start + phrasesPerLesson) : entries;
+  const pass = Math.floor(level / lessonCount);
+  return shuffle(current).slice(0, phrasesPerLesson).map((entry, index) => {
+    const reverse = (structured ? pass === 1 || (pass === 2 && index % 2 === 1) : level % 2 === 1);
+    const answerIndex = reverse ? 1 : 0;
+    const alternatives = shuffle(current.filter(other => other !== entry)).slice(0, 2)
+      .map(other => other[answerIndex]);
+    return activityQuestion(
+      entry[1 - answerIndex],
+      entry[answerIndex],
+      alternatives,
+      reverse ? clueLanguage : code,
+      { promptLanguage: reverse ? code : clueLanguage },
+    );
+  });
+}
+
+
+const speakingSentences = {
+  tr: ['Merhaba, nasılsın?', 'Bir bardak su istiyorum.', 'Kütüphane nerede?', 'Yarın görüşürüz.', 'Kitap okumayı severim.', 'Bana yardım eder misin?'],
+  en: ['Hello, how are you?', 'I would like a glass of water.', 'Where is the library?', 'See you tomorrow.', 'I like reading books.', 'Can you help me?'],
+  ug: ['ياخشىمۇسىز؟', 'بىر ئىستاكان سۇ ئىچكۈم بار.', 'كۇتۇپخانا قەيەردە؟', 'ئەتە كۆرۈشەيلى.', 'مەن كىتاب ئوقۇشنى ياخشى كۆرىمەن.', 'ماڭا ياردەم قىلالامسىز؟'],
+  ar: ['مرحبًا، كيف حالك؟', 'أريد كوبًا من الماء.', 'أين المكتبة؟', 'أراك غدًا.', 'أحب قراءة الكتب.', 'هل يمكنك مساعدتي؟'],
+};
+
+function speakingQuestions(code) {
+  return shuffle(speakingSentences[code]).slice(0, 4).map(answer => ({ answer, audio: answer, language: code }));
+}
+
+return { targetLanguages, speechLanguages, starterLessonCount, structuredLessonCount, religionTopics, stories, shuffle, activityQuestion, languageQuestions, speakingQuestions };
 })();
 
 const module_missions_js = (() => {
@@ -3754,8 +3670,7 @@ return { missionTargets, missionRewardXp, missionRewardGems, countCompletedLesso
 })();
 
 const module_app_js = (() => {
-const { setupConversation } = module_conversation_js;
-const { activityQuestion, languageQuestions, religionTopics, speechLanguages, stories, targetLanguages } = module_activities_js;
+const { activityQuestion, languageQuestions, religionTopics, shuffle, speakingQuestions, speechLanguages, structuredLessonCount, stories, targetLanguages } = module_activities_js;
 const { lessons, units } = module_lessons_js;
 const { chooseLanguage, initialLanguage, languageOptions } = module_i18n_js;
 const { countCompletedLessons, missionRewardGems, missionRewardXp, missionTargets, settleMissionRewards, spendPotion } = module_missions_js;
@@ -3811,6 +3726,8 @@ const avatarDialog = document.querySelector('#avatar-dialog');
 const avatarOptions = document.querySelector('#avatar-options');
 const languageButton = document.querySelector('#interface-language');
 const languageDialog = document.querySelector('#language-dialog');
+const placementDialog = document.querySelector('#placement-dialog');
+const speechRecognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
 const languageSearch = document.querySelector('#language-search');
 const languageList = document.querySelector('#language-options');
 const languageStatus = document.querySelector('#language-status');
@@ -3820,6 +3737,7 @@ const initial = initialLanguage(new URLSearchParams(window.location.search).get(
 let locale = initial.locale;
 let pendingLanguage;
 let feedbackAudio;
+let activeRecognition;
 let view = 'learn';
 let session;
 let state = loadProgress();
@@ -3849,8 +3767,6 @@ function html(value) {
 function tr(key, params) {
   return html(t(key, params));
 }
-
-const renderConversation = setupConversation(main, tr);
 
 function courseText(value) {
   return html(locale.courseText(value));
@@ -3913,6 +3829,11 @@ function isLessonOpen(index) {
   if (unitIndex === 0 || state.passedTests?.includes(unitIndex - 1) || state.unlockedThrough === start) return true;
   const previousStart = units[unitIndex - 1].start;
   return lessons.slice(previousStart, start).every((_, offset) => state.completed.includes(previousStart + offset));
+}
+
+function activeLesson() {
+  const start = state.selectedLessonStart ?? state.unlockedThrough ?? 0;
+  return lessons.findIndex((_, index) => index >= start && isLessonOpen(index) && !state.completed.includes(index));
 }
 
 function testQuestions(unitIndex) {
@@ -4054,26 +3975,41 @@ function activityCard({ id, title, icon, description, label = 'start', disabled 
 }
 
 function activityLanguagePicker(code) {
+  const names = new Intl.DisplayNames([locale.code], { type: 'language' });
   return `<label class="target-picker"><span>${tr('targetLanguage')}</span>
     <select id="target-language">${Object.entries(targetLanguages).map(([id, name]) =>
-      `<option value="${id}" lang="${id}" ${code === id ? 'selected' : ''}>${html(name)}</option>`).join('')}
+      `<option value="${id}" ${code === id ? 'selected' : ''}>${html(names.of(id) ?? name)}</option>`).join('')}
     </select></label>`;
+}
+
+function audioAvailable() {
+  return Boolean(window.speechSynthesis && window.SpeechSynthesisUtterance);
+}
+
+function religionProgress() {
+  return Math.min(religionTopics.length - 1, 1 + religionTopics.findLastIndex((_, index) => activityCount(`religion-${index}`) > 0));
+}
+
+function mixedCards() {
+  return activityCard({ id: 'mixed', title: t('mixedPractice'), icon: '◈', label: 'openActivity' }) +
+    activityCard({ id: 'speaking', title: t('speaking'), icon: '◉', label: 'openActivity', disabled: !audioAvailable() || !speechRecognition });
 }
 
 function renderActivityView() {
   const code = targetLanguage();
   const index = locale.code === 'tr' ? 0 : 1;
-  const listening = view === 'listening';
-  const enabled = Boolean(window.speechSynthesis && window.SpeechSynthesisUtterance);
-  const contents = listening
+  const speaking = view === 'speaking';
+  const enabled = audioAvailable() && Boolean(speechRecognition);
+  const topics = view === 'religion' ? religionTopics.slice(0, religionProgress() + 1) : stories;
+  const contents = speaking
     ? activityLanguagePicker(code) + activityCard({
-      id: 'listening', title: targetLanguages[code], icon: '♫', disabled: !enabled,
-    }) + (enabled ? '' : `<p class="panel">${tr('audioUnavailable')}</p>`)
-    : `<div class="path">${(view === 'religion' ? religionTopics : stories).map((entry, number) => activityCard({
+      id: 'speaking', title: targetLanguages[code], icon: '◉', disabled: !enabled,
+    }) + (enabled ? '' : `<p class="panel">${tr('speechUnavailable')}</p>`)
+    : `<div class="path">${topics.map((entry, number) => activityCard({
       id: `${view}-${number}`, title: entry.title[index], icon: view === 'religion' ? '☾' : '▤',
-      label: view === 'religion' ? 'openTopic' : 'readStory',
+      label: view === 'religion' ? (activityCount(`religion-${number}`) ? 'repeat' : 'openTopic') : 'readStory',
     })).join('')}</div>`;
-  const hint = listening ? 'listeningHint' : view === 'religion' ? 'religionHint' : 'storyHint';
+  const hint = { speaking: 'speakingHint', religion: 'religionHint', stories: 'storyHint' }[view];
   main.innerHTML = `<header class="page-header"><h1>${tr(view)}</h1><p>${tr(hint)}</p></header>${contents}`;
 }
 
@@ -4081,8 +4017,8 @@ function courseActivities(code) {
   const count = activityCount(`round-${code}`);
   const title = code === 'en' ? t('extraPractice') : `${targetLanguages[code]} · ${t('starterCourse')}`;
   const description = code === 'en' ? t('practiceDescription') :
-    t(count < 3 ? 'practiceRound' : 'reviewCourse', { number: count + 1 });
-  return activityLanguagePicker(code) + activityCard({ id: 'round', title, description, icon: '✦' });
+    t(count < structuredLessonCount(code) ? 'practiceRound' : 'reviewCourse', { number: count + 1 });
+  return activityLanguagePicker(code) + activityCard({ id: 'round', title, description, icon: '✦', label: code === 'en' ? 'openActivity' : 'start' });
 }
 
 function render() {
@@ -4130,12 +4066,7 @@ function render() {
     return;
   }
 
-  if (view === 'conversation') {
-    renderConversation();
-    return;
-  }
-
-  if (['religion', 'listening', 'stories'].includes(view)) {
+  if (['religion', 'speaking', 'stories'].includes(view)) {
     renderActivityView();
     return;
   }
@@ -4144,31 +4075,36 @@ function render() {
   const code = targetLanguage();
   const courseControls = practice ? '' : courseActivities(code);
   if (!practice && code !== 'en') {
-    main.innerHTML = `<header class="page-header"><h1>${html(targetLanguages[code])}</h1></header>${courseControls}`;
+    main.innerHTML = `<header class="page-header"><h1>${html(targetLanguages[code])}</h1></header>${courseControls}<div class="path">${mixedCards()}</div>`;
     return;
   }
   const lessonHeading = practice ? 'h2' : 'h3';
+  const current = activeLesson();
   const cards = lessons.map((lesson, index) => {
     const completed = state.completed.includes(index);
     const open = isLessonOpen(index);
     if (practice && !completed) return '';
+    const label = completed ? 'repeat' : index === current ? 'start' : 'openActivity';
     return `<article class="step ${completed ? 'done' : open ? 'current' : 'locked'}">
       <div class="node" aria-hidden="true">${completed ? '✓' : lesson.icon}</div>
       <div class="step-copy"><${lessonHeading}>${courseText(lesson.title)}</${lessonHeading}><p>${courseText(lesson.description)}</p><small>${tr('difficulty', { level: lesson.difficulty })}</small></div>
       ${open
-        ? `<button type="button" data-lesson="${index}" aria-label="${courseText(lesson.title)} · ${tr(completed ? 'repeat' : 'start')}">${tr(completed ? 'repeat' : 'start')}</button>`
+        ? `<button type="button" data-lesson="${index}" aria-label="${courseText(lesson.title)} · ${tr(label)}">${tr(label)}</button>`
         : `<span class="lesson-lock" role="img" aria-label="${tr('locked')}">🔒</span>`}
     </article>`;
   });
   const path = practice
     ? `<div class="path">${cards.join('') || `<p class="panel">${tr('emptyPractice')}</p>`}</div>`
     : units.map((unit, index) => {
-      const unitCards = cards.slice(unit.start, units[index + 1]?.start ?? cards.length).join('');
+      const unitCards = cards.slice(unit.start, units[index + 1]?.start ?? cards.length);
+      if (current >= unit.start && current < unit.start + unitCards.length) {
+        unitCards.splice(current - unit.start + 1, 0, mixedCards());
+      }
       return `<section class="unit" aria-labelledby="unit-${index}">
         <header class="banner"><div><span>${tr('unit', { number: index + 1 })} · ${courseText(unit.difficulty)}</span><h2 id="unit-${index}">${courseText(unit.title)}</h2><p>${courseText(unit.description)}</p></div>
         ${!isLessonOpen(unit.start) ? `<button type="button" class="unit-jump" data-jump-unit="${index}" aria-label="${tr('jumpHere')} · ${courseText(unit.title)}">${tr('jumpHere')}</button>` : ''}
         ${index === 0 ? '<div class="banner-art" aria-hidden="true"><i>✧</i><b>Hi!</b><em>Aa</em><i>✦</i></div>' : ''}</header>
-        <div class="path">${unitCards}</div>
+        <div class="path">${unitCards.join('')}</div>
       </section>`;
     }).join('');
 
@@ -4210,33 +4146,31 @@ async function playFeedback(correct) {
   }
 }
 
-function showQuestion() {
-  dialog.scrollTop = 0;
-  const question = session.questions[session.index];
-  const localizedQuestion = question.plain ? {
-    choices: question.choices, answer: question.answer, answerLang: question.language,
-  } : locale.question(question);
-  progress.max = session.questions.length;
-  progress.value = session.index;
-  position.textContent = `${session.index + 1} / ${session.questions.length}`;
-  exercise.innerHTML = `
-    <p class="exercise-label">${html(session.title)}</p>
-    ${session.activity === 'round' && targetLanguage() !== 'en' ? `<p>${tr('writeInTarget')}</p>` : ''}
-    <h2 id="lesson-title" tabindex="-1">${questionPrompt(question)}</h2>
-    ${session.passage ? `<p class="reading-passage" lang="${session.passageLanguage}" dir="auto">${html(session.passage)}</p>` : ''}
-    ${session.activity === 'listening' ? '<p id="audio-status" role="status" hidden></p>' : ''}
-    ${question.audio && 'speechSynthesis' in window ? `<button class="audio" id="listen" type="button">🔊 ${tr('listen')}</button>` : ''}
-    <form>
-      ${localizedQuestion.choices ? `<fieldset><legend class="sr-only">${tr('chooseAnswer')}</legend>
-        ${localizedQuestion.choices.map((choice, index) => `<label class="choice"><input type="radio" name="answer" value="${index}" required> <bdi lang="${localizedQuestion.answerLang}">${html(choice)}</bdi></label>`).join('')}</fieldset>`
-        : `<label class="sr-only" for="answer">${tr('yourAnswer')}</label><input id="answer" name="answer" type="text" dir="auto" autocomplete="off" required placeholder="${tr('typeAnswer')}">`}
-      <p id="feedback" aria-live="polite" aria-atomic="true"><span class="feedback-icon" aria-hidden="true"></span><span class="feedback-text"></span></p>
-      <button type="submit" class="primary">${tr(session.unit == null ? 'check' : 'submitAnswer')}</button>
-    </form>`;
+const choiceDistractors = [...new Set(lessons.flatMap(lesson =>
+  lesson.questions.filter(question => !question.choices).map(({ answer }) => answer)))];
 
-  exercise.querySelector('#listen')?.addEventListener('click', () => {
+function withChoices(question) {
+  if (question.choices || !question.prompt) return question;
+  const sentence = /\s/u.test(question.answer);
+  const alternatives = shuffle(choiceDistractors.filter(answer =>
+    normalize(answer) !== normalize(question.answer) && /\s/u.test(answer) === sentence)).slice(0, 2);
+  return { ...question, choices: shuffle([question.answer, ...alternatives]) };
+}
+
+function stopRecognition() {
+  const recognition = activeRecognition;
+  activeRecognition = undefined;
+  recognition?.abort();
+}
+
+function spokenText(value) {
+  return value.normalize('NFKC').toLowerCase().replace(/[\u064B-\u065F\u0670]/gu, '')
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
+}
+
+function sayQuestion(question) {
     const speech = new SpeechSynthesisUtterance(question.audio);
-    speech.lang = speechLanguages[question.language] ?? speechLanguages.en;
+    speech.lang = question.language ? speechLanguages[question.language] ?? question.language : speechLanguages.en;
     const status = exercise.querySelector('#audio-status');
     const showAudioError = () => {
       if (!status) return;
@@ -4247,13 +4181,117 @@ function showQuestion() {
       if (!['canceled', 'interrupted'].includes(event.error)) showAudioError();
     };
     if (status) status.hidden = true;
+    if (question.language && !Object.hasOwn(speechLanguages, question.language)) {
+      const voices = speechSynthesis.getVoices();
+      const matchingVoice = voices.find(voice => voice.lang.split(/[-_]/u)[0].toLowerCase() === question.language);
+      if (!matchingVoice) {
+        showAudioError();
+        return;
+      }
+      speech.voice = matchingVoice;
+    }
     speechSynthesis.cancel();
     try {
       speechSynthesis.speak(speech);
     } catch {
       showAudioError();
     }
+}
+
+function showSpeakingQuestion(question) {
+  exercise.innerHTML = `
+    <p class="exercise-label">${html(session.title)}</p>
+    <h2 id="lesson-title" tabindex="-1">${tr('repeatSentence')}</h2>
+    <p class="reading-passage" lang="${question.language}" dir="auto">${html(question.answer)}</p>
+    <p id="audio-status" role="status" hidden></p>
+    <div class="result-actions">
+      <button class="audio" id="listen" type="button">🔊 ${tr('listen')}</button>
+      <button class="primary" id="speak" type="button">${tr('startSpeaking')}</button>
+    </div>
+    <p id="speech-feedback" role="status"></p>
+    <button class="primary" id="speech-next" type="button" hidden>${tr('continue')}</button>`;
+  const feedback = exercise.querySelector('#speech-feedback');
+  const record = exercise.querySelector('#speak');
+  const listen = exercise.querySelector('#listen');
+  const next = exercise.querySelector('#speech-next');
+  listen.addEventListener('click', () => sayQuestion(question));
+  record.addEventListener('click', () => {
+    window.speechSynthesis.cancel();
+    const recognition = new speechRecognition();
+    recognition.lang = speechLanguages[question.language] ?? question.language;
+    recognition.maxAlternatives = 3;
+    activeRecognition = recognition;
+    record.disabled = true;
+    listen.disabled = true;
+    next.hidden = true;
+    next.textContent = t('continue');
+    feedback.textContent = t('speechRecording');
+    recognition.onresult = event => {
+      if (activeRecognition !== recognition) return;
+      const results = [...event.results[0]];
+      const correct = results.some(({ transcript }) => spokenText(transcript) === spokenText(question.answer));
+      feedback.textContent = correct ? t('speechCorrect') : t('speechRetry', { heard: results[0].transcript });
+      if (correct) {
+        session.correct++;
+        next.hidden = false;
+        next.focus();
+      }
+    };
+    recognition.onerror = () => {
+      if (activeRecognition !== recognition) return;
+      feedback.textContent = t('speechUnavailable');
+      next.hidden = false;
+      next.textContent = t('skipSpeech');
+    };
+    recognition.onend = () => {
+      if (activeRecognition !== recognition) return;
+      activeRecognition = undefined;
+      record.disabled = !next.hidden && next.textContent !== t('skipSpeech');
+      listen.disabled = false;
+      if (feedback.textContent === t('speechRecording')) feedback.textContent = t('speechNoResult');
+    };
+    try {
+      recognition.start();
+    } catch {
+      recognition.onerror();
+      recognition.onend();
+    }
   });
+  next.addEventListener('click', () => {
+    stopRecognition();
+    session.index++;
+    if (session.index === session.questions.length) finishSession();
+    else showQuestion();
+  });
+  exercise.querySelector('h2').focus();
+}
+
+function showQuestion() {
+  dialog.scrollTop = 0;
+  const question = session.questions[session.index];
+  progress.max = session.questions.length;
+  progress.value = session.index;
+  position.textContent = `${session.index + 1} / ${session.questions.length}`;
+  if (session.activity === 'speaking') {
+    showSpeakingQuestion(question);
+    return;
+  }
+  const localizedQuestion = question.plain ? {
+    choices: question.choices, answer: question.answer, answerLang: question.language,
+  } : locale.question(question);
+  exercise.innerHTML = `
+    ${session.previousResult && session.index === 0 ? `<p role="status">${session.previousResult}</p>` : ''}
+    <p class="exercise-label">${html(session.title)}</p>
+    ${session.activity === 'round' && targetLanguage() !== 'en' ? `<p>${tr('writeInTarget')}</p>` : ''}
+    <h2 id="lesson-title" tabindex="-1">${questionPrompt(question)}</h2>
+    ${session.passage ? `<p class="reading-passage" lang="${session.passageLanguage}" dir="auto">${html(session.passage)}</p>` : ''}
+    <form>
+      <fieldset><legend class="sr-only">${tr('chooseAnswer')}</legend>
+        ${localizedQuestion.choices.map((choice, index) => `<label class="choice"><input type="radio" name="answer" value="${index}" required> <bdi lang="${localizedQuestion.answerLang}">${html(choice)}</bdi></label>`).join('')}</fieldset>
+      <p id="feedback" aria-live="polite" aria-atomic="true"><span class="feedback-icon" aria-hidden="true"></span><span class="feedback-text"></span></p>
+      <button type="submit" class="primary">${tr(session.unit == null ? 'check' : 'submitAnswer')}</button>
+    </form>`;
+
   const form = exercise.querySelector('form');
   let checked = false;
   form.addEventListener('submit', event => {
@@ -4271,7 +4309,6 @@ function showQuestion() {
       return;
     }
     const chosen = question.choices ? question.choices[Number(answer)] : answer;
-    if (session.activity === 'listening') window.speechSynthesis.cancel();
     const correct = normalize(chosen ?? '') === normalize(question.answer);
     if (correct) session.correct++;
     if (session.unit != null) {
@@ -4289,7 +4326,7 @@ function showQuestion() {
     void playFeedback(correct);
     for (const input of form.querySelectorAll('input')) input.disabled = true;
     const button = form.querySelector('button');
-    button.textContent = t('continue');
+    button.textContent = t(session.activity === 'round' && session.index + 1 === session.questions.length ? 'nextRound' : 'continue');
     button.focus();
   });
   exercise.querySelector('h2').focus();
@@ -4311,7 +4348,10 @@ function finishTest() {
   let saved = true;
   if (passed) {
     state.passedTests = [...new Set([...(state.passedTests ?? []), unit])];
-    if (next) state.unlockedThrough = Math.max(state.unlockedThrough ?? 0, next.start);
+    if (next) {
+      state.unlockedThrough = Math.max(state.unlockedThrough ?? 0, next.start);
+      state.selectedLessonStart = next.start;
+    }
     saved = saveProgress();
   }
 
@@ -4322,8 +4362,7 @@ function finishTest() {
     ${passed && next ? `<p class="goal-celebration">${tr('unitUnlocked', { unit: locale.courseText(next.title) })}</p>` : ''}
     ${!saved ? `<p>${tr('testUnsaved')}</p>` : ''}
     ${mistakes.length ? `<details class="test-review"><summary>${tr('reviewMistakes')}</summary><ul>${mistakes.map(question => `<li>${questionPrompt(question)} <bdi lang="${locale.question(question).answerLang}"><strong>${html(locale.question(question).answer)}</strong></bdi></li>`).join('')}</ul></details>` : ''}
-    <div class="result-actions"><button class="quiet avatar-close" type="button" data-finish-close>${tr('close')}</button>
-    ${passed && next ? `<button class="primary" type="button" data-next-lesson="${next.start}">${tr('startNewUnit')}</button>` : ''}</div>
+    <div class="result-actions"><button class="quiet avatar-close" type="button" data-finish-close>${tr('close')}</button></div>
   </div>`;
   render();
   exercise.querySelector('h2').focus();
@@ -4362,6 +4401,15 @@ function finishLesson() {
   if (dailyGems) state.gems = (state.gems ?? 0) + dailyGems;
   const reachedGoal = previousXp < dailyGoal && state.days[today] >= dailyGoal;
   const saved = saveProgress();
+  if (session.activity === 'round' && saved && !missionsFinished && !dailyGems && !reachedGoal && !boosted) {
+    const result = tr('courseContinued', { points: lessonXp, correct, total: questions.length });
+    startActivity('round', result);
+    return;
+  }
+  const nextReligion = session.activity?.startsWith('religion-')
+    ? Number(session.activity.split('-')[1]) + 1 : religionTopics.length;
+  const nextActivity = nextReligion < religionTopics.length ? `religion-${nextReligion}` :
+    ['round', 'mixed', 'speaking'].includes(session.activity) ? session.activity : null;
   const nextLessons = view === 'learn' && !session.activity ? lessons.slice(lesson + 1, lesson + 1 + nextLessonCount)
     .map((next, offset) => ({ ...next, index: lesson + 1 + offset }))
     .filter(next => isLessonOpen(next.index))
@@ -4386,7 +4434,7 @@ function finishLesson() {
         <strong>${courseText(next.title)}</strong><span>${state.completed.includes(next.index) ? `${tr('repeat')} · ` : ''}${tr('difficulty', { level: next.difficulty })}</span>
       </button>`).join('')}</div>` : ''}
     <div class="result-actions"><button class="quiet avatar-close" type="button" data-finish-close>${tr('close')}</button>
-    ${['round', 'listening'].includes(session.activity) ? `<button class="primary" type="button" data-next-activity="${session.activity}">${tr('nextRound')}</button>` : ''}</div></div>`;
+    ${nextActivity ? `<button class="primary" type="button" data-next-activity="${nextActivity}">${tr('nextRound')}</button>` : ''}</div></div>`;
   exercise.querySelector('h2').focus();
   render();
 }
@@ -4419,6 +4467,7 @@ function setView(nextView) {
     else item.removeAttribute('aria-current');
   }
   render();
+  showPlacement();
 }
 
 document.querySelector('nav').addEventListener('click', event => {
@@ -4429,7 +4478,7 @@ document.querySelector('nav').addEventListener('click', event => {
 });
 
 function startSession(options) {
-  session = { ...options, index: 0, correct: 0, mistakes: [] };
+  session = { ...options, questions: options.questions.map(withChoices), index: 0, correct: 0, mistakes: [] };
   showQuestion();
   if (!dialog.open) dialog.showModal();
   exercise.querySelector('h2').focus();
@@ -4440,25 +4489,25 @@ function startLesson(lesson) {
   startSession({ lesson, title: locale.courseText(lessons[lesson].title), questions: lessons[lesson].questions });
 }
 
-function startActivity(activity) {
-  if (activity === 'round' || activity === 'listening') {
+function startActivity(activity, previousResult) {
+  if (['round', 'mixed', 'speaking'].includes(activity)) {
     const code = targetLanguage();
-    const listening = activity === 'listening';
-    if (listening && !(window.speechSynthesis && window.SpeechSynthesisUtterance)) return;
+    if (activity === 'speaking' && (!audioAvailable() || !speechRecognition)) return;
     const activityKey = `${activity}-${code}`;
     const count = activityCount(activityKey);
     const level = code === 'en' ? Math.floor(count / 2) : count;
-    const title = t(code !== 'en' && count >= 3 ? 'reviewCourse' : 'practiceRound', { number: count + 1 });
-    const prompt = t(code === 'en' ? 'listenType' : 'listenChoose');
-    const questions = languageQuestions(code, listening, prompt, level, locale.code);
-    startSession({ activity, activityKey, title: `${targetLanguages[code]} · ${title}`, questions });
+    const title = t(code !== 'en' && count >= structuredLessonCount(code) ? 'reviewCourse' : 'practiceRound', { number: count + 1 });
+    const questions = activity === 'speaking'
+      ? speakingQuestions(code)
+      : languageQuestions(code, activity === 'mixed' ? level + 1 : level, locale.code);
+    startSession({ activity, activityKey, previousResult, title: `${targetLanguages[code]} · ${title}`, questions });
     return;
   }
 
   const [kind, number] = activity.split('-');
   const story = kind === 'stories';
   const entry = (story ? stories : religionTopics)[Number(number)];
-  if (!entry) return;
+  if (!entry || (!story && Number(number) > religionProgress())) return;
   const index = locale.code === 'tr' ? 0 : 1;
   const language = story || index === 1 ? 'en' : 'tr';
   const text = value => Array.isArray(value) ? value[index] : value;
@@ -4476,6 +4525,7 @@ main.addEventListener('change', event => {
   saveProgress();
   render();
   main.querySelector('#target-language').focus();
+  showPlacement();
 });
 
 main.addEventListener('click', event => {
@@ -4522,6 +4572,8 @@ exercise.addEventListener('click', event => {
 
 document.querySelector('#close').addEventListener('click', () => dialog.close());
 dialog.addEventListener('close', () => {
+  if (dialog.open) return;
+  stopRecognition();
   window.speechSynthesis?.cancel();
   const selector = session.activity
     ? `[data-activity="${session.activity}"]`
@@ -4547,7 +4599,7 @@ backToTop.addEventListener('click', () => {
 });
 document.querySelector('#go-to-lesson').addEventListener('click', () => {
   if (view !== 'learn') setView('learn');
-  const next = lessons.findIndex((_, index) => isLessonOpen(index) && !state.completed.includes(index));
+  const next = activeLesson();
   const selector = targetLanguage() !== 'en' || next < 0 ? '[data-activity="round"]' : `[data-lesson="${next}"]`;
   const target = main.querySelector(selector);
   if (!target) return;
@@ -4564,12 +4616,11 @@ function renderLanguages() {
   const localizedNames = new Intl.DisplayNames([locale.code], { type: 'language' });
   const matches = languages.filter(({ code, name, englishName }) =>
     [code, name, englishName, localizedNames.of(code)].some(value => searchKey(value).includes(query)));
-  languageList.innerHTML = matches.map(({ code, name, englishName, bundled }) => `
+  languageList.innerHTML = matches.map(({ code, name }) => `
     <li><button type="button" data-language="${code}" aria-pressed="${code === locale.code}">
       <span><bdi lang="${code}">${html(name)}</bdi>
-      ${name !== englishName ? `<small lang="en">${html(englishName)}</small>` : ''}</span>
-      ${code === locale.code ? `<small>${tr('languageCurrent')}</small>` :
-        bundled ? '' : `<small>${tr('languageBrowser')}</small>`}
+      ${name !== localizedNames.of(code) ? `<small>${html(localizedNames.of(code))}</small>` : ''}</span>
+      ${code === locale.code ? `<small>${tr('languageCurrent')}</small>` : ''}
     </button></li>`).join('') || `<li class="language-empty">${tr('languageEmpty')}</li>`;
 }
 
@@ -4596,6 +4647,7 @@ languageDialog.addEventListener('close', () => {
   languageSearch.disabled = false;
   languageList.inert = false;
   languageButton.focus();
+  showPlacement();
 });
 languageList.addEventListener('click', async event => {
   const option = event.target.closest('[data-language]');
@@ -4625,6 +4677,28 @@ languageList.addEventListener('click', async event => {
   }
 });
 
+function showPlacement() {
+  if (view !== 'learn' || targetLanguage() !== 'en' || state.englishLevel != null
+    || state.completed.length || state.passedTests?.length || languageDialog.open || placementDialog.open) return;
+  placementDialog.showModal();
+}
+
+placementDialog.addEventListener('cancel', event => event.preventDefault());
+placementDialog.addEventListener('click', event => {
+  const button = event.target.closest('[data-english-level]');
+  if (!button) return;
+  const level = Number(button.dataset.englishLevel);
+  const unit = units[level];
+  if (!unit) return;
+  state.englishLevel = level;
+  state.unlockedThrough = Math.max(state.unlockedThrough ?? 0, unit.start);
+  state.selectedLessonStart = unit.start;
+  saveProgress();
+  placementDialog.close();
+  render();
+  main.querySelector(`[data-lesson="${unit.start}"]`)?.focus();
+});
+
 function refreshAtMidnight() {
   const midnight = new Date();
   midnight.setHours(24, 0, 0, 0);
@@ -4638,7 +4712,9 @@ updateBackToTop();
 applyLanguage();
 preserveShareUrlOnBrandLink();
 if (initial.needsSelection) openLanguageDialog();
+else showPlacement();
 refreshAtMidnight();
+
 
 return {  };
 })();
@@ -4651,12 +4727,11 @@ return {  };
     <nav aria-label="Main menu" data-i18n-label="mainMenu">
       <button data-view="learn" aria-current="page"><span aria-hidden="true">▦</span> <span data-i18n="learn">Learn</span></button>
       <button data-view="practice"><span aria-hidden="true">↻</span> <span data-i18n="practice">Practice</span></button>
-      <button data-view="listening"><span aria-hidden="true">♫</span> <span data-i18n="listening">Listening</span></button>
       <button data-view="stories"><span aria-hidden="true">▤</span> <span data-i18n="stories">Stories</span></button>
       <button data-view="stats"><span aria-hidden="true">▥</span> <span data-i18n="stats">My progress</span></button>
       <button data-view="missions"><span aria-hidden="true">◆</span> <span data-i18n="missions">Missions</span></button>
       <button data-view="religion"><span aria-hidden="true">☾</span> <span data-i18n="religion">Religion</span></button>
-      <button data-view="conversation"><span aria-hidden="true">▣</span> <span data-i18n="conversation">Conversation</span></button>
+      <button data-view="speaking"><span aria-hidden="true">◉</span> <span data-i18n="speaking">Speaking</span></button>
     </nav>
     <button id="interface-language" class="language-trigger" type="button" aria-haspopup="dialog">
       <span lang="en" dir="ltr">Interface language</span>
@@ -4691,29 +4766,20 @@ return {  };
     <div id="exercise"></div>
   </div>
 </dialog>
-<dialog id="conversation" aria-labelledby="call-title">
-  <div class="call-header">
-    <h2 id="call-title" tabindex="-1"></h2>
-    <button class="call-end" type="button" data-hang-up data-i18n="callEnd">End call</button>
-  </div>
-  <div class="call-screen"></div>
-  <p class="call-prompt" lang="en" aria-live="polite"></p>
-  <button class="audio" type="button" data-replay data-i18n="listen">Listen</button>
-  <details><summary data-i18n="callExample">Example answer</summary><p class="call-example" lang="en"></p></details>
-  <form>
-    <label for="call-reply" data-i18n="yourAnswer">Your answer</label>
-    <input id="call-reply" lang="en" type="text" autocomplete="off" required>
-    <div class="call-actions">
-      <button class="audio" type="button" data-mic data-i18n="callMic">Microphone</button>
-      <button class="primary" type="submit" data-i18n="callSend">Send</button>
-    </div>
-  </form>
-  <p role="status"></p>
-</dialog>
 <dialog id="avatar-dialog" aria-labelledby="avatar-heading">
   <h2 id="avatar-heading" data-i18n="chooseAvatar">Choose your avatar</h2>
   <div id="avatar-options" class="avatar-options"></div>
   <form method="dialog"><button class="quiet avatar-close" data-i18n="close">Close</button></form>
+</dialog>
+<dialog id="placement-dialog" aria-labelledby="placement-title">
+  <h2 id="placement-title" data-i18n="placementTitle">How much English do you know?</h2>
+  <div class="placement-options">
+    <button type="button" data-english-level="0" data-i18n="placementBeginner">Very little</button>
+    <button type="button" data-english-level="1" data-i18n="placementBasic">A little</button>
+    <button type="button" data-english-level="2" data-i18n="placementIntermediate">A fair amount</button>
+    <button type="button" data-english-level="3" data-i18n="placementAdvanced">A lot</button>
+    <button type="button" data-english-level="4" data-i18n="placementFluent">I know it all</button>
+  </div>
 </dialog>
 <dialog id="language-dialog" aria-labelledby="language-title">
   <div class="language-header">
