@@ -27,8 +27,12 @@
     <nav aria-label="Main menu" data-i18n-label="mainMenu">
       <button data-view="learn" aria-current="page"><span aria-hidden="true">▦</span> <span data-i18n="learn">Learn</span></button>
       <button data-view="practice"><span aria-hidden="true">↻</span> <span data-i18n="practice">Practice</span></button>
-      <button data-view="missions"><span aria-hidden="true">◆</span> <span data-i18n="missions">Missions</span></button>
+      <button data-view="listening"><span aria-hidden="true">♫</span> <span data-i18n="listening">Listening</span></button>
+      <button data-view="stories"><span aria-hidden="true">▤</span> <span data-i18n="stories">Stories</span></button>
       <button data-view="stats"><span aria-hidden="true">▥</span> <span data-i18n="stats">My progress</span></button>
+      <button data-view="missions"><span aria-hidden="true">◆</span> <span data-i18n="missions">Missions</span></button>
+      <button data-view="religion"><span aria-hidden="true">☾</span> <span data-i18n="religion">Religion</span></button>
+      <button data-view="conversation"><span aria-hidden="true">▣</span> <span data-i18n="conversation">Conversation</span></button>
     </nav>
     <button id="interface-language" class="language-trigger" type="button" aria-haspopup="dialog">
       <span lang="en" dir="ltr">Interface language</span>
@@ -63,6 +67,25 @@
     <div id="exercise"></div>
   </div>
 </dialog>
+<dialog id="conversation" aria-labelledby="call-title">
+  <div class="call-header">
+    <h2 id="call-title" tabindex="-1"></h2>
+    <button class="call-end" type="button" data-hang-up data-i18n="callEnd">End call</button>
+  </div>
+  <div class="call-screen"></div>
+  <p class="call-prompt" lang="en" aria-live="polite"></p>
+  <button class="audio" type="button" data-replay data-i18n="listen">Listen</button>
+  <details><summary data-i18n="callExample">Example answer</summary><p class="call-example" lang="en"></p></details>
+  <form>
+    <label for="call-reply" data-i18n="yourAnswer">Your answer</label>
+    <input id="call-reply" lang="en" type="text" autocomplete="off" required>
+    <div class="call-actions">
+      <button class="audio" type="button" data-mic data-i18n="callMic">Microphone</button>
+      <button class="primary" type="submit" data-i18n="callSend">Send</button>
+    </div>
+  </form>
+  <p role="status"></p>
+</dialog>
 <dialog id="avatar-dialog" aria-labelledby="avatar-heading">
   <h2 id="avatar-heading" data-i18n="chooseAvatar">Choose your avatar</h2>
   <div id="avatar-options" class="avatar-options"></div>
@@ -73,7 +96,7 @@
     <h2 id="language-title" data-i18n="languageTitle" tabindex="-1" autofocus>Choose your language</h2>
     <form method="dialog"><button class="quiet" type="submit" aria-label="Close" data-i18n-label="close">×</button></form>
   </div>
-  <p class="language-hint" data-i18n="languageHint">Choose the language you know. The course teaches English.</p>
+  <p class="language-hint" data-i18n="languageHint">Choose a language you know for the interface.</p>
   <label for="language-search" class="sr-only" data-i18n="languageSearch">Search languages</label>
   <input type="search" id="language-search" placeholder="Search languages" data-i18n-placeholder="languageSearch" autocomplete="off">
   <p id="language-status" class="language-status" role="status" hidden></p>

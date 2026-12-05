@@ -1,3 +1,5 @@
+import { setupConversation } from './conversation.js';
+import { activityQuestion, languageQuestions, religionTopics, speechLanguages, stories, targetLanguages } from './activities.js';
 import { lessons, units } from './lessons.js';
 import { chooseLanguage, initialLanguage, languageOptions } from './i18n.js';
 import { countCompletedLessons, missionRewardGems, missionRewardXp, missionTargets, settleMissionRewards, spendPotion } from './missions.js';
@@ -92,11 +94,14 @@ function tr(key, params) {
   return html(t(key, params));
 }
 
+const renderConversation = setupConversation(main, tr);
+
 function courseText(value) {
   return html(locale.courseText(value));
 }
 
 function questionPrompt(question) {
+  if (question.plain) return `<bdi lang="${question.promptLanguage ?? question.language}">${html(question.prompt)}</bdi>`;
   const { shell, quote, quoteLang } = locale.question(question);
   const text = html(quote);
   return html(shell).replace('{text}', () => `<bdi lang="${quoteLang}">${locale.code === 'tr' ? `“${text}”` : text}</bdi>`);
@@ -276,6 +281,54 @@ function renderDailyMissions() {
   </section>`;
 }
 
+function targetLanguage() {
+  return Object.hasOwn(targetLanguages, state.targetLanguage) ? state.targetLanguage : 'en';
+}
+
+function activityCount(key) {
+  return state.activityCounts?.[key] ?? 0;
+}
+
+function activityCard({ id, title, icon, description, label = 'start', disabled = false }) {
+  return `<article class="step">
+    <div class="node" aria-hidden="true">${icon}</div>
+    <div class="step-copy"><h2>${html(title)}</h2>${description ? `<p>${html(description)}</p>` : ''}</div>
+    <button type="button" data-activity="${id}" aria-label="${html(title)} · ${tr(label)}" ${disabled ? 'disabled' : ''}>${tr(label)}</button>
+  </article>`;
+}
+
+function activityLanguagePicker(code) {
+  return `<label class="target-picker"><span>${tr('targetLanguage')}</span>
+    <select id="target-language">${Object.entries(targetLanguages).map(([id, name]) =>
+      `<option value="${id}" lang="${id}" ${code === id ? 'selected' : ''}>${html(name)}</option>`).join('')}
+    </select></label>`;
+}
+
+function renderActivityView() {
+  const code = targetLanguage();
+  const index = locale.code === 'tr' ? 0 : 1;
+  const listening = view === 'listening';
+  const enabled = Boolean(window.speechSynthesis && window.SpeechSynthesisUtterance);
+  const contents = listening
+    ? activityLanguagePicker(code) + activityCard({
+      id: 'listening', title: targetLanguages[code], icon: '♫', disabled: !enabled,
+    }) + (enabled ? '' : `<p class="panel">${tr('audioUnavailable')}</p>`)
+    : `<div class="path">${(view === 'religion' ? religionTopics : stories).map((entry, number) => activityCard({
+      id: `${view}-${number}`, title: entry.title[index], icon: view === 'religion' ? '☾' : '▤',
+      label: view === 'religion' ? 'openTopic' : 'readStory',
+    })).join('')}</div>`;
+  const hint = listening ? 'listeningHint' : view === 'religion' ? 'religionHint' : 'storyHint';
+  main.innerHTML = `<header class="page-header"><h1>${tr(view)}</h1><p>${tr(hint)}</p></header>${contents}`;
+}
+
+function courseActivities(code) {
+  const count = activityCount(`round-${code}`);
+  const title = code === 'en' ? t('extraPractice') : `${targetLanguages[code]} · ${t('starterCourse')}`;
+  const description = code === 'en' ? t('practiceDescription') :
+    t(count < 3 ? 'practiceRound' : 'reviewCourse', { number: count + 1 });
+  return activityLanguagePicker(code) + activityCard({ id: 'round', title, description, icon: '✦' });
+}
+
 function render() {
   protectStreak();
   const today = new Date();
@@ -321,7 +374,23 @@ function render() {
     return;
   }
 
+  if (view === 'conversation') {
+    renderConversation();
+    return;
+  }
+
+  if (['religion', 'listening', 'stories'].includes(view)) {
+    renderActivityView();
+    return;
+  }
+
   const practice = view === 'practice';
+  const code = targetLanguage();
+  const courseControls = practice ? '' : courseActivities(code);
+  if (!practice && code !== 'en') {
+    main.innerHTML = `<header class="page-header"><h1>${html(targetLanguages[code])}</h1></header>${courseControls}`;
+    return;
+  }
   const lessonHeading = practice ? 'h2' : 'h3';
   const cards = lessons.map((lesson, index) => {
     const completed = state.completed.includes(index);
@@ -350,11 +419,11 @@ function render() {
   main.innerHTML = `
     <header class="page-header"><h1>${tr(practice ? 'practice' : 'learnTitle')}</h1>
     <p>${tr(practice ? 'practiceHint' : 'learnHint')}</p></header>
-    ${path}`;
+    ${courseControls}${path}`;
 }
 
 function normalize(value) {
-  return value.trim().toLowerCase().replace(/[.!?,]+$/u, '').replace(/\s+/gu, ' ');
+  return value.trim().toLowerCase().replace(/[.!?,،؟]+$/u, '').replace(/[‘’]/gu, "'").replace(/\s+/gu, ' ');
 }
 
 async function playFeedback(correct) {
@@ -388,13 +457,18 @@ async function playFeedback(correct) {
 function showQuestion() {
   dialog.scrollTop = 0;
   const question = session.questions[session.index];
-  const localizedQuestion = locale.question(question);
+  const localizedQuestion = question.plain ? {
+    choices: question.choices, answer: question.answer, answerLang: question.language,
+  } : locale.question(question);
   progress.max = session.questions.length;
   progress.value = session.index;
   position.textContent = `${session.index + 1} / ${session.questions.length}`;
   exercise.innerHTML = `
     <p class="exercise-label">${html(session.title)}</p>
+    ${session.activity === 'round' && targetLanguage() !== 'en' ? `<p>${tr('writeInTarget')}</p>` : ''}
     <h2 id="lesson-title" tabindex="-1">${questionPrompt(question)}</h2>
+    ${session.passage ? `<p class="reading-passage" lang="${session.passageLanguage}" dir="auto">${html(session.passage)}</p>` : ''}
+    ${session.activity === 'listening' ? '<p id="audio-status" role="status" hidden></p>' : ''}
     ${question.audio && 'speechSynthesis' in window ? `<button class="audio" id="listen" type="button">🔊 ${tr('listen')}</button>` : ''}
     <form>
       ${localizedQuestion.choices ? `<fieldset><legend class="sr-only">${tr('chooseAnswer')}</legend>
@@ -406,9 +480,23 @@ function showQuestion() {
 
   exercise.querySelector('#listen')?.addEventListener('click', () => {
     const speech = new SpeechSynthesisUtterance(question.audio);
-    speech.lang = 'en-GB';
+    speech.lang = speechLanguages[question.language] ?? speechLanguages.en;
+    const status = exercise.querySelector('#audio-status');
+    const showAudioError = () => {
+      if (!status) return;
+      status.hidden = false;
+      status.textContent = t('audioUnavailable');
+    };
+    speech.onerror = event => {
+      if (!['canceled', 'interrupted'].includes(event.error)) showAudioError();
+    };
+    if (status) status.hidden = true;
     speechSynthesis.cancel();
-    speechSynthesis.speak(speech);
+    try {
+      speechSynthesis.speak(speech);
+    } catch {
+      showAudioError();
+    }
   });
   const form = exercise.querySelector('form');
   let checked = false;
@@ -427,6 +515,7 @@ function showQuestion() {
       return;
     }
     const chosen = question.choices ? question.choices[Number(answer)] : answer;
+    if (session.activity === 'listening') window.speechSynthesis.cancel();
     const correct = normalize(chosen ?? '') === normalize(question.answer);
     if (correct) session.correct++;
     if (session.unit != null) {
@@ -491,7 +580,12 @@ function finishLesson() {
   const boosted = spendPotion(state);
   const lessonXp = (completionXp + accuracyXp) * (boosted ? 2 : 1);
   const accuracy = Math.round(correct * 100 / questions.length);
-  if (!state.completed.includes(lesson)) state.completed.push(lesson);
+  if (session.activity) {
+    state.activityCounts ??= {};
+    state.activityCounts[session.activityKey] = activityCount(session.activityKey) + 1;
+  } else if (!state.completed.includes(lesson)) {
+    state.completed.push(lesson);
+  }
   const missionsFinished = settleMissionRewards(state);
   const rewardXp = missionsFinished * missionRewardXp;
   const today = dayKey();
@@ -512,7 +606,7 @@ function finishLesson() {
   if (dailyGems) state.gems = (state.gems ?? 0) + dailyGems;
   const reachedGoal = previousXp < dailyGoal && state.days[today] >= dailyGoal;
   const saved = saveProgress();
-  const nextLessons = view === 'learn' ? lessons.slice(lesson + 1, lesson + 1 + nextLessonCount)
+  const nextLessons = view === 'learn' && !session.activity ? lessons.slice(lesson + 1, lesson + 1 + nextLessonCount)
     .map((next, offset) => ({ ...next, index: lesson + 1 + offset }))
     .filter(next => isLessonOpen(next.index))
     .sort((first, second) => first.difficulty - second.difficulty) : [];
@@ -535,7 +629,8 @@ function finishLesson() {
       <button type="button" data-next-lesson="${next.index}">
         <strong>${courseText(next.title)}</strong><span>${state.completed.includes(next.index) ? `${tr('repeat')} · ` : ''}${tr('difficulty', { level: next.difficulty })}</span>
       </button>`).join('')}</div>` : ''}
-    <div class="result-actions"><button class="quiet avatar-close" type="button" data-finish-close>${tr('close')}</button></div></div>`;
+    <div class="result-actions"><button class="quiet avatar-close" type="button" data-finish-close>${tr('close')}</button>
+    ${['round', 'listening'].includes(session.activity) ? `<button class="primary" type="button" data-next-activity="${session.activity}">${tr('nextRound')}</button>` : ''}</div></div>`;
   exercise.querySelector('h2').focus();
   render();
 }
@@ -589,7 +684,50 @@ function startLesson(lesson) {
   startSession({ lesson, title: locale.courseText(lessons[lesson].title), questions: lessons[lesson].questions });
 }
 
+function startActivity(activity) {
+  if (activity === 'round' || activity === 'listening') {
+    const code = targetLanguage();
+    const listening = activity === 'listening';
+    if (listening && !(window.speechSynthesis && window.SpeechSynthesisUtterance)) return;
+    const activityKey = `${activity}-${code}`;
+    const count = activityCount(activityKey);
+    const level = code === 'en' ? Math.floor(count / 2) : count;
+    const title = t(code !== 'en' && count >= 3 ? 'reviewCourse' : 'practiceRound', { number: count + 1 });
+    const prompt = t(code === 'en' ? 'listenType' : 'listenChoose');
+    const questions = languageQuestions(code, listening, prompt, level, locale.code);
+    startSession({ activity, activityKey, title: `${targetLanguages[code]} · ${title}`, questions });
+    return;
+  }
+
+  const [kind, number] = activity.split('-');
+  const story = kind === 'stories';
+  const entry = (story ? stories : religionTopics)[Number(number)];
+  if (!entry) return;
+  const index = locale.code === 'tr' ? 0 : 1;
+  const language = story || index === 1 ? 'en' : 'tr';
+  const text = value => Array.isArray(value) ? value[index] : value;
+  const questions = entry.items.map(([prompt, answer, ...alternatives]) =>
+    activityQuestion(text(prompt), text(answer), alternatives.map(text), language));
+  startSession({
+    activity, activityKey: activity, title: text(entry.title), questions,
+    passage: text(entry.passage), passageLanguage: language,
+  });
+}
+
+main.addEventListener('change', event => {
+  if (event.target.id !== 'target-language' || !Object.hasOwn(targetLanguages, event.target.value)) return;
+  state.targetLanguage = event.target.value;
+  saveProgress();
+  render();
+  main.querySelector('#target-language').focus();
+});
+
 main.addEventListener('click', event => {
+  const activity = event.target.closest('[data-activity]');
+  if (activity) {
+    startActivity(activity.dataset.activity);
+    return;
+  }
   if (event.target.closest('[data-buy-freeze]')) {
     if ((state.gems ?? 0) < freezePrice) return;
     protectStreak();
@@ -615,6 +753,11 @@ main.addEventListener('click', event => {
 
 exercise.addEventListener('click', event => {
   if (event.target.closest('[data-finish-close]')) dialog.close();
+  const activity = event.target.closest('[data-next-activity]');
+  if (activity) {
+    startActivity(activity.dataset.nextActivity);
+    return;
+  }
   const next = event.target.closest('[data-next-lesson]');
   if (!next) return;
   if (view !== 'learn') setView('learn');
@@ -624,7 +767,9 @@ exercise.addEventListener('click', event => {
 document.querySelector('#close').addEventListener('click', () => dialog.close());
 dialog.addEventListener('close', () => {
   window.speechSynthesis?.cancel();
-  const selector = session.jumpUnit != null
+  const selector = session.activity
+    ? `[data-activity="${session.activity}"]`
+    : session.jumpUnit != null
     ? `[data-jump-unit="${session.jumpUnit}"], [data-lesson="${units[session.jumpUnit].start}"]`
     : `[data-lesson="${session.lesson}"]`;
   const trigger = main.querySelector(selector);
@@ -647,7 +792,8 @@ backToTop.addEventListener('click', () => {
 document.querySelector('#go-to-lesson').addEventListener('click', () => {
   if (view !== 'learn') setView('learn');
   const next = lessons.findIndex((_, index) => isLessonOpen(index) && !state.completed.includes(index));
-  const target = main.querySelector(`[data-lesson="${next < 0 ? lessons.length - 1 : next}"]`);
+  const selector = targetLanguage() !== 'en' || next < 0 ? '[data-activity="round"]' : `[data-lesson="${next}"]`;
+  const target = main.querySelector(selector);
   if (!target) return;
   target.focus({ preventScroll: true });
   target.scrollIntoView({ block: 'center', behavior: motionPreference.matches ? 'instant' : 'smooth' });
