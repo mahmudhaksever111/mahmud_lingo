@@ -1,8 +1,8 @@
 import { lessons } from './lessons.js';
 import { extraReligionTopics } from './religion-topics.js';
 import { numberClues, starterVocabulary, topicClues, topicVocabulary } from './starter-languages.js';
-
-export const targetLanguages = { tr: 'Türkçe', en: 'English', ug: 'ئۇيغۇرچە', ar: 'العربية' };
+export const targetLanguages = Object.fromEntries('en tr ug ar de fr es pt it ru uk pl nl ja ko hi bn ur fa id ms vi th kk uz ky az el sv sw'.split(' ').map(code => [code, code === 'ug' ? 'ئۇيغۇرچە' : new Intl.DisplayNames([code], {type:'language'}).of(code)]));
+export const readyTargetLanguages = new Set(Object.keys(targetLanguages));
 export const speechLanguages = { en: 'en-GB', ar: 'ar-SA', tr: 'tr-TR' };
 
 const phrases = [
@@ -169,5 +169,5 @@ const speakingSentences = {
 };
 
 export function speakingQuestions(code) {
-  return shuffle(speakingSentences[code]).slice(0, 4).map(answer => ({ answer, audio: answer, language: code }));
+  return shuffle(speakingSentences[code] ?? starterVocabulary[code]).slice(0, 4).map(answer => ({ answer, audio: answer, language: code }));
 }

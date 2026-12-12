@@ -1,7 +1,7 @@
 import { activityQuestion, shuffle } from './activities.js';
 import { firstCourseTitles, firstCourseUnits } from './course-path-first.js';
 import { lastCourseTitles, lastCourseUnits } from './course-path-last.js';
-
+import { parallelUnitLabels } from './parallel-course-units.js';
 const languageColumns = ['tr', 'en', 'ug', 'ar'];
 const courseTitles = {
   ug: [...firstCourseTitles.ug, ...lastCourseTitles.ug],
@@ -9,6 +9,13 @@ const courseTitles = {
 };
 
 export const parallelCourse = [...firstCourseUnits, ...lastCourseUnits];
+export const parallelUnitSize = 4;
+export const parallelQuestionCount = 15;
+
+export function parallelCourseUnits(interfaceCode) {
+  const labels = parallelUnitLabels[interfaceCode] ?? parallelUnitLabels.en;
+  return labels.map(([title, description], index) => ({ title, description, start: index * parallelUnitSize }));
+}
 const wordsByColumn = languageColumns.map((_, column) =>
   [...new Set(parallelCourse.flatMap(([, , rows]) => rows.map(row => splitPhrase(row[column]).word)))]);
 
@@ -25,6 +32,10 @@ export function parallelTitle(index, interfaceCode) {
 }
 
 export function parallelQuestions(index, targetCode, interfaceCode) {
+  if (!languageColumns.includes(targetCode)) {
+    const level = index % 12;
+    return [0,4,8].flatMap(offset => modules['activities.js'].languageQuestions(targetCode, (level+offset)%12, interfaceCode));
+  }
   const fallbackCode = targetCode === 'en' ? 'tr' : 'en';
   const clueCode = languageColumns.includes(interfaceCode) && interfaceCode !== targetCode ? interfaceCode : fallbackCode;
   const targetColumn = languageColumns.indexOf(targetCode);
@@ -34,12 +45,14 @@ export function parallelQuestions(index, targetCode, interfaceCode) {
     clue: row[clueColumn],
     ...splitPhrase(row[targetColumn]),
   }));
-  const questionSet = (prompt, answer, answerLanguage, promptLanguage) => shuffle(phrases).map(phrase => {
+  const sampleSize = parallelQuestionCount / 3;
+  const ordered = shuffle(phrases);
+  const questionSet = (sample, prompt, answer, answerLanguage, promptLanguage) => sample.map(phrase => {
     const alternatives = shuffle(phrases.filter(other => other[answer] !== phrase[answer])).slice(0, 2);
     return activityQuestion(phrase[prompt], phrase[answer], alternatives.map(other => other[answer]),
       answerLanguage, { promptLanguage, instruction: 'writeInTarget' });
   });
-  const gaps = shuffle(phrases).map(phrase => {
+  const gaps = shuffle(phrases).slice(0, sampleSize).map(phrase => {
     const choices = new Set([
       ...shuffle(phrases.map(other => other.word)),
       ...shuffle(wordsByColumn[targetColumn]),
@@ -51,5 +64,26 @@ export function parallelQuestions(index, targetCode, interfaceCode) {
       clueLanguage: clueCode,
     });
   });
-  return [...questionSet('clue', 'target', targetCode, clueCode), ...questionSet('target', 'clue', clueCode, targetCode), ...gaps];
+  return [
+    ...questionSet(ordered.slice(0, sampleSize), 'clue', 'target', targetCode, clueCode),
+    ...questionSet(ordered.slice(sampleSize, sampleSize * 2), 'target', 'clue', clueCode, targetCode),
+    ...gaps,
+  ];
+}
+
+
+export function parallelTestQuestions(unitIndex, targetCode, interfaceCode) {
+  const start = unitIndex * parallelUnitSize;
+  const exerciseCount = parallelQuestionCount / 3;
+  return parallelCourse.slice(start, start + parallelUnitSize).flatMap((_, offset) => {
+    const questions = parallelQuestions(start + offset, targetCode, interfaceCode);
+    return [questions[0], questions[exerciseCount], questions[exerciseCount * 2]];
+  });
+}
+
+export function parallelSpeakingQuestions(index, code) {
+  if (!languageColumns.includes(code)) return modules['activities.js'].speakingQuestions(code);
+  const column = languageColumns.indexOf(code);
+  return shuffle(parallelCourse[index][2]).slice(0, 4)
+    .map(row => ({ answer: row[column], audio: row[column], language: code }));
 }

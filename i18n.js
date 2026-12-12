@@ -4,7 +4,6 @@ import { courseLocales } from './course-locales.js';
 import { islamicContextLocales } from './islamic-context.js';
 import { islamicLessonLocales } from './islamic-lessons.js';
 import { uiLocales } from './ui-locales.js';
-
 // Browser translation options offered in the language menu.
 const browserLanguages = 'ar bg bn cs da de el en es fi fr he hi hr hu id it ja kn ko lt mr nl no pl pt ro ru sk sl sv ta te th tr uk vi'.split(' ');
 const preferenceKey = 'mahmud-lingo-language';
@@ -15,7 +14,7 @@ const tokenPattern = /\{([a-zA-Z]+)\}/gu;
 const nativeNames = new Map([['ug', 'ئۇيغۇرچە']]);
 const languageName = new Intl.DisplayNames(['en'], { type: 'language' });
 const bundled = ['en', 'tr', ...Object.keys(courseLocales).filter(code => Object.hasOwn(uiLocales, code))];
-const available = new Set([...browserLanguages, ...bundled]);
+const available = new Set('en tr ug ar de fr es pt it ru uk pl nl ja ko hi bn ur fa id ms vi th kk uz ky az el sv sw'.split(' '));
 const languagePriority = new Map([['ug', 0], ['tr', 1], ['en', 2]]);
 const englishCourse = { ...englishGlosses, ...englishCourseText, ...islamicContextLocales.en, ...islamicLessonLocales.en };
 

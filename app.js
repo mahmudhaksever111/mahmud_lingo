@@ -1,10 +1,9 @@
 import { chooseLanguage, initialLanguage, languageOptions } from './i18n.js';
-import { activityQuestion, languageQuestions, religionTopics, shuffle, speakingQuestions, speechLanguages, structuredLessonCount, targetLanguages } from './activities.js';
+import { activityQuestion, languageQuestions, religionTopics, shuffle, speakingQuestions, speechLanguages, targetLanguages, readyTargetLanguages } from './activities.js';
 import { lessons, units } from './lessons.js';
 import { countCompletedLessons, missionRewardGems, missionRewardXp, missionTargets, settleMissionRewards, spendPotion } from './missions.js';
-import { parallelCourse, parallelQuestions, parallelTitle } from './course-path.js';
-import { multilingualStories } from './multilingual-stories.js';
-
+import { parallelCourse, parallelCourseUnits, parallelQuestions, parallelSpeakingQuestions, parallelTestQuestions, parallelTitle, parallelUnitSize } from './course-path.js';
+import { multilingualStories, storyOrder } from './multilingual-stories.js';
 const storageKey = 'mahmud-lingo-v1';
 const themeKey = 'mahmud-lingo-theme';
 const themePicker = document.querySelector('#theme');
@@ -72,6 +71,30 @@ let readSequence = 0;
 let view = 'learn';
 let session;
 let state = loadProgress();
+
+
+let onlineUser=null, onlineDB=null, onlineAPI=null, onlineError='', onlineBusy=false;
+const config={apiKey:'AIzaSyCuUNn-7gw93uQSY9NENPRkJCaEBs24Lm4',authDomain:'uygurlingo.firebaseapp.com',projectId:'uygurlingo',storageBucket:'uygurlingo.firebasestorage.app',messagingSenderId:'225050473199',appId:'1:225050473199:web:2c0dcd7f61abc02db3211a'};
+const refreshSocial=()=>{if(view==='friends'||view==='leagues')render();};
+(async()=>{try{const base='https://www.gstatic.com/firebasejs/11.10.0/';const [a,b,c]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);const app=a.initializeApp(config);onlineDB=c.getFirestore(app);const auth=b.getAuth(app);onlineAPI={...b,...c,auth};b.onAuthStateChanged(auth,u=>{onlineUser=u;refreshSocial();});}catch(e){onlineError=e.message;refreshSocial();}})();
+function onlinePanel(){return `<section class="panel" id="online-panel"><h2>UygurLingo Online</h2><p id="online-status" role="status">${html(onlineError)}</p>${!onlineUser?`<form id="online-login"><input name="email" type="email" placeholder="E-posta" required><input name="password" type="password" minlength="6" placeholder="Şifre" required><button name="action" value="login">Giriş yap</button> <button name="action" value="signup">Hesap oluştur</button></form>`:`<form id="online-profile"><input name="name" maxlength="40" required placeholder="Görünen ad"><button>Profili kaydet</button></form><button data-online-logout>Çıkış yap</button><h3>Kullanıcılar ve arkadaşlar</h3><input id="online-search" placeholder="İsim ara"><div id="online-users"></div><h3>Arkadaş istekleri</h3><div id="online-requests"></div>`}</section>`;}
+async function loadOnline(){if(!onlineUser||!onlineAPI)return;const p=document.querySelector('#online-panel');if(!p)return;const u=onlineUser.uid,F=onlineAPI,D=onlineDB;try{const [users,out,inc]=await Promise.all([F.getDocs(F.collection(D,'profiles')),F.getDocs(F.query(F.collection(D,'friendRequests'),F.where('from','==',u))),F.getDocs(F.query(F.collection(D,'friendRequests'),F.where('to','==',u)))]);if(!p.isConnected)return;const all=users.docs.map(x=>({id:x.id,...x.data()})), requests=[...out.docs,...inc.docs].map(x=>({id:x.id,...x.data()}));const me=all.find(x=>x.id===u);if(me)p.querySelector('[name=name]').value=me.name;const draw=()=>{const q=p.querySelector('#online-search').value.toLocaleLowerCase();p.querySelector('#online-users').innerHTML=all.filter(x=>x.id!==u&&x.name.toLocaleLowerCase().includes(q)).map(x=>{const r=requests.find(r=>r.from===x.id||r.to===x.id);return `<p>${html(x.name)} ${r? (r.status==='accepted'?'· Arkadaş':'· İstek bekliyor'):`<button data-online-add="${html(x.id)}">Arkadaş ekle</button>`}</p>`;}).join('')||'Kullanıcı bulunamadı.';};draw();p.querySelector('#online-search').oninput=draw;p.querySelector('#online-requests').innerHTML=requests.filter(r=>r.to===u&&r.status==='pending').map(r=>`<p>${html(all.find(x=>x.id===r.from)?.name||'Kullanıcı')} <button data-online-accept="${html(r.id)}">Kabul et</button></p>`).join('')||'Bekleyen istek yok.';}catch(e){p.querySelector('#online-status').textContent=e.message;}}
+main.addEventListener('submit',async e=>{if(!['online-login','online-profile'].includes(e.target.id))return;e.preventDefault();if(!onlineAPI)return;const F=onlineAPI,d=new FormData(e.target);try{if(e.target.id==='online-login'){const fn=e.submitter?.value==='signup'?F.createUserWithEmailAndPassword:F.signInWithEmailAndPassword;await fn(F.auth,d.get('email'),d.get('password'));}else{await F.setDoc(F.doc(onlineDB,'profiles',onlineUser.uid),{name:d.get('name').trim()});await loadOnline();}}catch(err){const s=document.querySelector('#online-status');if(s)s.textContent=err.message;}});
+main.addEventListener('click',async e=>{const b=e.target.closest('[data-online-add],[data-online-accept],[data-online-logout]');if(!b||!onlineAPI||!onlineUser)return;const F=onlineAPI,u=onlineUser.uid;try{if(b.hasAttribute('data-online-logout'))await F.signOut(F.auth);else if(b.dataset.onlineAdd){const to=b.dataset.onlineAdd;await F.setDoc(F.doc(onlineDB,'friendRequests',u+'_'+to),{from:u,to,status:'pending'});}else await F.updateDoc(F.doc(onlineDB,'friendRequests',b.dataset.onlineAccept),{status:'accepted'});await loadOnline();}catch(err){const s=document.querySelector('#online-status');if(s)s.textContent=err.message;}});
+
+const leagueNames = ['Bronz','Gümüş','Altın','Safir','Yakut','Zümrüt','Ametist','İnci','Obsidyen','Elmas'];
+const leagueEnglish = ['Bronze','Silver','Gold','Sapphire','Ruby','Emerald','Amethyst','Pearl','Obsidian','Diamond'];
+function socialText(trText,enText){return locale.code==='tr'?trText:enText;}
+function editName(){const name=prompt(socialText('Görünen kullanıcı adın (gerçek ad gerekmez)','Display name (real name not required)'),state.displayName||'');if(name?.trim()){state.displayName=name.trim().slice(0,40);saveProgress();render();}}
+function weeklyPoints(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return Object.entries(state.days).filter(([k])=>k>=dayKey(d)).reduce((n,[,v])=>n+Number(v||0),0);}
+const leagueColors=['#b87948','#a5b4c4','#e8bc36','#397ee5','#d74463','#28aa78','#9860cf','#e3cfdc','#49465c','#65c9ed'];
+const leagueShapes=['32,5 56,16 53,43 32,59 11,43 8,16','32,4 58,20 48,53 16,53 6,20','32,3 58,17 58,43 32,59 6,43 6,17','32,3 59,24 32,59 5,24','32,7 53,5 60,25 32,58 4,25 11,5','17,5 47,5 59,17 59,47 47,59 17,59 5,47 5,17','32,3 55,16 59,39 32,60 5,39 9,16','32,3 48,8 59,24 59,40 48,56 32,61 16,56 5,40 5,24 16,8','32,3 58,18 49,55 15,55 6,18','15,5 49,5 61,23 32,60 3,23'];
+function leagueBadge(i){return `<svg viewBox="0 0 64 64" aria-hidden="true"><polygon points="${leagueShapes[i]}" fill="${leagueColors[i]}" stroke="#ffffff88" stroke-width="2"/><path d="M32 8 L16 24 L32 53 L48 24 Z" fill="#ffffff35"/><path d="M8 24 H56 M32 8 V53" stroke="#ffffff55" stroke-width="2"/></svg>`;}
+function leagueStrip(names,current){return `<div class="league-strip" aria-label="${socialText('Lig sırası','League order')}">${Array.from({length:19},(_,slot)=>{const i=slot+current-9;return i<0||i>=names.length?'<div class="league-slot" aria-hidden="true"></div>':`<div class="league-slot ${i===current?'league-current':''}" ${i===current?'aria-current="true"':''}>${leagueBadge(i)}<span>${html(names[i])}</span></div>`;}).join('')}</div>`;}
+function renderSocial(){renderSocialLocal();main.insertAdjacentHTML("afterbegin",onlinePanel());loadOnline();}
+function renderSocialLocal(){const names=locale.code==='tr'?leagueNames:leagueEnglish;const label=socialText('Lig puanları şimdilik bu cihazda saklanır.','League points are currently stored on this device.');const name=html(state.displayName||socialText('Sen','You'));if(view==='leagues'){main.innerHTML=`<header class="page-header"><h1>${socialText('Ligler','Leagues')}</h1><p>${html(label)}</p></header><section class="panel">${leagueStrip(names,0)}<h2 style="text-align:center">${names[0]}</h2><p>${socialText('Haftalık puan tablosu','Weekly leaderboard')}</p><div class="league-ranking"><div class="league-rank" style="font-size:12px;opacity:.7"><span>#</span><strong>${socialText('Kullanıcı','User')}</strong><span>${socialText('Puan','Points')}</span></div><div class="league-rank"><span>1</span><strong>${name}</strong><span>${weeklyPoints()} ${socialText('puan','points')}</span></div></div><small>${socialText('Çevrim içi yarışma ve lig geçişleri bağlantı kurulunca etkinleşir.','Online competition and promotion require a connection.')}</small></section>`;}else{main.innerHTML=`<header class="page-header"><h1>${socialText('Arkadaşlar','Friends')}</h1><p>${html(label)}</p></header><section class="panel"><h2>${socialText('Profilim','My profile')}</h2><p>${name} · ${weeklyPoints()} ${socialText('haftalık puan','weekly points')}</p><button data-social-name>${socialText('Adı değiştir','Change name')}</button></section><section class="panel"><h2>${socialText('Kullanıcılar','Users')}</h2><input disabled placeholder="${socialText('Kullanıcı adı ara','Search users')}"><p>${socialText('Arkadaş eklemek için çevrim içi bağlantı gerekli.','Connect online to add friends.')}</p></section><section class="panel"><h2>${socialText('Arkadaş görevi','Friend quest')}</h2><p>${socialText('Birlikte 10 ders tamamla. Ödül: mücevher ve puan iksiri.','Complete 10 lessons together. Reward: gems and point potion.')}</p><progress value="0" max="10"></progress><p>0 / 10 · ${socialText('Bağlantı bekleniyor','Awaiting connection')}</p></section>`;}}
+main.addEventListener('click',e=>{if(e.target.closest('[data-social-name]'))editName();});
+new MutationObserver(()=>{const strip=main.querySelector('.league-strip');if(strip&&!strip.dataset.centered){strip.dataset.centered='1';const active=strip.querySelector('.league-current');strip.scrollLeft=active.getBoundingClientRect().left-strip.getBoundingClientRect().left+strip.scrollLeft-(strip.clientWidth-active.clientWidth)/2;}}).observe(main,{childList:true});
 
 function updateShareUrl() {
   const url = new URL(window.location.href);
@@ -150,7 +173,7 @@ function saveProgress() {
 
 function isLessonOpen(index) {
   if (!Number.isInteger(index) || index < 0 || index >= lessons.length) return false;
-  if (state.completed.includes(index)) return true;
+  if (state.completed.includes(index) || index < courseStart('en')) return true;
   const unitIndex = units.findLastIndex(unit => unit.start <= index);
   const { start } = units[unitIndex];
   if (index !== start) return state.completed.includes(index - 1);
@@ -163,8 +186,7 @@ function isLessonOpen(index) {
 }
 
 function activeLesson() {
-  const start = state.selectedLessonStart ?? state.unlockedThrough ?? 0;
-  return lessons.findIndex((_, index) => index >= start && isLessonOpen(index) && !state.completed.includes(index));
+  return currentLesson('en');
 }
 
 function testQuestions(unitIndex) {
@@ -218,6 +240,14 @@ function streak() {
   return count;
 }
 
+function grantPotion() {
+  state.potionBag ??= [];
+  state.potionBag.push({multiplier:[1.5,2,3][Math.floor(Math.random()*3)], minutes:15+Math.floor(Math.random()*16)});
+}
+function bonusPanel() {
+  const bag=state.potionBag ?? [];
+  return `<section class="panel"><h2>🧪 Puan iksirleri</h2>${bag.map((p,i)=>`<button class="primary" data-potion="${i}" ${state.activePotion?.until>Date.now()?'disabled':''}>${p.multiplier}× · ${p.minutes} dk · Başlat</button>`).join('') || 'Henüz iksir yok'}<p id="potion-clock"></p><h2>🎁 Seri sandıkları</h2>${(state.chests??[]).map((n,i)=>`<button class="primary" data-chest="${i}">🔥 ${n} gün · Sandığı aç</button>`).join('') || 'Her 10 günde bir sandık'}</section>`;
+}
 function renderMissions() {
   const completed = countCompletedLessons(state);
   const rewarded = state.rewardedMissions ?? 0;
@@ -255,17 +285,17 @@ function renderMissions() {
     <p>${tr('freezeOwned', { count: state.freezes ?? 0 })}</p>
     <button class="primary" type="button" data-buy-freeze ${balance < freezePrice ? 'disabled' : ''}>${tr('buyFreeze', { cost: freezePrice })}</button>
   </section>`;
-  main.innerHTML = heading + shop + (rewarded >= missionTargets.length
+  main.innerHTML = heading + bonusPanel() + shop + (rewarded >= missionTargets.length
     ? `${renderDailyMissions()}<details class="mission-history"><summary>${tr('starterMissions')}</summary>${initialMissions}</details>`
-    : initialMissions);
+    : initialMissions + renderDailyMissions());
 }
 
 function dailyMissionGoals(today, correct) {
   const points = state.days[today] ?? 0;
   return [
-    ['dailyMissionPoints', 50, points],
+    ['dailyMissionPoints', 30 + (Number(today.replaceAll('-', '')) % 5) * 10, points],
     ['dailyMissionStreak', 1, Number(points > 0)],
-    ['dailyMissionCorrect', 10, correct],
+    ['dailyMissionCorrect', 5 + (Number(today.replaceAll('-', '')) % 4) * 5, correct],
   ];
 }
 
@@ -290,7 +320,7 @@ function renderDailyMissions() {
 }
 
 function targetLanguage() {
-  return Object.hasOwn(targetLanguages, state.targetLanguage) ? state.targetLanguage : 'en';
+  return readyTargetLanguages.has(state.targetLanguage) ? state.targetLanguage : 'en';
 }
 
 function activityCount(key) {
@@ -309,7 +339,7 @@ function activityLanguagePicker(code) {
   const names = new Intl.DisplayNames([locale.code], { type: 'language' });
   return `<label class="target-picker"><span>${tr('targetLanguage')}</span>
     <select id="target-language">${Object.entries(targetLanguages).map(([id, name]) =>
-      `<option value="${id}" ${code === id ? 'selected' : ''}>${html(names.of(id) ?? name)}</option>`).join('')}
+      `<option value="${id}" ${code === id ? 'selected' : ''} ${readyTargetLanguages.has(id) ? '' : 'disabled'}>${html(name)}${readyTargetLanguages.has(id) ? '' : ' · ' + (locale.code === 'tr' ? 'Yakında' : 'Coming soon')}</option>`).join('')}
     </select></label>`;
 }
 
@@ -322,27 +352,112 @@ function religionProgress() {
 }
 
 function storyKey(code, index) {
-  return code === 'en' ? `stories-${index}` : `stories-${code}-${index}`;
+  const map = [8,9,10,11,12,13,14,15,...storyOrder.slice(0,4),16,17,18,19,...storyOrder.slice(4),20,21,22,23];
+  const original = (code === 'en' || code === 'tr' ? map[index] : storyOrder[index]) ?? index;
+  return code === 'en' ? `stories-${original}` : `stories-${code}-${original}`;
 }
 
 function storyProgress(code) {
-  const stories = multilingualStories[code];
-  const completed = stories.findLastIndex((_, index) => activityCount(storyKey(code, index)) > 0);
-  return Math.min(stories.length - 1, completed + 1);
+  const stories = multilingualStories[code] ?? [];
+  let completed = 0;
+  while (completed < stories.length && activityCount(storyKey(code, completed)) > 0) completed++;
+  const lesson = currentLesson(code);
+  const unit = Math.floor((lesson < 0 ? courseLessons(code).length - 1 : lesson) / 4);
+  const limit = (code === 'en' || code === 'tr') ? [3,7,15,23][Math.min(3,unit)] : 4 * (unit + 1) - 1;
+  return Math.min(stories.length - 1, limit, 4 * (Math.floor(completed / 4) + 1) - 1);
 }
 
 function parallelKey(code, index) {
   return `course-${code}-${index}`;
 }
 
+function parallelTestPasses(code) {
+  return state.parallelProgress?.[code]?.passedTests ?? [];
+}
+
+function courseStart(code) {
+  return code === 'en' ? state.selectedLessonStart ?? state.unlockedThrough ?? 0 :
+    state.parallelProgress?.[code]?.selectedLessonStart ?? 0;
+}
+
 function isParallelLessonOpen(code, index) {
-  return Boolean(parallelCourse[index]) && (index === 0 || activityCount(parallelKey(code, index)) > 0 ||
-    activityCount(parallelKey(code, index - 1)) > 0);
+  if (!parallelCourse[index]) return false;
+  if (index === 0 || lessonCompleted(code, index) || index === courseStart(code)) return true;
+  const unitIndex = Math.floor(index / parallelUnitSize);
+  const start = unitIndex * parallelUnitSize;
+  if (index !== start) return lessonCompleted(code, index - 1);
+  if (parallelTestPasses(code).includes(unitIndex - 1)) return true;
+  return parallelCourse.slice(start - parallelUnitSize, start)
+    .every((_, offset) => lessonCompleted(code, start - parallelUnitSize + offset));
+}
+
+function courseLessons(code) {
+  return code === 'en' ? lessons : parallelCourse;
+}
+
+function lessonCompleted(code, index) {
+  return index < courseStart(code) || (code === 'en' ? state.completed.includes(index) : activityCount(parallelKey(code, index)) > 0);
+}
+
+function courseLessonOpen(code, index) {
+  return code === 'en' ? isLessonOpen(index) : isParallelLessonOpen(code, index);
+}
+
+function currentLesson(code) {
+  const start = courseStart(code);
+  return courseLessons(code).findIndex((_, index) =>
+    index >= start && courseLessonOpen(code, index) && !lessonCompleted(code, index));
+}
+
+function studyTopics(code, rotation) {
+  const start = courseStart(code);
+  const open = courseLessons(code).flatMap((_, index) =>
+    lessonCompleted(code, index) || index >= start && courseLessonOpen(code, index) ? [index] : []);
+  if (!open.length) return [start];
+  const offset = rotation % open.length;
+  const rotated = [...open.slice(offset), ...open.slice(0, offset)];
+  const accuracy = index => state.topicResults?.[code]?.[index] ?? 1;
+  return rotated.sort((first, second) => {
+    const a = accuracy(first);
+    const b = accuracy(second);
+    return (a < .8 ? a : 1) - (b < .8 ? b : 1);
+  });
+}
+
+function reviewQuestions(code, rotation, mixed) {
+  const topics = studyTopics(code, rotation).slice(0, 3);
+  const count = 15;
+  const needsPractice = (state.topicResults?.[code]?.[topics[0]] ?? 1) < .8;
+  const priority = needsPractice && topics.length > 1 ? 3 : 0;
+  const remaining = count - priority;
+  const questions = topics.flatMap((topic, index) => {
+    const length = Math.floor(remaining / topics.length) + Number(index < remaining % topics.length) + (index === 0 ? priority : 0);
+    const source = code === 'en' ? lessons[topic].questions : parallelQuestions(topic, code, locale.code);
+    return shuffle(source).slice(0, length).map(question => ({ ...question, reviewTopic: topic }));
+  });
+  if (mixed) {
+    const seen = new Set(questions.map(question => question.prompt));
+    const extras = languageQuestions(code, rotation, locale.code).filter(question => !seen.has(question.prompt)).slice(0, 3);
+    return shuffle([...questions.slice(0, count - extras.length), ...extras]);
+  }
+  return shuffle(questions);
+}
+
+function updateTopicResults() {
+  const { code, lesson, activity, activityIndex, correct, questions, reviewResults } = session;
+  const index = activity?.startsWith('course-') ? activityIndex : lesson;
+  if (index != null) reviewResults[index] = { correct, total: questions.length };
+  if (!Object.keys(reviewResults).length) return;
+  const results = state.topicResults ??= {};
+  const scores = results[code] ??= {};
+  for (const [topic, result] of Object.entries(reviewResults)) {
+    scores[topic] = result.correct / result.total;
+  }
 }
 
 function mixedCards() {
-  return activityCard({ id: 'mixed', title: t('mixedPractice'), icon: '◈', label: 'openActivity' }) +
-    activityCard({ id: 'speaking', title: t('speaking'), icon: '◉', label: 'openActivity', disabled: !audioAvailable() || !speechRecognition });
+  return activityCard({ id: 'mixed', title: t('mixedPractice'), icon: '◈', label: 'repeat' }) +
+    activityCard({ id: 'speaking', title: t('speaking'), icon: '◉', label: 'repeat', disabled: !audioAvailable() || !speechRecognition });
 }
 
 function renderActivityView() {
@@ -352,17 +467,19 @@ function renderActivityView() {
   const speaking = view === 'speaking';
   const enabled = audioAvailable() && Boolean(speechRecognition);
   const topics = story
-    ? multilingualStories[code].slice(0, storyProgress(code) + 1)
-    : religionTopics.slice(0, religionProgress() + 1);
+    ? (multilingualStories[code] ?? []).slice(0, storyProgress(code) + 1)
+    : religionTopics;
   const contents = speaking
     ? activityLanguagePicker(code) + activityCard({
       id: 'speaking', title: targetLanguages[code], icon: '◉', disabled: !enabled,
     }) + (enabled ? '' : `<p class="panel">${tr('speechUnavailable')}</p>`)
     : (story ? activityLanguagePicker(code) : '') + `<div class="path">${topics.map((entry, number) => {
       const completed = activityCount(story ? storyKey(code, number) : `religion-${number}`);
+      if (!story && !completed && number !== religionProgress()) return `<article class="step locked"><div class="node" aria-hidden="true">☾</div><div class="step-copy"><h2>${html(entry.title[index])}</h2></div><span class="lesson-lock" role="img" aria-label="${tr('locked')}">🔒</span></article>`;
       return activityCard({
         id: `${view}-${number}`, title: story ? entry.title : entry.title[index], icon: completed ? '✓' : story ? '▤' : '☾',
-        label: completed ? 'repeat' : story ? 'readStory' : 'openTopic',
+        description: story ? ({tr:['Kolay','Orta','Zor','Çok zor'],en:['Easy','Medium','Hard','Very hard'],ug:['ئاسان','ئوتتۇرا','قىيىن','بەك قىيىن'],ar:['سهل','متوسط','صعب','صعب جدًا']}[locale.code] ?? ['Easy','Medium','Hard','Very hard'])[Math.min(3, (code === "en" || code === "tr") ? (number < 4 ? 0 : number < 8 ? 1 : number < 16 ? 2 : 3) : Math.floor(number / 4))] : undefined,
+        label: completed ? 'repeat' : story ? 'readStory' : 'start',
       });
     }).join('')}</div>`;
   const hint = { speaking: 'speakingHint', religion: 'religionHint', stories: 'storyHint' }[view];
@@ -370,33 +487,46 @@ function renderActivityView() {
 }
 
 function courseActivities(code) {
-  const count = activityCount(`round-${code}`);
-  const title = t('extraPractice');
-  const description = code === 'en' ? t('practiceDescription') :
-    t(count < structuredLessonCount(code) ? 'practiceRound' : 'reviewCourse', { number: count + 1 });
-  return activityLanguagePicker(code) + activityCard({ id: 'round', title, description, icon: '✦', label: 'openActivity' });
+  return activityLanguagePicker(code) + activityCard({
+    id: 'round', title: t('extraPractice'), description: t('adaptivePracticeHint'), icon: '✦', label: 'repeat',
+  });
+}
+
+function displayedUnits(code) {
+  return code === 'en' ? units.map(unit => ({
+    ...unit, title: locale.courseText(unit.title), description: locale.courseText(unit.description),
+    difficulty: locale.courseText(unit.difficulty),
+  })) : parallelCourseUnits(locale.code);
+}
+
+function unitHeader({ title, description, difficulty }, index, locked, art = '') {
+  return `<header class="banner"><div>
+    <span>${tr('unit', { number: index + 1 })}${difficulty ? ` · ${html(difficulty)}` : ''}</span>
+    <h2 id="unit-${index}">${html(title)}</h2><p>${html(description)}</p></div>
+    ${locked ? `<button type="button" class="unit-jump" data-jump-unit="${index}" aria-label="${tr('jumpHere')} · ${html(title)}">${tr('jumpHere')}</button>` : ''}
+    ${art}</header>`;
 }
 
 function renderParallelPath(code, practice) {
-  const current = parallelCourse.findIndex((_, index) => !activityCount(parallelKey(code, index)));
+  const current = currentLesson(code);
   const cards = parallelCourse.map((_, index) => {
-    const done = activityCount(parallelKey(code, index)) > 0;
+    const done = lessonCompleted(code, index);
     if (practice && !done) return '';
-    const open = isParallelLessonOpen(code, index);
-    const title = parallelTitle(index, locale.code);
+    const open = done || index === current;
+    const title = ( ["en","tr","ug","ar"].includes(code) ? parallelTitle(index, locale.code) : `${locale.code === "tr" ? "Başlangıç alıştırması" : "Starter practice"} ${index+1}` );
     const label = done ? 'repeat' : 'start';
     return `<article class="step ${done ? 'done' : open ? 'current' : 'locked'}">
       <div class="node" aria-hidden="true">${done ? '✓' : index + 1}</div>
-      <div class="step-copy"><h3>${html(title)}</h3></div>
+      <div class="step-copy"><h3>${html(title)}</h3><small>${tr('difficulty', { level: index + 1 })}</small></div>
       ${open ? `<button type="button" data-activity="course-${index}" aria-label="${html(title)} · ${tr(label)}">${tr(label)}</button>`
         : `<span class="lesson-lock" role="img" aria-label="${tr('locked')}">🔒</span>`}
     </article>${!practice && index === current ? mixedCards() : ''}`;
   });
   const path = practice ? `<div class="path">${cards.join('') || `<p class="panel">${tr('emptyPractice')}</p>`}</div>`
-    : Array.from({ length: Math.ceil(cards.length / 4) }, (_, index) => `
-      <section class="unit" aria-labelledby="parallel-unit-${index}">
-        <header class="banner"><div><h2 id="parallel-unit-${index}">${tr('unit', { number: index + 1 })}</h2></div></header>
-        <div class="path">${cards.slice(index * 4, (index + 1) * 4).join('')}</div>
+    : displayedUnits(code).map((unit, index) => `
+      <section class="unit" aria-labelledby="unit-${index}">
+        ${unitHeader(unit, index, !courseLessonOpen(code, unit.start))}
+        <div class="path">${cards.slice(unit.start, unit.start + parallelUnitSize).join('')}</div>
       </section>`).join('');
   main.innerHTML = `<header class="page-header"><h1>${practice ? tr('practice') : html(targetLanguages[code])}</h1></header>
     ${practice ? activityLanguagePicker(code) : courseActivities(code)}${path}`;
@@ -420,9 +550,7 @@ function render() {
   const streakCount = streak();
   const totalXp = Object.values(state.days).reduce((sum, xp) => sum + xp, 0);
   summary.innerHTML = `
-    <button type="button" class="profile-card" data-edit-avatar aria-haspopup="dialog" aria-label="${tr('changeAvatar')} · ${avatarName}">
-      <span class="avatar-icon" aria-hidden="true">${avatarIcon}</span><span><strong>${tr('avatar')}</strong><small>${avatarName} · ${tr('change')}</small></span>
-    </button>
+    <button type="button" class="profile-card" data-edit-name><strong>${html(state.displayName || (locale.code==='tr'?'Adını belirle':'Set your name'))}</strong></button>
     <div class="course"><span aria-hidden="true">▦</span><div><strong>${html(targetLanguages[code])}</strong><small>${tr('courseProgress')}</small></div></div>
     <section class="panel"><span class="metric-icon" aria-hidden="true">⚡</span><h2>${tr('dailyGoal')}</h2>
     <p><strong>${todayXp} / ${dailyGoal} ${tr('points')}</strong></p>
@@ -433,6 +561,7 @@ function render() {
     <progress value="${completed}" max="${totalLessons}" aria-label="${tr('completedLessons')}"></progress></section>
     <section class="panel streak"><span class="metric-icon" aria-hidden="true">🔥</span><div><h2>${tr('streakDays', { count: streakCount })}</h2><small>${tr('streakHint')}</small></div></section>`;
 
+  if (view === 'leagues' || view === 'friends') { renderSocial(); return; }
   if (view === 'missions') {
     renderMissions();
     return;
@@ -463,10 +592,10 @@ function render() {
   const lessonHeading = practice ? 'h2' : 'h3';
   const current = activeLesson();
   const cards = lessons.map((lesson, index) => {
-    const completed = state.completed.includes(index);
-    const open = isLessonOpen(index);
+    const completed = lessonCompleted(code, index);
+    const open = completed || index === current;
     if (practice && !completed) return '';
-    const label = completed ? 'repeat' : index === current ? 'start' : 'openActivity';
+    const label = completed ? 'repeat' : 'start';
     return `<article class="step ${completed ? 'done' : open ? 'current' : 'locked'}">
       <div class="node" aria-hidden="true">${completed ? '✓' : lesson.icon}</div>
       <div class="step-copy"><${lessonHeading}>${courseText(lesson.title)}</${lessonHeading}><p>${courseText(lesson.description)}</p><small>${tr('difficulty', { level: lesson.difficulty })}</small></div>
@@ -477,15 +606,14 @@ function render() {
   });
   const path = practice
     ? `<div class="path">${cards.join('') || `<p class="panel">${tr('emptyPractice')}</p>`}</div>`
-    : units.map((unit, index) => {
+    : displayedUnits(code).map((unit, index) => {
       const unitCards = cards.slice(unit.start, units[index + 1]?.start ?? cards.length);
       if (current >= unit.start && current < unit.start + unitCards.length) {
         unitCards.splice(current - unit.start + 1, 0, mixedCards());
       }
+      const art = index === 0 ? '<div class="banner-art" aria-hidden="true"><i>✧</i><b>Hi!</b><em>Aa</em><i>✦</i></div>' : '';
       return `<section class="unit" aria-labelledby="unit-${index}">
-        <header class="banner"><div><span>${tr('unit', { number: index + 1 })} · ${courseText(unit.difficulty)}</span><h2 id="unit-${index}">${courseText(unit.title)}</h2><p>${courseText(unit.description)}</p></div>
-        ${!isLessonOpen(unit.start) ? `<button type="button" class="unit-jump" data-jump-unit="${index}" aria-label="${tr('jumpHere')} · ${courseText(unit.title)}">${tr('jumpHere')}</button>` : ''}
-        ${index === 0 ? '<div class="banner-art" aria-hidden="true"><i>✧</i><b>Hi!</b><em>Aa</em><i>✦</i></div>' : ''}</header>
+        ${unitHeader(unit, index, !isLessonOpen(unit.start), art)}
         <div class="path">${unitCards.join('')}</div>
       </section>`;
     }).join('');
@@ -688,7 +816,7 @@ function showQuestion() {
     ${instruction ? `<p>${tr(instruction)}</p>` : ''}
     <h2 id="lesson-title" tabindex="-1">${questionPrompt(question)}</h2>
     ${question.clue ? `<p><bdi lang="${question.clueLanguage}">${html(question.clue)}</bdi></p>` : ''}
-    ${session.passage ? `<p class="reading-passage" lang="${session.passageLanguage}" dir="auto">${html(session.passage)}</p>` : ''}
+    ${session.passage ? `<p class="reading-passage" lang="${session.passageLanguage}" dir="auto">${html(session.passage).replace(/([.!?。！？])\s+/, "$1<br>")}</p>` : ''}
     ${session.story ? `<button class="audio" type="button" id="read-story">🔊 ${tr('readAloud')}</button>
       <p id="audio-status" role="status" hidden></p>` : ''}
     <form>
@@ -719,6 +847,11 @@ function showQuestion() {
     const chosen = question.choices ? question.choices[Number(answer)] : answer;
     const correct = normalize(chosen ?? '') === normalize(question.answer);
     if (correct) session.correct++;
+    if (question.reviewTopic != null) {
+      const result = session.reviewResults[question.reviewTopic] ??= { correct: 0, total: 0 };
+      result.total++;
+      result.correct += Number(correct);
+    }
     if (session.unit != null) {
       if (!correct) session.mistakes.push(question);
       session.index++;
@@ -749,36 +882,46 @@ function finishSession() {
 }
 
 function finishTest() {
-  const { unit, correct, questions, mistakes } = session;
+  const { code, unit, correct, questions, mistakes } = session;
   const required = Math.ceil(questions.length * testThreshold);
   const passed = correct >= required;
-  const next = units[unit + 1];
+  const next = displayedUnits(code)[unit + 1];
   let saved = true;
-  if (passed) {
-    state.passedTests = [...new Set([...(state.passedTests ?? []), unit])];
-    if (next) {
+  if (passed && next) {
+    if (code === 'en') {
+      state.passedTests = [...new Set([...(state.passedTests ?? []), unit])];
       state.unlockedThrough = Math.max(state.unlockedThrough ?? 0, next.start);
       state.selectedLessonStart = next.start;
+    } else {
+      const byLanguage = state.parallelProgress ??= {};
+      byLanguage[code] = { passedTests: [...new Set([...parallelTestPasses(code), unit])], selectedLessonStart: next.start };
     }
     saved = saveProgress();
   }
+  const mistakeList = mistakes.map(question => {
+    const { answer, answerLang } = question.plain
+      ? { answer: question.answer, answerLang: question.language }
+      : locale.question(question);
+    return `<li>${questionPrompt(question)} <bdi lang="${answerLang}"><strong>${html(answer)}</strong></bdi></li>`;
+  }).join('');
 
   exercise.innerHTML = `<div class="celebration">
     ${passed ? '<div class="confetti" aria-hidden="true">' + '<i></i>'.repeat(12) + '</div>' : ''}
     <h2 id="lesson-title" tabindex="-1">${tr(passed ? 'testPassed' : 'testFailed')}</h2>
     <p>${tr('testScore', { total: questions.length, correct, required })}</p>
-    ${passed && next ? `<p class="goal-celebration">${tr('unitUnlocked', { unit: locale.courseText(next.title) })}</p>` : ''}
+    ${passed && next ? `<p class="goal-celebration">${tr('unitUnlocked', { unit: next.title })}</p>` : ''}
     ${!saved ? `<p>${tr('testUnsaved')}</p>` : ''}
-    ${mistakes.length ? `<details class="test-review"><summary>${tr('reviewMistakes')}</summary><ul>${mistakes.map(question => `<li>${questionPrompt(question)} <bdi lang="${locale.question(question).answerLang}"><strong>${html(locale.question(question).answer)}</strong></bdi></li>`).join('')}</ul></details>` : ''}
+    ${mistakes.length ? `<details class="test-review"><summary>${tr('reviewMistakes')}</summary><ul>${mistakeList}</ul></details>` : ''}
     <div class="result-actions"><button class="quiet avatar-close" type="button" data-finish-close>${tr('close')}</button></div>
   </div>`;
   render();
   exercise.querySelector('h2').focus();
 }
 
-function nextLessonActivity({ activity, story, activityIndex }) {
+function nextLessonActivity({ lesson, activity, story, activityIndex }) {
+  if (lesson === lessons.length - 1) return 'round';
   const next = activityIndex + 1;
-  if (story) return next < multilingualStories[story].length ? `stories-${next}` : null;
+  if (story) return next <= storyProgress(story) ? `stories-${next}` : null;
   if (activity?.startsWith('religion-')) return next < religionTopics.length ? `religion-${next}` : null;
   if (activity?.startsWith('course-')) return next < parallelCourse.length ? `course-${next}` : 'round';
   return ['round', 'mixed', 'speaking'].includes(activity) ? activity : null;
@@ -788,8 +931,8 @@ function finishLesson() {
   protectStreak();
   const { lesson, correct, questions } = session;
   const accuracyXp = correct * xpPerCorrectAnswer;
-  const boosted = spendPotion(state);
-  const lessonXp = (completionXp + accuracyXp) * (boosted ? 2 : 1);
+  const boosted = state.activePotion?.until > Date.now();
+  const lessonXp = Math.round((completionXp + accuracyXp) * (boosted ? state.activePotion.multiplier : 1));
   const accuracy = Math.round(correct * 100 / questions.length);
   if (session.activity) {
     state.activityCounts ??= {};
@@ -797,27 +940,34 @@ function finishLesson() {
   } else if (!state.completed.includes(lesson)) {
     state.completed.push(lesson);
   }
+  updateTopicResults();
   const missionsFinished = settleMissionRewards(state);
   const rewardXp = missionsFinished * missionRewardXp;
   const today = dayKey();
   const previousXp = state.days[today] ?? 0;
   state.days[today] = previousXp + lessonXp + rewardXp;
+  const extended = !previousXp;
+  const streakNow = streak();
+  if (extended && streakNow % 10 === 0 && streakNow > 0) {
+    state.chests ??= []; state.chests.push(streakNow);
+  }
+  if (missionsFinished) for(let i=0;i<missionsFinished;i++) grantPotion();
   const previousDaily = state.dailyAnswers?.day === today ? state.dailyAnswers : null;
   const daily = { day: today, correct: (previousDaily?.correct ?? 0) + correct, rewards: { ...previousDaily?.rewards } };
   let dailyGems = 0;
-  if (state.rewardedMissions >= missionTargets.length) {
+  if (true) {
     for (const [key, target, count] of dailyMissionGoals(today, daily.correct)) {
       if (count < target || Object.hasOwn(daily.rewards, key)) continue;
       const gems = 1 + Math.floor(Math.random() * 90);
       daily.rewards[key] = gems;
-      dailyGems += gems;
+      dailyGems += gems; grantPotion();
     }
   }
   state.dailyAnswers = daily;
   if (dailyGems) state.gems = (state.gems ?? 0) + dailyGems;
   const reachedGoal = previousXp < dailyGoal && state.days[today] >= dailyGoal;
   const saved = saveProgress();
-  if (session.activity === 'round' && saved && !missionsFinished && !dailyGems && !reachedGoal && !boosted) {
+  if (session.activity === 'round' && accuracy < 80 && saved && !missionsFinished && !dailyGems && !reachedGoal && !boosted) {
     const result = tr('courseContinued', { points: lessonXp, correct, total: questions.length });
     startActivity('round', result);
     return;
@@ -833,7 +983,9 @@ function finishLesson() {
     <p class="exercise-label">+${lessonXp} ${tr('points')}</p><h2 id="lesson-title" tabindex="-1">${tr('lessonComplete')}</h2>
     <p>${tr('accuracy', { correct, total: questions.length, percent: accuracy })}</p>
     <p class="xp-breakdown">${tr('xpBreakdown', { completion: completionXp, bonus: accuracyXp })}</p>
-    ${boosted ? `<p class="goal-celebration">🧪 ${tr('potionUsed')}</p>` : ''}
+    ${extended ? `<p class="goal-celebration streak-flare">🔥 Tebrikler! Serini ${streakNow} güne çıkardın!</p>` : ''}
+    ${extended && streakNow % 10 === 0 ? '<p class="goal-celebration">🎁 Seri sandığın hazır! Görevler bölümünden aç.</p>' : ''}
+    ${boosted ? `<p class="goal-celebration">🧪 ${state.activePotion.multiplier}× puan!</p>` : ''}
     ${missionsFinished ? `<div class="mission-earned">
       <p>💎 ${tr('missionRewardEarned', { xp: rewardXp, gems: missionsFinished * missionRewardGems, potions: missionsFinished })}</p>
       ${state.rewardedMissions < missionTargets.length ? `<p>${tr('missionUnlockNotice')}</p>` : ''}
@@ -853,6 +1005,7 @@ function finishLesson() {
 }
 
 summary.addEventListener('click', event => {
+  if (event.target.closest('[data-edit-name]')) { editName(); return; }
   if (!event.target.closest('[data-edit-avatar]')) return;
   const chosen = Object.hasOwn(avatars, state.avatar) ? state.avatar : 'fox';
   avatarOptions.innerHTML = Object.entries(avatars).map(([key, icon]) => `
@@ -891,14 +1044,14 @@ document.querySelector('nav').addEventListener('click', event => {
 });
 
 function startSession(options) {
-  session = { ...options, questions: options.questions.map(withChoices), index: 0, correct: 0, mistakes: [] };
+  session = { code: targetLanguage(), ...options, questions: options.questions.map(withChoices), index: 0, correct: 0, mistakes: [], reviewResults: {} };
   showQuestion();
   if (!dialog.open) dialog.showModal();
   exercise.querySelector('h2').focus();
 }
 
 function startLesson(lesson) {
-  if (!isLessonOpen(lesson)) return;
+  if (!lessonCompleted('en', lesson) && lesson !== currentLesson('en')) return;
   startSession({ lesson, title: locale.courseText(lessons[lesson].title), questions: lessons[lesson].questions });
 }
 
@@ -908,11 +1061,10 @@ function startActivity(activity, previousResult) {
     if (activity === 'speaking' && (!audioAvailable() || !speechRecognition)) return;
     const activityKey = `${activity}-${code}`;
     const count = activityCount(activityKey);
-    const level = code === 'en' ? Math.floor(count / 2) : count;
-    const title = t(code !== 'en' && count >= structuredLessonCount(code) ? 'reviewCourse' : 'practiceRound', { number: count + 1 });
+    const title = t(activity === 'round' ? 'adaptiveRound' : 'practiceRound', { number: count + 1 });
     const questions = activity === 'speaking'
-      ? speakingQuestions(code)
-      : languageQuestions(code, activity === 'mixed' ? level + 1 : level, locale.code);
+      ? (count ? parallelSpeakingQuestions(studyTopics(code, count)[0], code) : speakingQuestions(code))
+      : reviewQuestions(code, count, activity === 'mixed');
     startSession({ activity, activityKey, previousResult, title: `${targetLanguages[code]} · ${title}`, questions });
     return;
   }
@@ -920,15 +1072,15 @@ function startActivity(activity, previousResult) {
   const [kind, number] = activity.split('-');
   const activityIndex = Number(number);
   if (kind === 'course') {
-    if (code === 'en' || !isParallelLessonOpen(code, activityIndex)) return;
+    if (code === 'en' || (!lessonCompleted(code, activityIndex) && activityIndex !== currentLesson(code))) return;
     startSession({
       activity, activityIndex, activityKey: parallelKey(code, activityIndex),
-      title: parallelTitle(activityIndex, locale.code), questions: parallelQuestions(activityIndex, code, locale.code),
+      title: (["en","tr","ug","ar"].includes(code) ? parallelTitle(activityIndex, locale.code) : `${locale.code === "tr" ? "Başlangıç alıştırması" : "Starter practice"} ${activityIndex+1}`), questions: parallelQuestions(activityIndex, code, locale.code),
     });
     return;
   }
   const story = kind === 'stories' ? code : null;
-  const entry = (story ? multilingualStories[story] : religionTopics)[activityIndex];
+  const entry = (story ? (multilingualStories[story] ?? []) : religionTopics)[activityIndex];
   if (!entry || activityIndex > (story ? storyProgress(story) : religionProgress())) return;
   const index = locale.code === 'tr' ? 0 : 1;
   const language = story ?? (index === 1 ? 'en' : 'tr');
@@ -942,7 +1094,7 @@ function startActivity(activity, previousResult) {
 }
 
 main.addEventListener('change', event => {
-  if (event.target.id !== 'target-language' || !Object.hasOwn(targetLanguages, event.target.value)) return;
+  if (event.target.id !== 'target-language' || !readyTargetLanguages.has(event.target.value)) return;
   state.targetLanguage = event.target.value;
   saveProgress();
   render();
@@ -951,6 +1103,11 @@ main.addEventListener('change', event => {
 });
 
 main.addEventListener('click', event => {
+  const chest=event.target.closest('[data-chest]');
+  if(chest){const n=state.chests?.splice(Number(chest.dataset.chest),1)[0]; if(n){state.gems=(state.gems??0)+n*5;grantPotion();saveProgress();render();alert(`🎁 +${n*5} mücevher ve puan iksiri!`);}return;}
+  const potion=event.target.closest('[data-potion]');
+  if(potion){if(state.activePotion?.until>Date.now())return;const p=state.potionBag?.splice(Number(potion.dataset.potion),1)[0];if(p){state.activePotion={...p,until:Date.now()+p.minutes*60000};saveProgress();render();}return;}
+
   const activity = event.target.closest('[data-activity]');
   if (activity) {
     startActivity(activity.dataset.activity);
@@ -975,8 +1132,13 @@ main.addEventListener('click', event => {
   const jumpButton = event.target.closest('[data-jump-unit]');
   if (!jumpButton) return;
   const jumpUnit = Number(jumpButton.dataset.jumpUnit);
+  const code = targetLanguage();
+  const courseUnits = displayedUnits(code);
   const unit = jumpUnit - 1;
-  startSession({ unit, jumpUnit, title: `${locale.courseText(units[unit].title)} · ${t('unitTest')}`, questions: testQuestions(unit) });
+  if (!courseUnits[unit] || !courseUnits[jumpUnit] || courseLessonOpen(code, courseUnits[jumpUnit].start)) return;
+  const questions = code === 'en' ? testQuestions(unit) : parallelTestQuestions(unit, code, locale.code);
+  startSession({ code, unit, jumpUnit, title: `${courseUnits[unit].title} · ${t('unitTest')}`, questions });
+
 });
 
 exercise.addEventListener('click', event => {
@@ -997,10 +1159,12 @@ dialog.addEventListener('close', () => {
   if (dialog.open) return;
   stopRecognition();
   stopReading();
+  const jumpStart = session.jumpUnit == null ? null : displayedUnits(session.code)[session.jumpUnit].start;
+  const jumpLesson = session.code === 'en' ? `[data-lesson="${jumpStart}"]` : `[data-activity="course-${jumpStart}"]`;
   const selector = session.activity
     ? `[data-activity="${session.activity}"]`
     : session.jumpUnit != null
-    ? `[data-jump-unit="${session.jumpUnit}"], [data-lesson="${units[session.jumpUnit].start}"]`
+    ? `[data-jump-unit="${session.jumpUnit}"], ${jumpLesson}`
     : `[data-lesson="${session.lesson}"]`;
   const trigger = main.querySelector(selector);
   (trigger ?? main).focus();
@@ -1022,7 +1186,7 @@ backToTop.addEventListener('click', () => {
 document.querySelector('#go-to-lesson').addEventListener('click', () => {
   if (view !== 'learn') setView('learn');
   const code = targetLanguage();
-  const next = code === 'en' ? activeLesson() : parallelCourse.findIndex((_, index) => !activityCount(parallelKey(code, index)));
+  const next = currentLesson(code);
   const selector = next < 0 ? '[data-activity="round"]'
     : code === 'en' ? `[data-lesson="${next}"]` : `[data-activity="course-${next}"]`;
   const target = main.querySelector(selector);
@@ -1139,7 +1303,8 @@ preserveShareUrlOnBrandLink();
 if (initial.needsSelection) openLanguageDialog();
 else showPlacement();
 refreshAtMidnight();
+setInterval(()=>{const el=document.querySelector('#potion-clock');const ms=(state.activePotion?.until??0)-Date.now();if(el)el.textContent=ms>0?`🧪 ${state.activePotion.multiplier}× · ${Math.floor(ms/60000)}:${String(Math.floor(ms/1000)%60).padStart(2,'0')}`:'';if(ms<=0&&state.activePotion){delete state.activePotion;saveProgress();render();}},1000);
 
-if ('serviceWorker' in navigator && /^https?:$/u.test(location.protocol)) {
+if ('serviceWorker'  in navigator && /^https?:$/u.test(location.protocol)) {
   navigator.serviceWorker.register('./service-worker.js').catch(() => {});
 }

@@ -1,6 +1,6 @@
 # Mahmud Lingo
 
-İngilizce, Türkçe, Uygurca ve Arapça öğreten bir uygulama. Her dilde beş ünitede 20 ana ders ve ders başına 15 soru bulunur. Hikâyeler tamamlandıkça açılır. Metin her zaman ekranda kalır ve cihazda uygun bir ses varsa **Sesli oku** düğmesiyle dinlenebilir. İlerleme tarayıcıda saklanır.
+İngilizce, Türkçe, Uygurca ve Arapça öğreten bir uygulama. Her dilde beş ünitede 20 ana ders ve ders başına 15 soru bulunur. Ünite atlama testleri, karışık alıştırmalar ve düşük doğrulukla tamamlanan konulara öncelik veren ek pekiştirme turları dört dilde de çalışır. Hikâyeler tamamlandıkça açılır. Metin her zaman ekranda kalır ve cihazda uygun bir ses varsa **Sesli oku** düğmesiyle dinlenebilir. İlerleme tarayıcıda saklanır.
 
 Görevler, sırasıyla 1, 3 ve 6 farklı ders tamamlandığında ödül verir. Her ödülde 30 puan, 10 uygulama içi mücevher ve bir sonraki tamamlanan dersin puanını ikiye katlayan bir iksir bulunur.
 

@@ -407,3 +407,6 @@ body{padding-bottom:72px}
   .sidebar nav button span[aria-hidden]{display:block;margin:0}
   .page-shortcuts{bottom:calc(106px + env(safe-area-inset-bottom))}
 }
+@keyframes streakFlare{50%{transform:scale(1.12)}} .streak-flare{animation:streakFlare .7s ease-in-out 3}
+.reading-passage{line-height:1.8} .sidebar nav button[data-view="friends"],.sidebar nav button[data-view="leagues"]{overflow-wrap:anywhere}@media(max-width:630px){.sidebar nav{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.league-strip{display:flex;scrollbar-width:thin;align-items:center;gap:8px;overflow-x:auto;padding:12px 0;scroll-snap-type:x proximity;direction:ltr}.league-slot{flex:0 0 62px;text-align:center;font-size:11px;min-width:0}.league-slot svg{width:42px;height:42px;display:block;margin:auto}.league-current{flex-basis:90px;font-weight:800;scroll-snap-align:center}.league-current svg{width:82px;height:82px}.league-rank{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:12px;padding:16px 4px;border-bottom:1px solid #8884}.league-rank strong{overflow-wrap:anywhere}

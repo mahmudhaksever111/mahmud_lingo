@@ -18,14 +18,15 @@
   if (theme === 'system') delete document.documentElement.dataset.theme;
   else if (themes.includes(theme)) document.documentElement.dataset.theme = theme;
 </script>
-<title>Mahmud Lingo · English through Islamic daily life</title>
+<title>UygurLingo · English through Islamic daily life</title>
+
+
 <link rel="stylesheet" href="style.css">
-<script type="module" src="app.js"></script>
 </head>
 <body>
 <div class="layout">
   <aside class="sidebar">
-    <a id="page-top" class="brand" href="./"><span class="logo" aria-hidden="true">◈</span><bdi class="brand-name" dir="ltr">Mahmud <span>Lingo</span></bdi></a>
+    <a id="page-top" class="brand" href="./"><span class="logo" aria-hidden="true">◈</span><bdi class="brand-name" dir="ltr">Uygur<span>Lingo</span></bdi></a>
     <nav aria-label="Main menu" data-i18n-label="mainMenu">
       <button data-view="learn" aria-current="page"><span aria-hidden="true">▦</span> <span data-i18n="learn">Learn</span></button>
       <button data-view="practice"><span aria-hidden="true">↻</span> <span data-i18n="practice">Practice</span></button>
@@ -34,7 +35,7 @@
       <button data-view="missions"><span aria-hidden="true">◆</span> <span data-i18n="missions">Missions</span></button>
       <button data-view="religion"><span aria-hidden="true">☾</span> <span data-i18n="religion">Religion</span></button>
       <button data-view="speaking"><span aria-hidden="true">◉</span> <span data-i18n="speaking">Speaking</span></button>
-    </nav>
+    <button data-view="leagues">🏆 <span>Ligler / Leagues</span></button><button data-view="friends">♧ <span>Arkadaşlar / Friends</span></button></nav>
     <button id="interface-language" class="language-trigger" type="button" aria-haspopup="dialog">
       <span lang="en" dir="ltr">Interface language</span>
       <bdi id="current-language"></bdi>
@@ -98,5 +99,5 @@
   <button id="back-to-top" type="button" hidden data-i18n="backToTop">Back to top</button>
   <button id="go-to-lesson" type="button" data-i18n="goToLesson">Go to my lesson</button>
 </div>
-</body>
+<script type="module" src="app.js"></script></body>
 </html>

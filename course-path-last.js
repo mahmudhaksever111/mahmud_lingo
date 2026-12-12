@@ -31,6 +31,36 @@ export const lastCourseUnits = [
       'ياردىمىڭىزگە رەھمەت.',
       'شكرًا على مساعدتك.',
     ],
+    [
+      'Belgeyi kaydetmek için hangi düğmeye basmalıyım?',
+      'Which button should I press to save the document?',
+      'ھۆججەتنى ساقلاش ئۈچۈن قايسى كۇنۇپكىنى بېسىشىم كېرەك؟',
+      'على أي زر أضغط لحفظ المستند؟',
+    ],
+    [
+      'Kaleminizi bir dakikalığına ödünç alabilir miyim?',
+      'Can I borrow your pen for a minute?',
+      'قەلىمىڭىزنى بىر مىنۇتلۇق ئارىيەتكە ئالسام بولامدۇ؟',
+      'هل يمكنني استعارة قلمك لدقيقة؟',
+    ],
+    [
+      'Önce kendim denemek istiyorum.',
+      'I want to try it myself first.',
+      'ئاۋۋال ئۆزۈم سىناپ باقماقچىمەن.',
+      'أريد أن أجرّب بنفسي أولًا.',
+    ],
+    [
+      'Otobüs saatlerini kime sorabilirim?',
+      'Who can I ask about the bus timetable?',
+      'ئاپتوبۇسنىڭ قاتناش ۋاقىتلىرىنى كىمدىن سورىسام بولىدۇ؟',
+      'مَن يمكنني أن أسأل عن مواعيد الحافلات؟',
+    ],
+    [
+      'Oda numarasını benim için yazabilir misiniz?',
+      'Could you write down the room number for me?',
+      'ئۆينىڭ نومۇرىنى ماڭا يېزىپ بېرەلەمسىز؟',
+      'هل يمكنك أن تكتب لي رقم الغرفة؟',
+    ],
   ]],
   ['Buluşma planı yap', 'Make plans to meet', [
     [
@@ -62,6 +92,36 @@ export const lastCourseUnits = [
       'I’ll let you know if I’m late.',
       'كېچىكىپ قالسام، سىزگە خەۋەر قىلىمەن.',
       'سأخبرك إذا تأخرت.',
+    ],
+    [
+      'Buluşmayı hafta sonuna erteleyelim mi?',
+      'Shall we postpone our meeting until the weekend?',
+      'كۆرۈشۈشنى ھەپتە ئاخىرىغا كېچىكتۈرسەك قانداق؟',
+      'هل نؤجّل لقاءنا إلى نهاية الأسبوع؟',
+    ],
+    [
+      'Küçük kız kardeşini de davet edebilirsin.',
+      'You can invite your younger sister too.',
+      'سىڭلىڭنىمۇ تەكلىپ قىلساڭ بولىدۇ.',
+      'يمكنك دعوة أختك الصغرى أيضًا.',
+    ],
+    [
+      'Biz varana kadar kafe kapanmış olacak.',
+      'The café will have closed by the time we arrive.',
+      'بىز يېتىپ بارغۇچە قەھۋەخانا تاقىلىپ بولغان بولىدۇ.',
+      'سيكون المقهى قد أغلق بحلول وقت وصولنا.',
+    ],
+    [
+      'Erken varırsan bize bir masa ayırabilir misin?',
+      'If you arrive early, can you save us a table?',
+      'بالدۇر يېتىپ بارساڭ، بىزگە بىر ئۈستەل ساقلاپ قويالامسەن؟',
+      'إذا وصلت مبكرًا، فهل يمكنك أن تحجز لنا طاولة؟',
+    ],
+    [
+      'Çalışma saatlerimi öğrenince günü kesinleştirelim.',
+      'Let’s settle on a day once I know my work hours.',
+      'ئىش ۋاقتىمنى بىلگەندىن كېيىن، قايسى كۈنى كۆرۈشىدىغانلىقىمىزنى بېكىتەيلى.',
+      'لنحدّد اليوم بعد أن أعرف ساعات عملي.',
     ],
   ]],
   ['Sağlık ve randevular', 'Health and appointments', [
@@ -95,6 +155,36 @@ export const lastCourseUnits = [
       'كۈتۈش زالىدا ئولتۇرۇۋاتىمەن.',
       'أجلس في غرفة الانتظار.',
     ],
+    [
+      'Dünden beri boğazım ağrıyor.',
+      'My throat has been hurting since yesterday.',
+      'تۈنۈگۈندىن بېرى گېلىم ئاغرىۋاتىدۇ.',
+      'يؤلمني حلقي منذ أمس.',
+    ],
+    [
+      'Buraya ilk defa geliyorum.',
+      'This is my first visit here.',
+      'بۇ يەرگە تۇنجى قېتىم كېلىۋاتىمەن.',
+      'هذه زيارتي الأولى لهذا المكان.',
+    ],
+    [
+      'Bu formu şimdi doldurmam gerekiyor mu?',
+      'Do I need to fill in this form now?',
+      'بۇ جەدۋەلنى ھازىر تولدۇرۇشۇم كېرەكمۇ؟',
+      'هل يجب أن أملأ هذه الاستمارة الآن؟',
+    ],
+    [
+      'Sabah randevusu benim için daha uygun.',
+      'A morning appointment would suit me better.',
+      'ئەتىگەنلىك كۆرۈشۈش ۋاقتى ماڭا تېخىمۇ ماس كېلىدۇ.',
+      'يناسبني موعد في الصباح أكثر.',
+    ],
+    [
+      'Sonuçlar hazır olunca beni arayacaklar.',
+      'They’ll call me when the results are ready.',
+      'نەتىجىلەر تەييار بولغاندا، ئۇلار ماڭا تېلېفون قىلىدۇ.',
+      'سيتصلون بي عندما تصبح النتائج جاهزة.',
+    ],
   ]],
   ['Çalışma ve öğrenme', 'Work and study', [
     [
@@ -126,6 +216,36 @@ export const lastCourseUnits = [
       'I need a little more time to finish my homework.',
       'تاپشۇرۇقۇمنى تۈگىتىش ئۈچۈن يەنە ئازراق ۋاقىت كېرەك.',
       'أحتاج إلى وقت إضافي قليل لإنهاء واجبي.',
+    ],
+    [
+      'Öğretmenim sunumdan sonra bana geri bildirim verdi.',
+      'My teacher gave me feedback after the presentation.',
+      'ئوقۇتقۇچۇم دوكلاتىمدىن كېيىن ماڭا پىكىر بەردى.',
+      'أعطاني معلمي ملاحظات بعد العرض التقديمي.',
+    ],
+    [
+      'Bugün evden çalışmam mümkün mü?',
+      'Is it possible for me to work from home today?',
+      'بۈگۈن ئۆيدىن ئىشلىسەم بولامدۇ؟',
+      'هل يمكنني العمل من المنزل اليوم؟',
+    ],
+    [
+      'Bu konuyu anlamak için birkaç örneğe baktım.',
+      'I looked at a few examples to understand this topic.',
+      'بۇ تېمىنى چۈشىنىش ئۈچۈن بىر قانچە مىسالغا قارىدىم.',
+      'اطّلعت على بعض الأمثلة لفهم هذا الموضوع.',
+    ],
+    [
+      'Ders başlamadan önce sorularınızı yazın.',
+      'Write down your questions before the lesson begins.',
+      'دەرس باشلىنىشتىن بۇرۇن سوئاللىرىڭىزنى يېزىپ قويۇڭ.',
+      'دوّنوا أسئلتكم قبل أن يبدأ الدرس.',
+    ],
+    [
+      'Ekip arkadaşım bugün işe gelemeyecek.',
+      'My teammate won’t be able to come to work today.',
+      'گۇرۇپپىمىزدىكى خىزمەتدىشىم بۈگۈن ئىشقا كېلەلمەيدۇ.',
+      'لن يتمكن زميلي في الفريق من الحضور إلى العمل اليوم.',
     ],
   ]],
   ['Yolculukta değişiklikler', 'Changes while travelling', [
@@ -159,6 +279,36 @@ export const lastCourseUnits = [
       'خاتا بېكەتتە چۈشۈپ قالغانلىقىمىزنى بايقىدۇق.',
       'أدركنا أننا نزلنا في المحطة الخطأ.',
     ],
+    [
+      'Anonsa göre tren üçüncü perondan kalkacak.',
+      'According to the announcement, the train will leave from platform three.',
+      'ئۇقتۇرۇشقا قارىغاندا، پويىز ئۈچىنچى سۇپىدىن يولغا چىقىدىكەن.',
+      'وفقًا للإعلان، سيغادر القطار من الرصيف الثالث.',
+    ],
+    [
+      'Aktarma trenini kaçırdığımız için burada bekliyoruz.',
+      'We’re waiting here because we missed our connecting train.',
+      'ئالمىشىپ چىقىدىغان پويىزغا ئۈلگۈرەلمىگەچكە، بۇ يەردە ساقلاۋاتىمىز.',
+      'ننتظر هنا لأننا فوّتنا قطار الربط.',
+    ],
+    [
+      'Valizimi akşama kadar istasyonda bırakabilir miyim?',
+      'Can I leave my suitcase at the station until this evening?',
+      'چامادانىمنى كەچكىچە پويىز ئىستانسىسىدا قالدۇرۇپ قويسام بولامدۇ؟',
+      'هل يمكنني ترك حقيبتي في المحطة حتى المساء؟',
+    ],
+    [
+      'Yol kapanınca şoför başka bir güzergâh seçti.',
+      'The driver took another route when the road was closed.',
+      'يول تاقالغاندا، شوپۇر باشقا بىر يولنى تاللىدى.',
+      'سلك السائق طريقًا آخر عندما أُغلق الطريق.',
+    ],
+    [
+      'Bu bilet gidiş dönüş için geçerli mi?',
+      'Is this ticket valid for a round trip?',
+      'بۇ بېلەت بېرىش-كېلىشكە يارامدۇ؟',
+      'هل هذه التذكرة صالحة للذهاب والإياب؟',
+    ],
   ]],
   ['Mahallede yaşam', 'Life in the neighbourhood', [
     [
@@ -190,6 +340,36 @@ export const lastCourseUnits = [
       'We’re going to clean the park together this weekend.',
       'بۇ ھەپتە ئاخىرىدا باغچىنى بىللە تازىلايمىز.',
       'سننظف الحديقة معًا في نهاية هذا الأسبوع.',
+    ],
+    [
+      'Köşedeki fırın pazar günleri kapalı.',
+      'The bakery on the corner is closed on Sundays.',
+      'كوچا دوقمۇشىدىكى نەۋايخانا يەكشەنبە كۈنلىرى تاقاق بولىدۇ.',
+      'المخبز عند الزاوية مغلق أيام الأحد.',
+    ],
+    [
+      'Bu bankı gönüllüler geçen hafta boyadı.',
+      'Volunteers painted this bench last week.',
+      'بۇ ئورۇندۇقنى پىدائىيلار ئالدىنقى ھەپتە بويىدى.',
+      'طلى المتطوعون هذا المقعد الأسبوع الماضي.',
+    ],
+    [
+      'Akşamları bu sokak iyi aydınlatılıyor.',
+      'This street is well lit in the evenings.',
+      'بۇ كوچا كەچتە ياخشى يورۇتۇلىدۇ.',
+      'هذا الشارع مضاء جيدًا في المساء.',
+    ],
+    [
+      'Otobüs durağı marketin hemen karşısında.',
+      'The bus stop is right across from the grocery shop.',
+      'ئاپتوبۇس بېكىتى دۇكاننىڭ دەل ئۇدۇلىدا.',
+      'تقع محطة الحافلات قبالة متجر البقالة مباشرة.',
+    ],
+    [
+      'Mahalle toplantısında yeni bir oyun alanı önerdik.',
+      'We suggested a new playground at the neighbourhood meeting.',
+      'مەھەللە يىغىنىدا يېڭى ئويۇن مەيدانى قۇرۇشنى تەكلىپ قىلدۇق.',
+      'اقترحنا إنشاء ملعب جديد للأطفال في اجتماع الحيّ.',
     ],
   ]],
   ['Yaşadıklarını anlat', 'Talk about experiences', [
@@ -223,6 +403,36 @@ export const lastCourseUnits = [
       'سەپەر جەريانىدا نۇرغۇن سۈرەت تارتتۇق.',
       'التقطنا صورًا كثيرة خلال الرحلة.',
     ],
+    [
+      'O gün ilk defa tek başıma yemek pişirdim.',
+      'That day was the first time I cooked a meal on my own.',
+      'شۇ كۈنى تۇنجى قېتىم ئۆزۈم يالغۇز تاماق ئەتتىم.',
+      'في ذلك اليوم طبخت وجبة بنفسي لأول مرة.',
+    ],
+    [
+      'Eskiden topluluk önünde konuşmaktan çekinirdim.',
+      'I used to feel nervous about speaking in front of people.',
+      'ئىلگىرى كۆپچىلىك ئالدىدا سۆزلەشتىن تارتىناتتىم.',
+      'كنت في السابق أشعر بالتوتر عندما أتحدث أمام الناس.',
+    ],
+    [
+      'Hava açılınca sonunda dağın zirvesini gördük.',
+      'When the sky cleared, we finally saw the top of the mountain.',
+      'ھاۋا ئېچىلغاندا، ئاخىرى تاغنىڭ چوققىسىنى كۆردۇق.',
+      'عندما انقشعت الغيوم، رأينا قمة الجبل أخيرًا.',
+    ],
+    [
+      'O gezide tanıştığımız kişilerle hâlâ haberleşiyoruz.',
+      'We’re still in touch with the people we met on that trip.',
+      'شۇ سەپەردە تونۇشقان كىشىلەر بىلەن ھېلىمۇ ئالاقىلىشىپ تۇرىمىز.',
+      'ما زلنا على تواصل مع الأشخاص الذين التقينا بهم في تلك الرحلة.',
+    ],
+    [
+      'Gezdiğim yerler arasında en çok bu kasabayı sevdim.',
+      'Of the places I visited, I liked this town the most.',
+      'مەن بارغان جايلارنىڭ ئىچىدە، بۇ كىچىك شەھەرنى ئەڭ ياقتۇردۇم.',
+      'من بين الأماكن التي زرتها، أعجبتني هذه البلدة أكثر من غيرها.',
+    ],
   ]],
   ['Mesajlaşma', 'Messaging', [
     [
@@ -254,6 +464,36 @@ export const lastCourseUnits = [
       'I’ll write to you again when I’m free.',
       'ۋاقتىم چىققاندا سىزگە يەنە يازىمەن.',
       'سأكتب إليك مرة أخرى عندما يكون لدي وقت.',
+    ],
+    [
+      'Toplantı bağlantısını gruba gönderdim.',
+      'I sent the link to the meeting to the group.',
+      'يىغىن ئۇلانمىسىنى گۇرۇپپىغا ئەۋەتتىم.',
+      'أرسلت رابط الاجتماع إلى المجموعة.',
+    ],
+    [
+      'Dosyayı mesajınıza eklemeyi unutmayın.',
+      'Don’t forget to attach the file to your message.',
+      'ئۇچۇرىڭىزغا ھۆججەتنى قوشۇشنى ئۇنتۇپ قالماڭ.',
+      'لا تنسَ إرفاق الملف برسالتك.',
+    ],
+    [
+      'Mesajı okudum ama henüz yanıt veremedim.',
+      'I read the message but haven’t been able to reply yet.',
+      'ئۇچۇرنى ئوقۇدۇم، ئەمما تېخى جاۋاب بېرەلمىدىم.',
+      'قرأت الرسالة، لكنني لم أتمكن من الرد بعد.',
+    ],
+    [
+      'Bu numarayı izin almadan paylaşmayın.',
+      'Don’t share this number without permission.',
+      'رۇخسەت ئالماي بۇ نومۇرنى باشقىلارغا بەرمەڭ.',
+      'لا تشارك هذا الرقم دون إذن.',
+    ],
+    [
+      'Sesli mesaj yerine kısa bir not bırakabilir misiniz?',
+      'Could you leave a short note instead of a voice message?',
+      'ئاۋازلىق ئۇچۇرنىڭ ئورنىغا قىسقا بىر خەت قالدۇرالامسىز؟',
+      'هل يمكنك ترك ملاحظة قصيرة بدلًا من رسالة صوتية؟',
     ],
   ]],
   ['Bir sorunu açıkla', 'Explain a problem', [
@@ -287,6 +527,36 @@ export const lastCourseUnits = [
       'يەنە بىر قېتىم سىناپ باقتىم، لېكىن مەسىلە ھەل بولمىدى.',
       'حاولت مرة أخرى، لكن المشكلة ما زالت قائمة.',
     ],
+    [
+      'Kutunun içinde sipariş ettiğim kitap yok.',
+      'The book I ordered isn’t in the box.',
+      'مەن زاكاز قىلغان كىتاب قۇتىنىڭ ئىچىدە يوق.',
+      'الكتاب الذي طلبته ليس في الصندوق.',
+    ],
+    [
+      'Anahtarlar içeride kaldığı için kapıyı açamıyoruz.',
+      'We can’t open the door because the keys are inside.',
+      'ئاچقۇچلار ئىچىدە قالغاچقا، ئىشىكنى ئاچالمايۋاتىمىز.',
+      'لا نستطيع فتح الباب لأن المفاتيح في الداخل.',
+    ],
+    [
+      'Belgenin son iki sayfası eksik.',
+      'The last two pages of the document are missing.',
+      'ھۆججەتنىڭ ئاخىرقى ئىككى بېتى يوقكەن.',
+      'الصفحتان الأخيرتان من المستند مفقودتان.',
+    ],
+    [
+      'Ekran yalnızca bu uygulamayı açtığımda donuyor.',
+      'The screen only freezes when I open this app.',
+      'بۇ ئەپنى ئاچقىنىمدىلا ئېكران قېتىپ قالىدۇ.',
+      'لا تتجمّد الشاشة إلا عندما أفتح هذا التطبيق.',
+    ],
+    [
+      'Ne zaman bozulduğunu tam olarak bilmiyorum.',
+      'I don’t know exactly when it broke.',
+      'قاچان بۇزۇلغانلىقىنى ئېنىق بىلمەيمەن.',
+      'لا أعرف بالضبط متى تعطّل.',
+    ],
   ]],
   ['Karar ver ve öneride bulun', 'Make decisions and give advice', [
     [
@@ -318,6 +588,36 @@ export const lastCourseUnits = [
       'I need a day to think about this suggestion.',
       'بۇ تەكلىپنى ئويلىشىش ئۈچۈن ماڭا بىر كۈن كېرەك.',
       'أحتاج إلى يوم للتفكير في هذا الاقتراح.',
+    ],
+    [
+      'Ben olsam en kolay seçenekle başlardım.',
+      'If I were you, I’d start with the easiest option.',
+      'مەن سىزنىڭ ئورنىڭىزدا بولسام، ئەڭ ئاسان تاللاشتىن باشلايتتىم.',
+      'لو كنت مكانك لبدأت بالخيار الأسهل.',
+    ],
+    [
+      'Bence özel araba yerine trenle gitmek daha rahat.',
+      'I think travelling by train is more comfortable than going by car.',
+      'مېنىڭچە، ماشىنىدا بارغاندىن پويىزدا بارغان راھەترەك.',
+      'أرى أن السفر بالقطار أريح من الذهاب بالسيارة.',
+    ],
+    [
+      'İki seçeneğin de bize ne kazandıracağını düşünelim.',
+      'Let’s think about what we would gain from each option.',
+      'ھەر ئىككى تاللاشنىڭ بىزگە قانداق پايدىسى بارلىقىنى ئويلىشىپ باقايلى.',
+      'لنفكر فيما سنكسبه من كلٍّ من الخيارين.',
+    ],
+    [
+      'Kararımızı yarın yeniden gözden geçirebiliriz.',
+      'We can review our decision again tomorrow.',
+      'قارارىمىزنى ئەتە يەنە بىر قېتىم كۆزدىن كەچۈرەلەيمىز.',
+      'يمكننا مراجعة قرارنا مرة أخرى غدًا.',
+    ],
+    [
+      'Herkes aynı fikirde olmasa da ortak bir çözüm bulduk.',
+      'Even though not everyone agreed, we found a solution together.',
+      'ھەممەيلەننىڭ پىكرى ئوخشاش بولمىسىمۇ، بىرلىكتە بىر چارە تاپتۇق.',
+      'رغم أننا لم نتفق جميعًا، توصلنا إلى حل معًا.',
     ],
   ]],
 ];
