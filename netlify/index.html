@@ -18,7 +18,7 @@
   if (theme === 'system') delete document.documentElement.dataset.theme;
   else if (themes.includes(theme)) document.documentElement.dataset.theme = theme;
 </script>
-<title>UygurLingo · English through Islamic daily life</title>
+<title>RobotLingo · English through Islamic daily life</title>
 <style>:root {
   font:16px/1.5 system-ui,sans-serif;
   --banner-start:#373737;--banner-end:#1c1c1c;--banner-line:#646464;--banner-ink:#fff;
@@ -430,11 +430,11 @@ body{padding-bottom:72px}
 }
 @keyframes streakFlare{50%{transform:scale(1.12)}} .streak-flare{animation:streakFlare .7s ease-in-out 3} </style>
 
-<style>.reading-passage{line-height:1.8} .sidebar nav button[data-view="friends"],.sidebar nav button[data-view="leagues"]{overflow-wrap:anywhere}@media(max-width:630px){.sidebar nav{grid-template-columns:repeat(5,minmax(0,1fr))}}</style><style>.league-strip{display:flex;scrollbar-width:thin;align-items:center;gap:8px;overflow-x:auto;padding:12px 0;scroll-snap-type:x proximity;direction:ltr}.league-slot{flex:0 0 62px;text-align:center;font-size:11px;min-width:0}.league-slot svg{width:42px;height:42px;display:block;margin:auto}.league-current{flex-basis:90px;font-weight:800;scroll-snap-align:center}.league-current svg{width:82px;height:82px}.league-rank{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:12px;padding:16px 4px;border-bottom:1px solid #8884}.league-rank strong{overflow-wrap:anywhere}</style></head>
+<style>.reading-passage{line-height:1.8} .sidebar nav button[data-view="friends"],.sidebar nav button[data-view="leagues"]{overflow-wrap:anywhere}@media(max-width:630px){.sidebar nav{grid-template-columns:repeat(5,minmax(0,1fr))}}</style><style>.league-strip{display:flex;scrollbar-width:thin;align-items:center;gap:8px;overflow-x:auto;padding:12px 0;scroll-snap-type:x proximity;direction:ltr}.league-slot{flex:0 0 62px;text-align:center;font-size:11px;min-width:0}.league-slot svg{width:42px;height:42px;display:block;margin:auto}.league-current{flex-basis:90px;font-weight:800;scroll-snap-align:center}.league-current svg{width:82px;height:82px}.league-rank{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:12px;padding:16px 4px;border-bottom:1px solid #8884}.league-rank strong{overflow-wrap:anywhere}</style><style>.daily-chest{text-align:center;font-size:52px;padding:20px}.streak-track{display:flex;align-items:center;justify-content:center;gap:0;margin:20px 0}.streak-track span{position:relative;flex:1;font-size:clamp(12px,3vw,25px);text-align:center;opacity:.45}.streak-track span.lit{opacity:1}.streak-track span:not(:last-child):after{content:"";position:absolute;left:75%;right:-25%;top:50%;height:3px;background:#ffad493b}.streak-track span.lit:after{background:#ffad49}.league-ranking .league-rank:last-child{background:#60a5fa22;border-radius:16px;padding:16px}.league-strip svg{width:76px;max-width:100%}</style><style>.robo-question{display:flex;align-items:center;gap:16px;margin:14px 0}.robo-person{flex:0 0 86px;text-align:center;font-weight:700;font-size:12px}.robo-person svg{width:86px;display:block}.robo-bubble{position:relative;border:2px solid #aab8c6;border-radius:17px;padding:12px 16px;flex:1;min-width:0}.robo-bubble:before{content:'';position:absolute;left:-8px;top:30px;width:12px;height:12px;transform:rotate(45deg);border-left:2px solid #aab8c6;border-bottom:2px solid #aab8c6;background:var(--bg,#fff)}.robo-bubble h2,.robo-bubble p{margin:0}.brand .logo{background:none;padding:0;width:38px;height:42px}.brand .logo svg{width:38px;height:42px}</style></head>
 <body>
 <div class="layout">
   <aside class="sidebar">
-    <a id="page-top" class="brand" href="./"><span class="logo" aria-hidden="true">◈</span><bdi class="brand-name" dir="ltr">Uygur<span>Lingo</span></bdi></a>
+    <a id="page-top" class="brand" href="./"><span class="logo" aria-hidden="true"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="5" width="42" height="38" rx="13" fill="#e7edf4" stroke="#aab8c6"/><rect x="8" y="11" width="32" height="25" rx="9" fill="#182b3b"/><circle cx="17" cy="21" r="3" fill="#65e7ff"/><circle cx="31" cy="21" r="3" fill="#65e7ff"/><path d="M18 28 Q24 34 30 28" stroke="#65e7ff" stroke-width="2" fill="none"/></svg></span><bdi class="brand-name" dir="ltr">Robot<span>Lingo</span></bdi></a>
     <nav aria-label="Main menu" data-i18n-label="mainMenu">
       <button data-view="learn" aria-current="page"><span aria-hidden="true">▦</span> <span data-i18n="learn">Learn</span></button>
       <button data-view="practice"><span aria-hidden="true">↻</span> <span data-i18n="practice">Practice</span></button>
@@ -507,7 +507,7 @@ body{padding-bottom:72px}
   <button id="back-to-top" type="button" hidden data-i18n="backToTop">Back to top</button>
   <button id="go-to-lesson" type="button" data-i18n="goToLesson">Go to my lesson</button>
 </div>
-<footer style="text-align:center;padding:1rem 1rem calc(7rem + env(safe-area-inset-bottom));color:var(--muted);font-size:.85rem"><span lang="tr">Sürüm</span> <span data-release-number>1</span></footer>
+<footer style="text-align:center;padding:1rem 1rem calc(7rem + env(safe-area-inset-bottom));color:var(--muted);font-size:.85rem"><span lang="tr">Sürüm</span> <span data-release-number>2</span></footer>
 <script>const modules = {};
 modules['extra-questions.js'] = (()=>{
 
@@ -2324,7 +2324,7 @@ const uiLocales = {
     dailyMissionStreak: 'Extend your streak by finishing a lesson',
     dailyMissionCorrect: 'Answer {target} questions correctly',
     points: 'points',
-    pageTitle: 'UygurLingo · English through Islamic daily life',
+    pageTitle: 'RobotLingo · English through Islamic daily life',
     mainMenu: 'Main menu',
     learn: 'Learn',
     practice: 'Practice',
@@ -2450,7 +2450,7 @@ const uiLocales = {
     placementBasic: "Az",
     placementIntermediate: "Normal",
     placementAdvanced: "İyi",
-    placementFluent: "Tümünü biliyorum",
+    placementFluent: "Çok iyi",
     religion: "Din",
     stories: "Hikâyeler",
     targetLanguage: "Öğrenilecek dil",
@@ -2478,7 +2478,7 @@ const uiLocales = {
     dailyMissionStreak: 'Bir ders bitirerek serini sürdür',
     dailyMissionCorrect: '{target} doğru cevap ver',
     points: 'puan',
-    pageTitle: 'UygurLingo · İslami yaşamla İngilizce öğren',
+    pageTitle: 'RobotLingo · İslami yaşamla İngilizce öğren',
     mainMenu: 'Ana menü',
     learn: 'Öğren',
     practice: 'Tekrar',
@@ -2608,7 +2608,7 @@ const uiLocales = {
     dailyMissionStreak: 'Mantén tu racha completando una lección',
     dailyMissionCorrect: 'Responde bien a {target} preguntas',
     points: 'puntos',
-    pageTitle: 'UygurLingo · Aprende inglés en el contexto de la vida islámica',
+    pageTitle: 'RobotLingo · Aprende inglés en el contexto de la vida islámica',
     mainMenu: 'Menú principal',
     learn: 'Aprender',
     practice: 'Practicar',
@@ -2738,7 +2738,7 @@ const uiLocales = {
     dailyMissionStreak: 'Prolonge ta série en terminant une leçon',
     dailyMissionCorrect: 'Réponds correctement à {target} questions',
     points: 'points',
-    pageTitle: 'UygurLingo · Apprendre l’anglais à travers le quotidien musulman',
+    pageTitle: 'RobotLingo · Apprendre l’anglais à travers le quotidien musulman',
     mainMenu: 'Menu principal',
     learn: 'Apprendre',
     practice: 'Réviser',
@@ -2868,7 +2868,7 @@ const uiLocales = {
     dailyMissionStreak: 'Setze deine Serie mit einer abgeschlossenen Lektion fort',
     dailyMissionCorrect: 'Beantworte {target} Fragen richtig',
     points: 'Punkte',
-    pageTitle: 'UygurLingo · Englisch lernen mit Beispielen aus dem muslimischen Alltag',
+    pageTitle: 'RobotLingo · Englisch lernen mit Beispielen aus dem muslimischen Alltag',
     mainMenu: 'Hauptmenü',
     learn: 'Lernen',
     practice: 'Üben',
@@ -3021,7 +3021,7 @@ const uiLocales = {
     dailyMissionStreak: 'أكمل درسًا للحفاظ على سلسلتك',
     dailyMissionCorrect: 'أجب عن {target} أسئلة إجابة صحيحة',
     points: 'نقاط',
-    pageTitle: 'UygurLingo · تعلّم الإنجليزية من خلال الحياة اليومية للمسلمين',
+    pageTitle: 'RobotLingo · تعلّم الإنجليزية من خلال الحياة اليومية للمسلمين',
     mainMenu: 'القائمة الرئيسية',
     learn: 'تعلّم',
     practice: 'تدرّب',
@@ -3174,7 +3174,7 @@ const uiLocales = {
     dailyMissionStreak: 'بىر دەرسنى تاماملاپ ئۆگىنىش زەنجىرىڭىزنى داۋاملاشتۇرۇڭ',
     dailyMissionCorrect: '{target} سوئالغا توغرا جاۋاب بېرىڭ',
     points: 'نومۇر',
-    pageTitle: 'UygurLingo · ئىسلامىي كۈندىلىك ھايات ئارقىلىق ئىنگلىز تىلى ئۆگىنىڭ',
+    pageTitle: 'RobotLingo · ئىسلامىي كۈندىلىك ھايات ئارقىلىق ئىنگلىز تىلى ئۆگىنىڭ',
     mainMenu: 'ئاساسىي تىزىملىك',
     learn: 'ئۆگىنىش',
     practice: 'مەشىق',
@@ -5242,11 +5242,11 @@ let state = loadProgress();
 let onlineUser=null, onlineDB=null, onlineAPI=null, onlineError='', onlineBusy=false;
 const config={apiKey:'AIzaSyCuUNn-7gw93uQSY9NENPRkJCaEBs24Lm4',authDomain:'uygurlingo.firebaseapp.com',projectId:'uygurlingo',storageBucket:'uygurlingo.firebasestorage.app',messagingSenderId:'225050473199',appId:'1:225050473199:web:2c0dcd7f61abc02db3211a'};
 const refreshSocial=()=>{if(view==='friends'||view==='leagues')render();};
-(async()=>{try{const base='https://www.gstatic.com/firebasejs/11.10.0/';const [a,b,c]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);const app=a.initializeApp(config);onlineDB=c.getFirestore(app);const auth=b.getAuth(app);onlineAPI={...b,...c,auth};b.onAuthStateChanged(auth,u=>{onlineUser=u;refreshSocial();});}catch(e){onlineError=e.message;refreshSocial();}})();
-function onlinePanel(){return `<section class="panel" id="online-panel"><h2>UygurLingo Online</h2><p id="online-status" role="status">${html(onlineError)}</p>${!onlineUser?`<form id="online-login"><input name="email" type="email" placeholder="E-posta" required><input name="password" type="password" minlength="6" placeholder="Şifre" required><button name="action" value="login">Giriş yap</button> <button name="action" value="signup">Hesap oluştur</button></form>`:`<form id="online-profile"><input name="name" maxlength="40" required placeholder="Görünen ad"><button>Profili kaydet</button></form><button data-online-logout>Çıkış yap</button><h3>Kullanıcılar ve arkadaşlar</h3><input id="online-search" placeholder="İsim ara"><div id="online-users"></div><h3>Arkadaş istekleri</h3><div id="online-requests"></div>`}</section>`;}
-async function loadOnline(){if(!onlineUser||!onlineAPI)return;const p=document.querySelector('#online-panel');if(!p)return;const u=onlineUser.uid,F=onlineAPI,D=onlineDB;try{const [users,out,inc]=await Promise.all([F.getDocs(F.collection(D,'profiles')),F.getDocs(F.query(F.collection(D,'friendRequests'),F.where('from','==',u))),F.getDocs(F.query(F.collection(D,'friendRequests'),F.where('to','==',u)))]);if(!p.isConnected)return;const all=users.docs.map(x=>({id:x.id,...x.data()})), requests=[...out.docs,...inc.docs].map(x=>({id:x.id,...x.data()}));const me=all.find(x=>x.id===u);if(me)p.querySelector('[name=name]').value=me.name;const draw=()=>{const q=p.querySelector('#online-search').value.toLocaleLowerCase();p.querySelector('#online-users').innerHTML=all.filter(x=>x.id!==u&&x.name.toLocaleLowerCase().includes(q)).map(x=>{const r=requests.find(r=>r.from===x.id||r.to===x.id);return `<p>${html(x.name)} ${r? (r.status==='accepted'?'· Arkadaş':'· İstek bekliyor'):`<button data-online-add="${html(x.id)}">Arkadaş ekle</button>`}</p>`;}).join('')||'Kullanıcı bulunamadı.';};draw();p.querySelector('#online-search').oninput=draw;p.querySelector('#online-requests').innerHTML=requests.filter(r=>r.to===u&&r.status==='pending').map(r=>`<p>${html(all.find(x=>x.id===r.from)?.name||'Kullanıcı')} <button data-online-accept="${html(r.id)}">Kabul et</button></p>`).join('')||'Bekleyen istek yok.';}catch(e){p.querySelector('#online-status').textContent=e.message;}}
-main.addEventListener('submit',async e=>{if(!['online-login','online-profile'].includes(e.target.id))return;e.preventDefault();if(!onlineAPI)return;const F=onlineAPI,d=new FormData(e.target);try{if(e.target.id==='online-login'){const fn=e.submitter?.value==='signup'?F.createUserWithEmailAndPassword:F.signInWithEmailAndPassword;await fn(F.auth,d.get('email'),d.get('password'));}else{await F.setDoc(F.doc(onlineDB,'profiles',onlineUser.uid),{name:d.get('name').trim()});await loadOnline();}}catch(err){const s=document.querySelector('#online-status');if(s)s.textContent=err.message;}});
-main.addEventListener('click',async e=>{const b=e.target.closest('[data-online-add],[data-online-accept],[data-online-logout]');if(!b||!onlineAPI||!onlineUser)return;const F=onlineAPI,u=onlineUser.uid;try{if(b.hasAttribute('data-online-logout'))await F.signOut(F.auth);else if(b.dataset.onlineAdd){const to=b.dataset.onlineAdd;await F.setDoc(F.doc(onlineDB,'friendRequests',u+'_'+to),{from:u,to,status:'pending'});}else await F.updateDoc(F.doc(onlineDB,'friendRequests',b.dataset.onlineAccept),{status:'accepted'});await loadOnline();}catch(err){const s=document.querySelector('#online-status');if(s)s.textContent=err.message;}});
+(async()=>{try{const base='https://www.gstatic.com/firebasejs/11.10.0/';const [a,b,c]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);const app=a.initializeApp(config);onlineDB=c.getFirestore(app);const auth=b.getAuth(app);onlineAPI={...b,...c,auth};b.onAuthStateChanged(auth,u=>{onlineUser=u;refreshSocial();});}catch(e){onlineError="Şu anda liglere bağlanılamıyor.";refreshSocial();}})();
+function onlinePanel(){return `<section class="panel" id="online-panel"><h2>RobotLingo Online</h2><p id="online-status" role="status">${html(onlineError)}</p>${!onlineUser?`<form id="online-login"><input name="email" type="email" placeholder="E-posta" required><input name="password" type="password" minlength="6" placeholder="Şifre" required><button name="action" value="login">Giriş yap</button> <button name="action" value="signup">Hesap oluştur</button></form>`:`<form id="online-profile"><input name="name" maxlength="40" required placeholder="Görünen ad"><button>Profili kaydet</button></form><button data-online-logout>Çıkış yap</button><h3>Kullanıcılar ve arkadaşlar</h3><input id="online-search" placeholder="İsim ara"><div id="online-users"></div><h3>Arkadaş istekleri</h3><div id="online-requests"></div>`}</section>`;}
+async function loadOnline(){if(!onlineUser||!onlineAPI)return;const p=document.querySelector('#online-panel');if(!p)return;const u=onlineUser.uid,F=onlineAPI,D=onlineDB;try{const [users,out,inc]=await Promise.all([F.getDocs(F.collection(D,'profiles')),F.getDocs(F.query(F.collection(D,'friendRequests'),F.where('from','==',u))),F.getDocs(F.query(F.collection(D,'friendRequests'),F.where('to','==',u)))]);if(!p.isConnected)return;const all=users.docs.map(x=>({id:x.id,...x.data()})), requests=[...out.docs,...inc.docs].map(x=>({id:x.id,...x.data()}));const me=all.find(x=>x.id===u);if(me)p.querySelector('[name=name]').value=me.name;const draw=()=>{const q=p.querySelector('#online-search').value.toLocaleLowerCase();p.querySelector('#online-users').innerHTML=all.filter(x=>x.id!==u&&x.name.toLocaleLowerCase().includes(q)).map(x=>{const r=requests.find(r=>r.from===x.id||r.to===x.id);return `<p>${html(x.name)} ${r? (r.status==='accepted'?'· Arkadaş':'· İstek bekliyor'):`<button data-online-add="${html(x.id)}">Arkadaş ekle</button>`}</p>`;}).join('')||'Kullanıcı bulunamadı.';};draw();p.querySelector('#online-search').oninput=draw;p.querySelector('#online-requests').innerHTML=requests.filter(r=>r.to===u&&r.status==='pending').map(r=>`<p>${html(all.find(x=>x.id===r.from)?.name||'Kullanıcı')} <button data-online-accept="${html(r.id)}">Kabul et</button></p>`).join('')||'Bekleyen istek yok.';}catch(e){p.querySelector('#online-status').textContent="Bağlantı kurulamadı.";}}
+main.addEventListener('submit',async e=>{if(!['online-login','online-profile'].includes(e.target.id))return;e.preventDefault();if(!onlineAPI)return;const F=onlineAPI,d=new FormData(e.target);try{if(e.target.id==='online-login'){const fn=e.submitter?.value==='signup'?F.createUserWithEmailAndPassword:F.signInWithEmailAndPassword;await fn(F.auth,d.get('email'),d.get('password'));}else{await F.setDoc(F.doc(onlineDB,'profiles',onlineUser.uid),{name:d.get('name').trim()});await loadOnline();}}catch(err){const s=document.querySelector('#online-status');if(s)s.textContent="İşlem tamamlanamadı.";}});
+main.addEventListener('click',async e=>{const b=e.target.closest('[data-online-add],[data-online-accept],[data-online-logout]');if(!b||!onlineAPI||!onlineUser)return;const F=onlineAPI,u=onlineUser.uid;try{if(b.hasAttribute('data-online-logout'))await F.signOut(F.auth);else if(b.dataset.onlineAdd){const to=b.dataset.onlineAdd;await F.setDoc(F.doc(onlineDB,'friendRequests',u+'_'+to),{from:u,to,status:'pending'});}else await F.updateDoc(F.doc(onlineDB,'friendRequests',b.dataset.onlineAccept),{status:'accepted'});await loadOnline();}catch(err){const s=document.querySelector('#online-status');if(s)s.textContent="İşlem tamamlanamadı.";}});
 
 const leagueNames = ['Bronz','Gümüş','Altın','Safir','Yakut','Zümrüt','Ametist','İnci','Obsidyen','Elmas'];
 const leagueEnglish = ['Bronze','Silver','Gold','Sapphire','Ruby','Emerald','Amethyst','Pearl','Obsidian','Diamond'];
@@ -5258,7 +5258,7 @@ const leagueShapes=['32,5 56,16 53,43 32,59 11,43 8,16','32,4 58,20 48,53 16,53 
 function leagueBadge(i){return `<svg viewBox="0 0 64 64" aria-hidden="true"><polygon points="${leagueShapes[i]}" fill="${leagueColors[i]}" stroke="#ffffff88" stroke-width="2"/><path d="M32 8 L16 24 L32 53 L48 24 Z" fill="#ffffff35"/><path d="M8 24 H56 M32 8 V53" stroke="#ffffff55" stroke-width="2"/></svg>`;}
 function leagueStrip(names,current){return `<div class="league-strip" aria-label="${socialText('Lig sırası','League order')}">${Array.from({length:19},(_,slot)=>{const i=slot+current-9;return i<0||i>=names.length?'<div class="league-slot" aria-hidden="true"></div>':`<div class="league-slot ${i===current?'league-current':''}" ${i===current?'aria-current="true"':''}>${leagueBadge(i)}<span>${html(names[i])}</span></div>`;}).join('')}</div>`;}
 function renderSocial(){renderSocialLocal();main.insertAdjacentHTML("afterbegin",onlinePanel());loadOnline();}
-function renderSocialLocal(){const names=locale.code==='tr'?leagueNames:leagueEnglish;const label=socialText('Lig puanları şimdilik bu cihazda saklanır.','League points are currently stored on this device.');const name=html(state.displayName||socialText('Sen','You'));if(view==='leagues'){main.innerHTML=`<header class="page-header"><h1>${socialText('Ligler','Leagues')}</h1><p>${html(label)}</p></header><section class="panel">${leagueStrip(names,0)}<h2 style="text-align:center">${names[0]}</h2><p>${socialText('Haftalık puan tablosu','Weekly leaderboard')}</p><div class="league-ranking"><div class="league-rank" style="font-size:12px;opacity:.7"><span>#</span><strong>${socialText('Kullanıcı','User')}</strong><span>${socialText('Puan','Points')}</span></div><div class="league-rank"><span>1</span><strong>${name}</strong><span>${weeklyPoints()} ${socialText('puan','points')}</span></div></div><small>${socialText('Çevrim içi yarışma ve lig geçişleri bağlantı kurulunca etkinleşir.','Online competition and promotion require a connection.')}</small></section>`;}else{main.innerHTML=`<header class="page-header"><h1>${socialText('Arkadaşlar','Friends')}</h1><p>${html(label)}</p></header><section class="panel"><h2>${socialText('Profilim','My profile')}</h2><p>${name} · ${weeklyPoints()} ${socialText('haftalık puan','weekly points')}</p><button data-social-name>${socialText('Adı değiştir','Change name')}</button></section><section class="panel"><h2>${socialText('Kullanıcılar','Users')}</h2><input disabled placeholder="${socialText('Kullanıcı adı ara','Search users')}"><p>${socialText('Arkadaş eklemek için çevrim içi bağlantı gerekli.','Connect online to add friends.')}</p></section><section class="panel"><h2>${socialText('Arkadaş görevi','Friend quest')}</h2><p>${socialText('Birlikte 10 ders tamamla. Ödül: mücevher ve puan iksiri.','Complete 10 lessons together. Reward: gems and point potion.')}</p><progress value="0" max="10"></progress><p>0 / 10 · ${socialText('Bağlantı bekleniyor','Awaiting connection')}</p></section>`;}}
+function renderSocialLocal(){const names=locale.code==='tr'?leagueNames:leagueEnglish;const label=socialText('Lig puanları şimdilik bu cihazda saklanır.','League points are currently stored on this device.');const name=html(state.displayName||socialText('Sen','You'));if(view==='leagues'){main.innerHTML=`<header class="page-header"><h1>${socialText('Ligler','Leagues')}</h1><p>${html(label)}</p></header><section class="panel">${leagueStrip(names,0)}<h2 style="text-align:center">${names[0]}</h2><p>${socialText('Bu haftaki kişisel puanın','Your weekly points')}</p><div class="league-ranking"><div class="league-rank" style="font-size:12px;opacity:.7"><span>#</span><strong>${socialText('Kullanıcı','User')}</strong><span>${socialText('Puan','Points')}</span></div><div class="league-rank"><span>—</span><strong>👤 ${name}</strong><span>${weeklyPoints()} ${socialText('puan','points')}</span></div></div><small>${socialText('Çevrim içi yarışma ve lig geçişleri bağlantı kurulunca etkinleşir.','Online competition and promotion require a connection.')}</small></section>`;}else{main.innerHTML=`<header class="page-header"><h1>${socialText('Arkadaşlar','Friends')}</h1><p>${html(label)}</p></header><section class="panel"><h2>${socialText('Profilim','My profile')}</h2><p>${name} · ${weeklyPoints()} ${socialText('haftalık puan','weekly points')}</p><button data-social-name>${socialText('Adı değiştir','Change name')}</button></section><section class="panel"><h2>${socialText('Kullanıcılar','Users')}</h2><input disabled placeholder="${socialText('Kullanıcı adı ara','Search users')}"><p>${socialText('Arkadaş eklemek için çevrim içi bağlantı gerekli.','Connect online to add friends.')}</p></section><section class="panel"><h2>${socialText('Arkadaş görevi','Friend quest')}</h2><p>${socialText('Birlikte 10 ders tamamla. Ödül: mücevher ve puan iksiri.','Complete 10 lessons together. Reward: gems and point potion.')}</p><progress value="0" max="10"></progress><p>0 / 10 · ${socialText('Bağlantı bekleniyor','Awaiting connection')}</p></section>`;}}
 main.addEventListener('click',e=>{if(e.target.closest('[data-social-name]'))editName();});
 new MutationObserver(()=>{const strip=main.querySelector('.league-strip');if(strip&&!strip.dataset.centered){strip.dataset.centered='1';const active=strip.querySelector('.league-current');strip.scrollLeft=active.getBoundingClientRect().left-strip.getBoundingClientRect().left+strip.scrollLeft-(strip.clientWidth-active.clientWidth)/2;}}).observe(main,{childList:true});
 
@@ -5339,7 +5339,7 @@ function saveProgress() {
 
 function isLessonOpen(index) {
   if (!Number.isInteger(index) || index < 0 || index >= lessons.length) return false;
-  if (state.completed.includes(index) || index < courseStart('en')) return true;
+  if (state.completed.includes(index) || index <= courseStart('en')) return true;
   const unitIndex = units.findLastIndex(unit => unit.start <= index);
   const { start } = units[unitIndex];
   if (index !== start) return state.completed.includes(index - 1);
@@ -5451,9 +5451,7 @@ function renderMissions() {
     <p>${tr('freezeOwned', { count: state.freezes ?? 0 })}</p>
     <button class="primary" type="button" data-buy-freeze ${balance < freezePrice ? 'disabled' : ''}>${tr('buyFreeze', { cost: freezePrice })}</button>
   </section>`;
-  main.innerHTML = heading + bonusPanel() + shop + (rewarded >= missionTargets.length
-    ? `${renderDailyMissions()}<details class="mission-history"><summary>${tr('starterMissions')}</summary>${initialMissions}</details>`
-    : initialMissions + renderDailyMissions());
+  main.innerHTML = heading + renderDailyMissions() + bonusPanel() + shop;
 }
 
 function dailyMissionGoals(today, correct) {
@@ -5470,7 +5468,7 @@ function renderDailyMissions() {
   const daily = state.dailyAnswers?.day === today ? state.dailyAnswers : null;
   const goals = dailyMissionGoals(today, daily?.correct ?? 0);
   return `<section class="daily-missions" aria-labelledby="daily-missions-title">
-    <h2 id="daily-missions-title">${tr('dailyMissions')}</h2>
+    <h2 id="daily-missions-title">${tr('dailyMissions')}</h2><div class="daily-chest">${goals.every(([,target,count])=>count>=target)?"🎁 ✓":"🔒 🎁"}</div>
     <ol class="mission-list">${goals.map(([key, target, count]) => {
       const progress = Math.min(target, count);
       const done = progress === target;
@@ -5542,7 +5540,7 @@ function parallelTestPasses(code) {
 }
 
 function courseStart(code) {
-  return code === 'en' ? state.selectedLessonStart ?? state.unlockedThrough ?? 0 :
+  return code === 'en' ? Math.max(state.selectedLessonStart ?? 0,state.unlockedThrough ?? 0,...(state.passedTests??[]).map(i=>units[i+1]?.start??0)) :
     state.parallelProgress?.[code]?.selectedLessonStart ?? 0;
 }
 
@@ -5653,9 +5651,7 @@ function renderActivityView() {
 }
 
 function courseActivities(code) {
-  return activityLanguagePicker(code) + activityCard({
-    id: 'round', title: t('extraPractice'), description: t('adaptivePracticeHint'), icon: '✦', label: 'repeat',
-  });
+  return activityLanguagePicker(code);
 }
 
 function displayedUnits(code) {
@@ -5775,7 +5771,7 @@ function render() {
     : displayedUnits(code).map((unit, index) => {
       const unitCards = cards.slice(unit.start, units[index + 1]?.start ?? cards.length);
       if (current >= unit.start && current < unit.start + unitCards.length) {
-        unitCards.splice(current - unit.start + 1, 0, mixedCards());
+        /* additional practice is available separately */
       }
       const art = index === 0 ? '<div class="banner-art" aria-hidden="true"><i>✧</i><b>Hi!</b><em>Aa</em><i>✦</i></div>' : '';
       return `<section class="unit" aria-labelledby="unit-${index}">
@@ -5894,11 +5890,26 @@ function readAloud(text, language) {
   speak(0);
 }
 
+
+const roboPeople = ['Robo','Murat','Mihriban','Mahmud','Fatma','Muhammed'];
+let lastRoboPerson = -1;
+function roboAvatar(i) {
+ const colors=['#e6edf3','#376cb3','#8862b5','#35a578','#e58cb7','#476581'];
+ const child=i===3||i===4, scarf=i===2||i===4;
+ const face=i===0?`<rect x="21" y="12" width="58" height="48" rx="17" fill="#e7edf4" stroke="#aab8c6" stroke-width="2"/><rect x="27" y="19" width="46" height="34" rx="12" fill="#182b3b"/><circle cx="40" cy="34" r="4" fill="#65e7ff"/><circle cx="60" cy="34" r="4" fill="#65e7ff"/><path d="M43 43 Q50 49 57 43" stroke="#65e7ff" fill="none" stroke-width="2"/>`:`${scarf?'<path d="M22 43 Q15 7 50 7 Q85 7 78 43 L87 83 H13Z" fill="'+colors[i]+'"/>':''}<ellipse cx="50" cy="36" rx="23" ry="26" fill="#e8b58d"/>${!scarf?'<path d="M27 32 Q19 8 50 8 Q79 8 74 30 Q58 16 27 32" fill="#44342d"/>':''}<circle cx="42" cy="36" r="2.6" fill="#28313c"/><circle cx="58" cy="36" r="2.6" fill="#28313c"/>${i===1?'<path d="M28 39 Q30 51 39 51 Q50 45 61 51 Q70 51 72 39 L71 49 Q66 63 50 65 Q34 63 29 49Z" fill="#44342d"/>':''}<path d="M44 46 Q50 51 56 46" stroke="#9a503e" fill="none" stroke-width="2"/>${i===5?'<g fill="none" stroke="#263746" stroke-width="2"><rect x="34" y="30" width="15" height="12" rx="4"/><rect x="51" y="30" width="15" height="12" rx="4"/><path d="M49 35 H51"/></g>':''}`;
+ return `<svg viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="${child?26:19}" y="59" width="${child?48:62}" height="46" rx="18" fill="${colors[i]}"/>${face}${i===0?'<rect x="39" y="72" width="22" height="19" rx="5" fill="#263746"/><path d="M45 77 H54 L50 82 H55" stroke="#65e7ff" fill="none" stroke-width="2"/>':''}${i===5?'<rect x="20" y="72" width="60" height="31" rx="4" fill="#263746"/><circle cx="50" cy="87" r="4" fill="#b9d9e8"/><rect x="17" y="99" width="66" height="5" rx="2" fill="#9baab7"/><circle cx="20" cy="92" r="5" fill="#e8b58d"/><circle cx="80" cy="92" r="5" fill="#e8b58d"/>':''}</svg>`;
+}
+function roboQuestion(content){
+ const choices=roboPeople.map((_,i)=>i).filter(i=>i!==lastRoboPerson);
+ const i=choices[Math.floor(Math.random()*choices.length)];lastRoboPerson=i;
+ return `<div class="robo-question"><div class="robo-person">${roboAvatar(i)}<span>${roboPeople[i]}</span></div><div class="robo-bubble" dir="auto">${content}</div></div>`;
+}
+
 function showSpeakingQuestion(question) {
   exercise.innerHTML = `
     <p class="exercise-label">${html(session.title)}</p>
     <h2 id="lesson-title" tabindex="-1">${tr('repeatSentence')}</h2>
-    <p class="reading-passage" lang="${question.language}" dir="auto">${html(question.answer)}</p>
+    ${roboQuestion(`<p class="reading-passage" lang="${question.language}" dir="auto">${html(question.answer)}</p>`)}
     <p id="audio-status" role="status" hidden></p>
     <div class="result-actions">
       <button class="audio" id="listen" type="button">🔊 ${tr('listen')}</button>
@@ -5980,7 +5991,7 @@ function showQuestion() {
     ${session.previousResult && session.index === 0 ? `<p role="status">${session.previousResult}</p>` : ''}
     <p class="exercise-label">${html(session.title)}</p>
     ${instruction ? `<p>${tr(instruction)}</p>` : ''}
-    <h2 id="lesson-title" tabindex="-1">${questionPrompt(question)}</h2>
+    ${roboQuestion(`<h2 id="lesson-title" tabindex="-1">${questionPrompt(question)}</h2>`)}
     ${question.clue ? `<p><bdi lang="${question.clueLanguage}">${html(question.clue)}</bdi></p>` : ''}
     ${session.passage ? `<p class="reading-passage" lang="${session.passageLanguage}" dir="auto">${html(session.passage).replace(/([.!?。！？])\s+/, "$1<br>")}</p>` : ''}
     ${session.story ? `<button class="audio" type="button" id="read-story">🔊 ${tr('readAloud')}</button>
@@ -6149,7 +6160,7 @@ function finishLesson() {
     <p class="exercise-label">+${lessonXp} ${tr('points')}</p><h2 id="lesson-title" tabindex="-1">${tr('lessonComplete')}</h2>
     <p>${tr('accuracy', { correct, total: questions.length, percent: accuracy })}</p>
     <p class="xp-breakdown">${tr('xpBreakdown', { completion: completionXp, bonus: accuracyXp })}</p>
-    ${extended ? `<p class="goal-celebration streak-flare">🔥 Tebrikler! Serini ${streakNow} güne çıkardın!</p>` : ''}
+    ${extended ? `<p class="goal-celebration streak-flare">🔥 Tebrikler! Serini ${streakNow} güne çıkardın!</p><div class="streak-track">${Array.from({length:10},(_,i)=>`<span class="${i<(streakNow%10||10)?'lit':''}">${i===9?'🎁':i<(streakNow%10||10)?'🔥':'○'}</span>`).join('')}</div>` : ''}
     ${extended && streakNow % 10 === 0 ? '<p class="goal-celebration">🎁 Seri sandığın hazır! Görevler bölümünden aç.</p>' : ''}
     ${boosted ? `<p class="goal-celebration">🧪 ${state.activePotion.multiplier}× puan!</p>` : ''}
     ${missionsFinished ? `<div class="mission-earned">
@@ -6443,7 +6454,7 @@ placementDialog.addEventListener('click', event => {
   const button = event.target.closest('[data-english-level]');
   if (!button) return;
   const level = Number(button.dataset.englishLevel);
-  const unit = units[level];
+  const unit = units[Math.round(level * (units.length-1) / 4)];
   if (!unit) return;
   state.englishLevel = level;
   state.unlockedThrough = Math.max(state.unlockedThrough ?? 0, unit.start);

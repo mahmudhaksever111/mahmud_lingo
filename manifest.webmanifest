@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "UygurLingo",
-  "short_name": "UygurLingo",
+  "name": "RobotLingo",
+  "short_name": "RobotLingo",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

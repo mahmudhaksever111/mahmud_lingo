@@ -17,7 +17,7 @@ Dil veya tema menüsünden seçim yaptığında adres çubuğu iki seçimi de i�
 
 ## Yerel geliştirme
 
-Proje dizininde `python3 -m http.server 8000` çalıştır ve tarayıcıda `http://localhost:8000` adresini aç.
+Proje dizininde `npm run dev` çalıştır ve tarayıcıda `http://localhost:8000` adresini aç.
 
 ## Vercel
 
